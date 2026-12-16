@@ -10,6 +10,7 @@
         'formatting' => 'Format',
         'icons' => 'Ikon dan logo',
         'forms' => 'Formulir',
+        'display' => 'Tampilan dan state',
     ];
 @endphp
 
