@@ -150,12 +150,7 @@
                         <ul class="flex flex-wrap gap-2" aria-label="Penerima terpilih">
                             @foreach ($chosen as $user)
                                 <li wire:key="recipient-{{ $user->id }}">
-                                    <x-nb.badge tone="neutral" class="gap-1">
-                                        {{ $user->name }}
-                                        <button type="button" wire:click="removeRecipient({{ $user->id }})" class="cursor-pointer rounded-full focus-ring" aria-label="Hapus {{ $user->name }} dari penerima">
-                                            <x-nb.icon name="x" :size="12" />
-                                        </button>
-                                    </x-nb.badge>
+                                    <x-nb.chip removable :remove-label="'Hapus '.$user->name.' dari penerima'" wire:click="removeRecipient({{ $user->id }})">{{ $user->name }}</x-nb.chip>
                                 </li>
                             @endforeach
                         </ul>

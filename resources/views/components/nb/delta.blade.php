@@ -1,3 +1,5 @@
+@blaze
+
 {{-- A change against the baseline in a table cell ("▲ 3,1%"), or `empty` without a baseline. --}}
 @props([
     'value' => null,

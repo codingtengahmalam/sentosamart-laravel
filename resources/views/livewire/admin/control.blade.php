@@ -107,9 +107,7 @@
                         · selesai
                     @endif
                 </span>
-                <div class="h-1.5 overflow-hidden rounded-full bg-surface-tertiary">
-                    <div class="h-full rounded-full bg-surface-brand transition-[width]" style="width: {{ $progress->percent() }}%"></div>
-                </div>
+                <x-nb.progress :value="$progress->percent()" label="Progres tarikan" />
             </div>
 
             @if ($progress->waitingForWorker)

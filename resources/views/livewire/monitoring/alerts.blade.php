@@ -101,17 +101,8 @@
                         @endforeach
                     </x-nb.table>
 
-                    @if ($alerts->lastPage() > 1)
-                        <nav aria-label="Halaman riwayat alert" class="flex flex-wrap items-center justify-between gap-3">
-                            <x-nb.meta>
-                                {{ Format::integer($alerts->firstItem() ?? 0) }}–{{ Format::integer($alerts->lastItem() ?? 0) }} dari {{ Format::integer($alerts->total()) }} alert · halaman {{ Format::integer($alerts->currentPage()) }} dari {{ Format::integer($alerts->lastPage()) }}
-                            </x-nb.meta>
-                            <div class="flex items-center gap-2">
-                                <x-nb.button variant="secondary" size="sm" wire:click="previousPage" :disabled="$alerts->onFirstPage()">Sebelumnya</x-nb.button>
-                                <x-nb.button variant="secondary" size="sm" wire:click="nextPage" :disabled="! $alerts->hasMorePages()">Berikutnya</x-nb.button>
-                            </div>
-                        </nav>
-                    @else
+                    <x-nb.pagination :paginator="$alerts" label="Halaman riwayat alert" noun="alert" />
+                    @if ($alerts->lastPage() <= 1)
                         <x-nb.meta>{{ Format::integer($alerts->total()) }} alert</x-nb.meta>
                     @endif
                 @endif

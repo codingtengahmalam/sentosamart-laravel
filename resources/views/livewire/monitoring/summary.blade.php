@@ -248,7 +248,7 @@
                                 @if ($row->isLate)
                                     <span class="text-content-tertiary">belum lengkap</span>
                                 @else
-                                    <x-monitoring.delta :value="$row->comparison?->netSalesChangePercent()" />
+                                    <x-nb.delta :value="$row->comparison?->netSalesChangePercent()" />
                                 @endif
                             </x-nb.table.td>
                             <x-nb.table.td numeric>{{ $row->figures->memberShare() === null ? '–' : Format::percent($row->figures->memberShare() * 100) }}</x-nb.table.td>

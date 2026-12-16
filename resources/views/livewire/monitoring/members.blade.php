@@ -276,17 +276,7 @@
                         </x-nb.table>
                     @endif
 
-                    @if ($inactive->lastPage() > 1)
-                        <nav aria-label="Halaman member tidak aktif" class="flex flex-wrap items-center justify-between gap-3">
-                            <x-nb.meta>
-                                {{ Format::integer($inactive->firstItem() ?? 0) }}–{{ Format::integer($inactive->lastItem() ?? 0) }} dari {{ Format::integer($inactive->total()) }} member · halaman {{ Format::integer($inactive->currentPage()) }} dari {{ Format::integer($inactive->lastPage()) }}
-                            </x-nb.meta>
-                            <div class="flex items-center gap-2">
-                                <x-nb.button variant="secondary" size="sm" wire:click="previousPage" :disabled="$inactive->onFirstPage()">Sebelumnya</x-nb.button>
-                                <x-nb.button variant="secondary" size="sm" wire:click="nextPage" :disabled="! $inactive->hasMorePages()">Berikutnya</x-nb.button>
-                            </div>
-                        </nav>
-                    @endif
+                    <x-nb.pagination :paginator="$inactive" label="Halaman member tidak aktif" noun="member" />
                 </div>
             </x-nb.card>
         @endif

@@ -83,17 +83,7 @@
                     @endforeach
                 </x-nb.table>
 
-                @if ($deliveries->lastPage() > 1)
-                    <nav aria-label="Halaman riwayat pengiriman" class="flex flex-wrap items-center justify-between gap-3">
-                        <x-nb.meta>
-                            {{ Format::integer($deliveries->firstItem() ?? 0) }}–{{ Format::integer($deliveries->lastItem() ?? 0) }} dari {{ Format::integer($deliveries->total()) }} pengiriman · halaman {{ Format::integer($deliveries->currentPage()) }} dari {{ Format::integer($deliveries->lastPage()) }}
-                        </x-nb.meta>
-                        <div class="flex items-center gap-2">
-                            <x-nb.button variant="secondary" size="sm" wire:click="previousPage" :disabled="$deliveries->onFirstPage()">Sebelumnya</x-nb.button>
-                            <x-nb.button variant="secondary" size="sm" wire:click="nextPage" :disabled="! $deliveries->hasMorePages()">Berikutnya</x-nb.button>
-                        </div>
-                    </nav>
-                @endif
+                <x-nb.pagination :paginator="$deliveries" label="Halaman riwayat pengiriman" noun="pengiriman" />
             @endif
     </div>
 </div>

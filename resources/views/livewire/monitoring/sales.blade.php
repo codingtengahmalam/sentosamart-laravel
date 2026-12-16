@@ -182,7 +182,7 @@
                                     <x-nb.table.td>{{ $row->category->value }}</x-nb.table.td>
                                     <x-nb.table.td numeric>{{ Format::integer($row->quantity) }}</x-nb.table.td>
                                     <x-nb.table.td numeric>{{ Format::rupiah($row->figures->netSales) }}</x-nb.table.td>
-                                    <x-nb.table.td numeric><x-monitoring.delta :value="$row->comparison?->netSalesChangePercent()" /></x-nb.table.td>
+                                    <x-nb.table.td numeric><x-nb.delta :value="$row->comparison?->netSalesChangePercent()" /></x-nb.table.td>
                                     <x-nb.table.td numeric>
                                         @if ($row->currentStock === null)
                                             <span class="text-content-tertiary">–</span>
@@ -217,7 +217,7 @@
                                 </x-nb.table.th>
                                 <x-nb.table.td numeric>{{ Format::rupiah($row->figures->netSales) }}</x-nb.table.td>
                                 <x-nb.table.td numeric>{{ Format::integer($row->figures->transactions) }}</x-nb.table.td>
-                                <x-nb.table.td numeric><x-monitoring.delta :value="$row->comparison?->netSalesChangePercent()" /></x-nb.table.td>
+                                <x-nb.table.td numeric><x-nb.delta :value="$row->comparison?->netSalesChangePercent()" /></x-nb.table.td>
                                 <x-nb.table.td>
                                     <div class="flex flex-col items-start gap-1">
                                         <span class="tabular-nums">{{ $row->lastSalesPullAt ? Format::time($row->lastSalesPullAt) : '–' }}</span>
@@ -255,7 +255,7 @@
                                 </x-nb.table.th>
                                 <x-nb.table.td numeric>{{ Format::integer($row->storeCount) }}</x-nb.table.td>
                                 <x-nb.table.td numeric>{{ Format::rupiah($row->figures->netSales) }}</x-nb.table.td>
-                                <x-nb.table.td numeric><x-monitoring.delta :value="$row->comparison?->netSalesChangePercent()" /></x-nb.table.td>
+                                <x-nb.table.td numeric><x-nb.delta :value="$row->comparison?->netSalesChangePercent()" /></x-nb.table.td>
                                 <x-nb.table.td numeric>{{ $row->figures->memberShare() === null ? '–' : Format::percent($row->figures->memberShare() * 100) }}</x-nb.table.td>
                                 <x-nb.table.td>
                                     <x-nb.button variant="tertiary" size="sm" :href="$this->locationUrl($row->regionId)" wire:navigate :aria-label="'Lihat toko di '.$row->name">Lihat toko ›</x-nb.button>
