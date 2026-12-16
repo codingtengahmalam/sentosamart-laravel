@@ -35,6 +35,14 @@ final class BusinessDay
     }
 
     /**
+     * The WIB time of day of an instant, in seconds since 00:00 of its Business Day.
+     */
+    public static function secondsIntoDay(DateTimeInterface $instant): int
+    {
+        return ($instant->getTimestamp() + self::OFFSET_SECONDS) % self::DAY_SECONDS;
+    }
+
+    /**
      * 00:00 WIB of a Business Day.
      */
     public static function start(string $day): CarbonImmutable

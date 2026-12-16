@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\AlertKind;
 use App\Mail\LateStoreAlert;
+use App\Mail\SalesDropAlert;
 use App\Mail\StockoutAlert;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
@@ -12,7 +13,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Mail\Mailable;
 use Illuminate\Support\Carbon;
-use LogicException;
 
 /**
  * An Alert about a Stockout, a Sales Drop or a Late Store, recorded once per occurrence (the
@@ -21,7 +21,7 @@ use LogicException;
  *
  * @property int $id
  * @property AlertKind $kind
- * @property string $occurrence What it is about, unique per kind and occurrence: "stockout:{stockout id}", "late:{late period id}".
+ * @property string $occurrence What it is about, unique per kind and occurrence: "stockout:{stockout id}", "late:{late period id}", "sales-drop:{store id}:{Business Day}".
  * @property int $store_id
  * @property int|null $product_id The product of a Stockout Alert.
  * @property int|null $stockout_id The Stockout of a Stockout Alert.
@@ -61,7 +61,7 @@ class Alert extends Model
         return match ($this->kind) {
             AlertKind::Stockout => new StockoutAlert($this, $recipient),
             AlertKind::LateStore => new LateStoreAlert($this, $recipient),
-            AlertKind::SalesDrop => throw new LogicException("The {$this->kind->value} Alert email is not built yet."),
+            AlertKind::SalesDrop => new SalesDropAlert($this, $recipient),
         };
     }
 

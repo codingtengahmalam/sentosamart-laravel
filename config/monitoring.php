@@ -73,14 +73,15 @@ return [
     | Links in emails
     |--------------------------------------------------------------------------
     |
-    | Where Alert emails send their reader. The Stok and Status data toko
-    | pages don't exist yet, so their addresses are configured here.
+    | Where Alert emails send their reader. The Stok, Status data toko and
+    | Penjualan pages don't exist yet, so their addresses are configured here.
     | TODO: use route() for these pages once their tickets add the routes.
     |
     */
 
     'links' => [
         'stock_page' => env('MONITORING_STOCK_PAGE_URL') ?: rtrim((string) env('APP_URL', 'http://localhost'), '/').'/stok',
+        'sales_page' => env('MONITORING_SALES_PAGE_URL') ?: rtrim((string) env('APP_URL', 'http://localhost'), '/').'/penjualan',
         'data_status_page' => env('MONITORING_DATA_STATUS_PAGE_URL') ?: rtrim((string) env('APP_URL', 'http://localhost'), '/').'/status-data',
     ],
 

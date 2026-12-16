@@ -4,11 +4,13 @@ namespace App\Monitoring\Actions;
 
 use App\Enums\PullKind;
 use App\Models\Product;
+use App\Models\Pull;
 use App\Models\Store;
 use App\Monitoring\Rules\BusinessDay;
 use App\Monitoring\StoreSystem\SaleLineData;
 use App\Monitoring\StoreSystem\StoreSystem;
 use App\Monitoring\StoreSystem\StoreSystemException;
+use App\Monitoring\StoreSystem\StoreSystemResolver;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -19,6 +21,10 @@ use Illuminate\Support\Facades\DB;
  * line the Store System recorded late is not missed. Lines are upserted by Store +
  * transaction number + line number, so pulling an overlapping window twice never counts a
  * sale twice.
+ *
+ * Each successful sales Pull of a Store that was already connected ends with its Sales Drop
+ * check (CheckSalesDrop), in the Pull's transaction. A Pull that connects a Store doesn't
+ * check: a Not Connected Store sends no Alerts, and its next Pull evaluates the day.
  */
 class PullSales extends PullFromStoreSystem
 {
@@ -30,6 +36,13 @@ class PullSales extends PullFromStoreSystem
 
     /** Sale lines per upsert statement. */
     private const int UPSERT_BATCH = 1000;
+
+    public function __construct(
+        StoreSystemResolver $storeSystems,
+        private readonly CheckSalesDrop $checkSalesDrop,
+    ) {
+        parent::__construct($storeSystems);
+    }
 
     public function kind(): PullKind
     {
@@ -53,6 +66,13 @@ class PullSales extends PullFromStoreSystem
         }
 
         return $recordCount;
+    }
+
+    protected function afterSuccess(Store $store, Pull $pull, CarbonImmutable $referenceTime, bool $wasConnected): void
+    {
+        if ($wasConnected) {
+            $this->checkSalesDrop->handle($store, $referenceTime);
+        }
     }
 
     /**
