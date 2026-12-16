@@ -1,0 +1,219 @@
+<?php
+
+namespace App\Support;
+
+use Carbon\CarbonImmutable;
+use DateTimeInterface;
+use InvalidArgumentException;
+
+/**
+ * Indonesian number and date formatting for the whole app (Nabita, issue #4).
+ *
+ * Every method is pure: output depends only on the arguments, never on the app locale or timezone.
+ */
+final class Format
+{
+    /**
+     * Time zone every time and date is shown in.
+     */
+    public const TIMEZONE = 'Asia/Jakarta';
+
+    /**
+     * Unicode minus sign, used instead of a hyphen for negative numbers.
+     */
+    public const MINUS = '−';
+
+    /**
+     * Short-scale units, from largest to smallest.
+     *
+     * @var array<string, int>
+     */
+    private const UNITS = [
+        'M' => 1_000_000_000,
+        'jt' => 1_000_000,
+        'rb' => 1_000,
+    ];
+
+    /**
+     * @var list<string>
+     */
+    private const MONTHS = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+    ];
+
+    /**
+     * @var list<string>
+     */
+    private const MONTHS_SHORT = [
+        'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+        'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+    ];
+
+    /**
+     * Day names indexed by ISO-8601 day number (1 = Monday).
+     *
+     * @var array<int, string>
+     */
+    private const DAYS = [
+        1 => 'Senin', 2 => 'Selasa', 3 => 'Rabu', 4 => 'Kamis',
+        5 => 'Jumat', 6 => 'Sabtu', 7 => 'Minggu',
+    ];
+
+    /**
+     * Full Rupiah amount, rounded to whole rupiah: "Rp21.400.000".
+     */
+    public static function rupiah(int|float $amount): string
+    {
+        $rounded = round($amount);
+
+        return self::sign($rounded).'Rp'.self::number(abs($rounded));
+    }
+
+    /**
+     * Shortened Rupiah amount with three significant digits: "Rp4,82 M", "Rp61,8 jt", "Rp412 rb".
+     */
+    public static function rupiahShort(int|float $amount): string
+    {
+        [$sign, $value] = self::abbreviate($amount);
+
+        return $sign.'Rp'.$value;
+    }
+
+    /**
+     * Shortened count with three significant digits: "59,1 rb".
+     */
+    public static function compact(int|float $value): string
+    {
+        [$sign, $formatted] = self::abbreviate($value);
+
+        return $sign.$formatted;
+    }
+
+    /**
+     * A change with its direction arrow and one decimal: "▲ 3,1%", "▼ 24,0%", "▲ 0,9 poin", "0,0%".
+     *
+     * @param  'percent'|'points'  $unit
+     */
+    public static function delta(int|float $value, string $unit = 'percent'): string
+    {
+        $suffix = match ($unit) {
+            'percent' => '%',
+            'points' => ' poin',
+            default => throw new InvalidArgumentException("Unknown delta unit [{$unit}]."),
+        };
+
+        $direction = self::deltaDirection($value);
+        $formatted = self::number(abs(round($value, 1)), 1).$suffix;
+
+        return $direction->arrow() === null ? $formatted : $direction->arrow().' '.$formatted;
+    }
+
+    /**
+     * Direction of a change after rounding to one decimal, so "0,0" is always flat.
+     */
+    public static function deltaDirection(int|float $value): DeltaDirection
+    {
+        $rounded = round($value, 1);
+
+        return match (true) {
+            $rounded > 0 => DeltaDirection::Up,
+            $rounded < 0 => DeltaDirection::Down,
+            default => DeltaDirection::Flat,
+        };
+    }
+
+    /**
+     * Time of day in WIB: "23.45 WIB".
+     */
+    public static function time(DateTimeInterface $moment): string
+    {
+        return self::inJakarta($moment)->format('H.i').' WIB';
+    }
+
+    /**
+     * Date in WIB: "12 Des 2026", or "Sabtu, 12 Desember 2026" when long.
+     */
+    public static function date(DateTimeInterface $moment, bool $long = false): string
+    {
+        $local = self::inJakarta($moment);
+        $month = $local->month - 1;
+
+        if (! $long) {
+            return $local->day.' '.self::MONTHS_SHORT[$month].' '.$local->year;
+        }
+
+        return self::DAYS[$local->dayOfWeekIso].', '.$local->day.' '.self::MONTHS[$month].' '.$local->year;
+    }
+
+    /**
+     * Split a value into its sign and its abbreviated magnitude.
+     *
+     * @return array{0: string, 1: string}
+     */
+    private static function abbreviate(int|float $value): array
+    {
+        $absolute = abs($value);
+
+        if (round($absolute) < 1_000) {
+            $rounded = round($value);
+
+            return [self::sign($rounded), self::number(abs($rounded))];
+        }
+
+        $units = array_reverse(self::UNITS, true);
+        $formatted = '';
+
+        foreach ($units as $suffix => $size) {
+            $scaled = $absolute / $size;
+            $decimals = self::significantDecimals($scaled);
+            $rounded = round($scaled, $decimals);
+            $decimals = self::significantDecimals($rounded);
+            $rounded = round($scaled, $decimals);
+
+            $formatted = self::number($rounded, $decimals).' '.$suffix;
+
+            if ($rounded < 1_000) {
+                break;
+            }
+        }
+
+        return [$value < 0 ? self::MINUS : '', $formatted];
+    }
+
+    /**
+     * Number of decimals that keeps three significant digits (at most two decimals).
+     */
+    private static function significantDecimals(float $value): int
+    {
+        return match (true) {
+            $value >= 100 => 0,
+            $value >= 10 => 1,
+            default => 2,
+        };
+    }
+
+    /**
+     * Indonesian number formatting: dot thousands separator and decimal comma.
+     */
+    private static function number(int|float $value, int $decimals = 0): string
+    {
+        return number_format($value, $decimals, ',', '.');
+    }
+
+    /**
+     * Unicode minus for negative values, nothing otherwise.
+     */
+    private static function sign(int|float $value): string
+    {
+        return $value < 0 ? self::MINUS : '';
+    }
+
+    /**
+     * Convert any date to WIB.
+     */
+    private static function inJakarta(DateTimeInterface $moment): CarbonImmutable
+    {
+        return CarbonImmutable::instance($moment)->setTimezone(self::TIMEZONE);
+    }
+}

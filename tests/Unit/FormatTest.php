@@ -1,0 +1,128 @@
+<?php
+
+use App\Support\DeltaDirection;
+use App\Support\Format;
+use Carbon\CarbonImmutable;
+
+describe('rupiah', function () {
+    it('formats full amounts with a dot thousands separator and no space after Rp', function (int|float $amount, string $expected) {
+        expect(Format::rupiah($amount))->toBe($expected);
+    })->with([
+        [21_400_000, 'Rp21.400.000'],
+        [78_750, 'Rp78.750'],
+        [999, 'Rp999'],
+        [1_000, 'Rp1.000'],
+        [0, 'Rp0'],
+        [1_234.6, 'Rp1.235'],
+    ]);
+
+    it('uses the Unicode minus for negative amounts', function () {
+        expect(Format::rupiah(-21_400_000))->toBe('−Rp21.400.000');
+        expect(Format::rupiah(-0.4))->toBe('Rp0');
+    });
+});
+
+describe('rupiahShort', function () {
+    it('abbreviates with ribu, juta and miliar thresholds and three significant digits', function (int|float $amount, string $expected) {
+        expect(Format::rupiahShort($amount))->toBe($expected);
+    })->with([
+        [4_820_000_000, 'Rp4,82 M'],
+        [61_800_000, 'Rp61,8 jt'],
+        [412_000, 'Rp412 rb'],
+        [999, 'Rp999'],
+        [1_000, 'Rp1,00 rb'],
+        [77_049, 'Rp77,0 rb'],
+        [999_999, 'Rp1,00 jt'],
+        [999_499_999, 'Rp999 jt'],
+        [999_500_000, 'Rp1,00 M'],
+        [1_500_000_000_000, 'Rp1.500 M'],
+        [0, 'Rp0'],
+    ]);
+
+    it('rounds to the decimal comma', function () {
+        expect(Format::rupiahShort(4_825_000_000))->toBe('Rp4,83 M');
+        expect(Format::rupiahShort(9_996_000))->toBe('Rp10,0 jt');
+        expect(Format::rupiahShort(99_960_000))->toBe('Rp100 jt');
+    });
+
+    it('uses the Unicode minus for negative amounts', function () {
+        expect(Format::rupiahShort(-61_800_000))->toBe('−Rp61,8 jt');
+        expect(Format::rupiahShort(-412))->toBe('−Rp412');
+    });
+});
+
+describe('compact', function () {
+    it('abbreviates counts', function (int|float $value, string $expected) {
+        expect(Format::compact($value))->toBe($expected);
+    })->with([
+        [59_100, '59,1 rb'],
+        [118_600_000, '119 jt'],
+        [10_100, '10,1 rb'],
+        [2_500_000_000, '2,50 M'],
+        [412, '412'],
+        [0, '0'],
+    ]);
+
+    it('uses the Unicode minus for negative counts', function () {
+        expect(Format::compact(-59_100))->toBe('−59,1 rb');
+    });
+});
+
+describe('delta', function () {
+    it('shows direction, one decimal and the unit', function (int|float $value, string $unit, string $expected) {
+        expect(Format::delta($value, $unit))->toBe($expected);
+    })->with([
+        [3.1, 'percent', '▲ 3,1%'],
+        [-24, 'percent', '▼ 24,0%'],
+        [0.9, 'points', '▲ 0,9 poin'],
+        [-1.44, 'points', '▼ 1,4 poin'],
+        [0, 'percent', '0,0%'],
+        [0, 'points', '0,0 poin'],
+        [0.04, 'percent', '0,0%'],
+        [-0.04, 'percent', '0,0%'],
+        [12.35, 'percent', '▲ 12,4%'],
+    ]);
+
+    it('exposes the direction', function () {
+        expect(Format::deltaDirection(3.1))->toBe(DeltaDirection::Up);
+        expect(Format::deltaDirection(-24))->toBe(DeltaDirection::Down);
+        expect(Format::deltaDirection(0))->toBe(DeltaDirection::Flat);
+        expect(Format::deltaDirection(-0.04))->toBe(DeltaDirection::Flat);
+    });
+
+    it('rejects unknown units', function () {
+        Format::delta(1, 'kg');
+    })->throws(InvalidArgumentException::class);
+});
+
+describe('time', function () {
+    it('converts UTC to WIB', function () {
+        expect(Format::time(CarbonImmutable::parse('2026-12-12 16:45:00', 'UTC')))->toBe('23.45 WIB');
+        expect(Format::time(CarbonImmutable::parse('2026-12-12 17:00:00', 'UTC')))->toBe('00.00 WIB');
+    });
+
+    it('keeps times already in WIB', function () {
+        expect(Format::time(new DateTimeImmutable('2026-12-12 07:05:00', new DateTimeZone('Asia/Jakarta'))))->toBe('07.05 WIB');
+    });
+});
+
+describe('date', function () {
+    it('formats short dates with Indonesian month abbreviations', function () {
+        expect(Format::date(CarbonImmutable::parse('2026-12-12 10:00:00', 'Asia/Jakarta')))->toBe('12 Des 2026');
+        expect(Format::date(CarbonImmutable::parse('2026-08-11 10:00:00', 'Asia/Jakarta')))->toBe('11 Agu 2026');
+        expect(Format::date(CarbonImmutable::parse('2027-01-01 10:00:00', 'Asia/Jakarta')))->toBe('1 Jan 2027');
+    });
+
+    it('formats long dates with Indonesian day and month names', function () {
+        expect(Format::date(CarbonImmutable::parse('2026-12-12 10:00:00', 'Asia/Jakarta'), long: true))->toBe('Sabtu, 12 Desember 2026');
+        expect(Format::date(CarbonImmutable::parse('2026-12-13 10:00:00', 'Asia/Jakarta'), long: true))->toBe('Minggu, 13 Desember 2026');
+        expect(Format::date(CarbonImmutable::parse('2027-01-01 10:00:00', 'Asia/Jakarta'), long: true))->toBe('Jumat, 1 Januari 2027');
+    });
+
+    it('uses the WIB date for UTC input', function () {
+        $lateUtc = CarbonImmutable::parse('2026-12-11 18:30:00', 'UTC');
+
+        expect(Format::date($lateUtc))->toBe('12 Des 2026');
+        expect(Format::date($lateUtc, long: true))->toBe('Sabtu, 12 Desember 2026');
+    });
+});

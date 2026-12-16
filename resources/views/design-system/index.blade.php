@@ -7,6 +7,7 @@
     $sections = [
         'foundation' => 'Fondasi',
         'buttons' => 'Tombol',
+        'formatting' => 'Format',
     ];
 @endphp
 
