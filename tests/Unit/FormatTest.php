@@ -90,6 +90,15 @@ describe('delta', function () {
         expect(Format::deltaDirection(-0.04))->toBe(DeltaDirection::Flat);
     });
 
+    it('gives each direction a tone and a spoken label', function () {
+        expect(DeltaDirection::Up->tone())->toBe('positive');
+        expect(DeltaDirection::Down->tone())->toBe('negative');
+        expect(DeltaDirection::Flat->tone())->toBe('neutral');
+        expect(DeltaDirection::Up->label())->toBe('naik');
+        expect(DeltaDirection::Down->label())->toBe('turun');
+        expect(DeltaDirection::Flat->label())->toBe('tetap');
+    });
+
     it('rejects unknown units', function () {
         Format::delta(1, 'kg');
     })->throws(InvalidArgumentException::class);

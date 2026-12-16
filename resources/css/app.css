@@ -136,6 +136,9 @@
     --text-button--line-height: 20px;
     --text-button--font-weight: 600;
 
+    /* Letter spacing for large bold figures and page titles (h1, KPI values, action numbers) */
+    --tracking-heading: -0.01em;
+
     /* Radius */
     --radius-sm: 2px;
     --radius-base: 4px;
