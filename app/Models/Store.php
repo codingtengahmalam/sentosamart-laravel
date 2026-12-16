@@ -89,6 +89,15 @@ class Store extends Model
     }
 
     /**
+     * Whether an Admin may still move the Store to another Region: only while it is a Not
+     * Connected Store (ADR 0002).
+     */
+    public function canChangeRegion(): bool
+    {
+        return $this->status === StoreStatus::NotConnected && ! $this->isRegionLocked();
+    }
+
+    /**
      * The Reference Time of the Store's last successful Pull of a kind, or null if it never had one.
      */
     public function lastSuccessfulPullAt(PullKind $kind): ?CarbonImmutable
