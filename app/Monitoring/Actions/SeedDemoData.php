@@ -74,6 +74,23 @@ class SeedDemoData
     }
 
     /**
+     * The codes of the demo Stores, in code order. The simulator knows them as the "other
+     * Stores" where a Member sometimes shops.
+     *
+     * @return list<string>
+     */
+    public static function storeCodes(): array
+    {
+        $codes = array_merge(...array_map(
+            fn (array $stores): array => array_column($stores, 'code'),
+            array_values(self::LOCATIONS),
+        ));
+        sort($codes, SORT_STRING);
+
+        return $codes;
+    }
+
+    /**
      * The address of a Store's simulated Store System in this app.
      */
     public static function simulatedStoreSystemUrl(string $simulatorBaseUrl, string $storeCode): string

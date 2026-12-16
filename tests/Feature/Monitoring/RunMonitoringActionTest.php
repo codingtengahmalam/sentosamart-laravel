@@ -1,0 +1,62 @@
+<?php
+
+use App\Enums\PullKind;
+use App\Enums\PullOutcome;
+use App\Jobs\PullStoreData;
+use App\Models\Pull;
+use Illuminate\Bus\PendingBatch;
+use Illuminate\Support\Facades\Bus;
+
+beforeEach(function () {
+    config(['monitoring.pulls.sales_history_days' => 1]);
+    givenDemoStores();
+});
+
+it('refuses a custom Reference Time in live mode', function () {
+    config(['monitoring.mode' => 'live']);
+
+    $this->artisan('monitoring:run', ['action' => 'pull-sales', '--store' => 'JKT-01', '--at' => '2026-12-15 10:00'])
+        ->expectsOutputToContain('only allowed in demo mode')
+        ->assertExitCode(2);
+
+    expect(Pull::query()->count())->toBe(0);
+});
+
+it('pulls one Store at a custom Reference Time in demo mode and shows its result', function () {
+    $this->artisan('monitoring:run', ['action' => 'pull-sales', '--store' => 'JKT-01', '--at' => '2026-12-15 10:00'])
+        ->expectsOutputToContain('JKT-01')
+        ->expectsOutputToContain('success')
+        ->assertSuccessful();
+
+    expect(demoStore('JKT-01')->pulls()->sole())
+        ->kind->toBe(PullKind::Sales)
+        ->outcome->toBe(PullOutcome::Success)
+        ->reference_time->toEqual(wib('2026-12-15 10:00'));
+});
+
+it('pulls every active Store at the current time in live mode', function () {
+    config(['monitoring.mode' => 'live']);
+    $this->travelTo(wib('2026-12-15 10:00'));
+
+    $this->artisan('monitoring:run', ['action' => 'pull-sales'])->assertSuccessful();
+
+    expect(Pull::query()->count())->toBe(9)
+        ->and(Pull::query()->where('reference_time', wib('2026-12-15 10:00'))->where('outcome', PullOutcome::Success)->count())->toBe(9);
+});
+
+it('dispatches a job batch with --queue instead of pulling', function () {
+    Bus::fake();
+
+    $this->artisan('monitoring:run', ['action' => 'pull-sales', '--store' => 'JBR-01', '--at' => '2026-12-15 10:00', '--queue' => true])
+        ->assertSuccessful();
+
+    Bus::assertBatched(fn (PendingBatch $batch): bool => $batch->jobs->count() === 1
+        && $batch->hasJobs([fn (PullStoreData $job): bool => $job->store->code === 'JBR-01' && $job->referenceTime->equalTo(wib('2026-12-15 10:00'))]));
+    expect(Pull::query()->count())->toBe(0);
+});
+
+it('rejects an unknown action', function () {
+    $this->artisan('monitoring:run', ['action' => 'pull-everything'])
+        ->expectsOutputToContain('pull-sales')
+        ->assertExitCode(2);
+});

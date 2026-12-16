@@ -1,5 +1,12 @@
 <?php
 
+use App\Models\Store;
+use App\Monitoring\Actions\SeedDemoData;
+use App\Monitoring\Rules\BusinessDay;
+use App\Monitoring\Simulator\Simulator;
+use App\Monitoring\StoreSystem\DailyNetSalesData;
+use App\Monitoring\StoreSystem\StoreSystem;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -44,7 +51,49 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+/**
+ * The demo's 3 Regions, 9 Not Connected Stores (pointing at the simulator) and 200 products.
+ */
+function givenDemoStores(): void
 {
-    // ..
+    app(SeedDemoData::class)->handle(
+        (string) config('monitoring.simulator.base_url'),
+        (string) config('monitoring.simulator.access_token'),
+    );
+}
+
+/**
+ * A WIB wall-clock time as an instant, e.g. wib('2026-12-15 10:00').
+ */
+function wib(string $dateTime): CarbonImmutable
+{
+    return CarbonImmutable::parse($dateTime, BusinessDay::TIMEZONE);
+}
+
+/**
+ * A demo Store's simulated Store System, called in-process with the simulator's access token.
+ */
+function simulatedStoreSystem(string $code): StoreSystem
+{
+    return app(Simulator::class)->storeSystem($code, (string) config('monitoring.simulator.access_token'));
+}
+
+/**
+ * The simulator's own Net Sales per Business Day of a Store, as its Store System reports them.
+ *
+ * @return array<string, int>
+ */
+function simulatedDailyTotals(string $code, string $from, string $to, CarbonImmutable $asOf): array
+{
+    return collect(simulatedStoreSystem($code)->dailyTotals($from, $to, $asOf))
+        ->mapWithKeys(fn (DailyNetSalesData $day): array => [$day->businessDay => $day->netSales])
+        ->all();
+}
+
+/**
+ * A demo Store by code.
+ */
+function demoStore(string $code): Store
+{
+    return Store::query()->where('code', $code)->firstOrFail();
 }

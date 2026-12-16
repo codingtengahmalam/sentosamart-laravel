@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Enums\Role;
 use App\Models\User;
+use App\Monitoring\Simulator\Simulator;
+use App\Monitoring\Simulator\SimulatorScenarios;
 use App\Support\Database\PostgresConnection;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Connection;
@@ -21,6 +23,12 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         Connection::resolverFor('pgsql', fn ($pdo, string $database, string $prefix, array $config): PostgresConnection => new PostgresConnection($pdo, $database, $prefix, $config));
+
+        $this->app->scoped(Simulator::class, fn ($app): Simulator => new Simulator(
+            $app->make(SimulatorScenarios::class),
+            (string) config('monitoring.simulator.access_token'),
+            (float) config('monitoring.simulator.scale'),
+        ));
     }
 
     /**

@@ -27,6 +27,10 @@
         <env name="DB_DATABASE" value="sentosamart_testing"/>
         <env name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
+        <env name="MONITORING_MODE" value="demo"/>
+        <env name="STORE_SYSTEM_DRIVER" value="simulator"/>
+        <env name="SIMULATOR_ENABLED" value="false"/>
+        <env name="SIMULATOR_ACCESS_TOKEN" value="simulator-demo-token"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>

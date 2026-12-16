@@ -31,6 +31,23 @@ The app runs locally. PostgreSQL (ADR 0006) and Gotenberg (PDF reports) run in D
 
    There is no public sign-up: an Admin creates users, and each new user gets an invite to set their own password.
 
+## Pulls, modes and the simulator
+
+Each Store's sales are pulled from its Store System through our contract (ADR 0003). The demo Stores point at the simulated Store System this app serves at `/api/sim/stores/{code}/...` while `SIMULATOR_ENABLED=true`.
+
+- **Demo mode** (`MONITORING_MODE=demo`, the local default): the scheduler runs nothing. Run an Action by hand, at any Reference Time in WIB:
+
+  ```sh
+  php artisan monitoring:run pull-sales                               # every active Store, now
+  php artisan monitoring:run pull-sales --store=JKT-01 --at="2026-12-15 10:00"
+  php artisan monitoring:run pull-sales --queue                       # as a job batch for the queue worker
+  ```
+
+  A Store's first sales Pull brings in 90 days of history. Without `--queue` the command shows each Store's result.
+- **Live mode** (`MONITORING_MODE=live`): `php artisan schedule:work` (or the scheduler container) dispatches the sales Pull of every active Store every 15 minutes, as one queued job per Store, and `--at` is refused. Run a queue worker (`php artisan queue:work`).
+
+When the app is served by a single-process server, `STORE_SYSTEM_DRIVER=simulator` lets monitoring ask the simulator in-process instead of over HTTP.
+
 ## Tests
 
 The tests run on PostgreSQL, in the `sentosamart_testing` database, with the host and credentials from `.env`. Every test starts from a clean database.
@@ -38,3 +55,5 @@ The tests run on PostgreSQL, in the `sentosamart_testing` database, with the hos
 ```sh
 php artisan test --compact
 ```
+
+The Store System is the simulator called in-process (`STORE_SYSTEM_DRIVER=simulator` in `phpunit.xml`). The one contract test, `tests/Feature/Monitoring/HttpStoreSystemTest.php`, runs the real HTTP client against the simulator's routes without a network server: `Http::fake()` hands each request to the app's HTTP kernel through the test's `call()`.
