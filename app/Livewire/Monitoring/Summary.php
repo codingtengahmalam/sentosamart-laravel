@@ -2,7 +2,7 @@
 
 namespace App\Livewire\Monitoring;
 
-use App\Livewire\Concerns\FiltersSalesByLocation;
+use App\Livewire\Concerns\FiltersByLocation;
 use App\Monitoring\Reads\HourlySalesRow;
 use App\Monitoring\Reads\ProductSalesRow;
 use App\Monitoring\Reads\RegionSalesRow;
@@ -29,7 +29,7 @@ use Livewire\Component;
  */
 class Summary extends Component
 {
-    use FiltersSalesByLocation;
+    use FiltersByLocation;
 
     /** Days before today in the KPI tiles' sparklines. */
     private const int SPARKLINE_PAST_DAYS = 6;

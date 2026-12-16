@@ -59,8 +59,7 @@ class StockoutAlert extends Mailable
                 'title' => "{$this->alert->product->name} habis di {$store->name}",
                 'intro' => 'Stok menyentuh nol pukul '.Format::time($this->alert->occurred_at).'.',
                 'rows' => $rows,
-                // TODO: route() to the Stok page once it exists; until then its address is configured.
-                'stockPageUrl' => config('monitoring.links.stock_page').'?'.http_build_query(['toko' => $store->id]),
+                'stockPageUrl' => route('stock.index', ['region' => $store->region_id, 'store' => $store->id]),
             ],
         );
     }

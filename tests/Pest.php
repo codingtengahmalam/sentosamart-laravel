@@ -7,6 +7,7 @@ use App\Models\Region;
 use App\Models\Store;
 use App\Models\User;
 use App\Monitoring\Actions\CheckLateStores;
+use App\Monitoring\Actions\ForceOutOfStock;
 use App\Monitoring\Actions\PullSales;
 use App\Monitoring\Actions\PullStock;
 use App\Monitoring\Actions\SeedDemoData;
@@ -215,5 +216,27 @@ function givenPulledSales(): void
         app(PullStock::class)->handle($store, $pulledAt);
     }
 
+    app(CheckLateStores::class)->handle($now);
+}
+
+/**
+ * The back-office data with stock pulled from every active Store by the simulator: one Store
+ * stopped being pulled 3 hours ago, so it is Late, and one product went Out of Stock at the
+ * first Store, so it has an open Stockout.
+ */
+function givenPulledStock(): void
+{
+    givenBackOfficeData();
+    Mail::fake();
+    $now = CarbonImmutable::now();
+    $stores = Store::query()->active()->orderBy('code')->get();
+
+    foreach ($stores as $index => $store) {
+        app(PullStock::class)->handle($store, $index === 1 ? $now->subHours(3) : $now->subMinutes(5));
+    }
+
+    $first = $stores->first();
+    app(ForceOutOfStock::class)->handle($first, productOnShelf($first->code, $now));
+    app(PullStock::class)->handle($first, $now);
     app(CheckLateStores::class)->handle($now);
 }

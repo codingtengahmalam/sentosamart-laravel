@@ -6,6 +6,7 @@ use App\Livewire\Admin\Home as AdminHome;
 use App\Livewire\Admin\Locations as AdminLocations;
 use App\Livewire\Admin\Users as AdminUsers;
 use App\Livewire\Monitoring\Sales;
+use App\Livewire\Monitoring\Stock;
 use App\Livewire\Monitoring\Summary;
 use Illuminate\Support\Facades\Route;
 
@@ -18,6 +19,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::livewire('penjualan', Sales::class)
         ->middleware('can:view-monitoring')
         ->name('sales.index');
+    Route::livewire('stok', Stock::class)
+        ->middleware('can:view-monitoring')
+        ->name('stock.index');
 
     Route::get('ekspor/{table}', ExportController::class)
         ->middleware('can:export')

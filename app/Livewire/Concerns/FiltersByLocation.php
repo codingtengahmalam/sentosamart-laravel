@@ -17,13 +17,13 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Url;
 
 /**
- * The location drill-down of the sales dashboards: all Regions › a Region › a Store, kept in
- * the URL as `region` and `store` (the export filter names, ExportTable), so links, the
- * breadcrumb and the browser's back button all work. A page opened with neither opens on the
- * user's assignment (DefaultMonitoringFilter); `?region=` (empty) is the explicit "every
- * Region", so a manager can still go there (ADR 0007).
+ * The location filter of the monitoring pages (Ringkasan, Penjualan, Stok, ...): all Regions ›
+ * a Region › a Store, kept in the URL as `region` and `store` (the export filter names,
+ * ExportTable), so links, the breadcrumb and the browser's back button all work. A page opened
+ * with neither opens on the user's assignment (DefaultMonitoringFilter); `?region=` (empty) is
+ * the explicit "every Region", so a manager can still go there (ADR 0007).
  */
-trait FiltersSalesByLocation
+trait FiltersByLocation
 {
     #[Url(history: true)]
     public ?string $region = null;

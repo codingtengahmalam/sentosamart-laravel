@@ -189,7 +189,7 @@ it('emails the Stockout Alert in the Sentosa Mart theme, with the figures and a 
         $mail->assertSeeInText('Stok menyentuh nol pukul 11.00 WIB.');
         $mail->assertSeeInText($store->region->name);
         $mail->assertSeeInText('Terjual hari ini');
-        $mail->assertSeeInText(config('monitoring.links.stock_page').'?toko='.$store->id);
+        $mail->assertSeeInText(route('stock.index', ['region' => $store->region_id, 'store' => $store->id]));
         $mail->assertSeeInText('Alert ini tidak dikirim ulang sampai stok terisi lagi.');
         $mail->assertSeeInHtml('Sentosa Mart');
         $mail->assertSeeInHtml('Stok habis');

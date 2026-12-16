@@ -41,10 +41,10 @@ test('items whose visibility rule fails are not rendered', function () {
 test('items for routes that do not exist are not rendered', function () {
     $html = renderSidebar([
         ['label' => 'Beranda', 'route' => 'dashboard'],
-        ['label' => 'Stok', 'route' => 'stock.index'],
+        ['label' => 'Halaman belum ada', 'route' => 'route-that-does-not-exist'],
     ]);
 
-    expect($html)->toContain('Beranda')->not->toContain('Stok');
+    expect($html)->toContain('Beranda')->not->toContain('Halaman belum ada');
 });
 
 test('count pills render next to their item', function () {

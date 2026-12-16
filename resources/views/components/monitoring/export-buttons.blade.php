@@ -1,4 +1,4 @@
-{{-- links: list of [label, href] from FiltersSalesByLocation::exportLinks(): only the formats the table can be downloaded in. --}}
+{{-- links: list of [label, href] from FiltersByLocation::exportLinks(): only the formats the table can be downloaded in. --}}
 @props([
     'links' => [],
 ])

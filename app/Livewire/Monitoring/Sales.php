@@ -2,7 +2,7 @@
 
 namespace App\Livewire\Monitoring;
 
-use App\Livewire\Concerns\FiltersSalesByLocation;
+use App\Livewire\Concerns\FiltersByLocation;
 use App\Monitoring\Reads\ProductSalesRow;
 use App\Monitoring\Reads\RegionSalesRow;
 use App\Monitoring\Reads\SalesByProduct;
@@ -28,7 +28,7 @@ use Livewire\Component;
  */
 class Sales extends Component
 {
-    use FiltersSalesByLocation;
+    use FiltersByLocation;
 
     /** The period presets, by their number of days. */
     public const array PRESETS = [1 => 'Hari ini', 7 => '7 hari', 30 => '30 hari'];
