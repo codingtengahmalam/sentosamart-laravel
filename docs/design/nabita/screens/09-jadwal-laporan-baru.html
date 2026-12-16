@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="id"><head><style data-dc-design-system-vars="">@layer{:root{--brand-50:#f0f7f8;--brand-100:#e4f1f3;--brand-200:#b6dae1;--brand-300:#82bfcb;--brand-400:#3f93a4;--brand-500:#1a7486;--brand-600:#0f5c6b;--brand-700:#0c4855;--brand-800:#0a3740;--brand-900:#072529;--neutral-25:#ffffff;--neutral-50:#f8f8f7;--neutral-100:#f2f2f2;--neutral-200:#e5e5e5;--neutral-300:#d4d4d4;--neutral-400:#a3a3a3;--neutral-500:#737373;--neutral-600:#525252;--neutral-700:#404040;--neutral-800:#1f1f1f;--neutral-900:#141414;--neutral-1000:#050505;--bg-primary:#ffffff;--bg-secondary:#f8f8f7;--bg-tertiary:#f2f2f2;--bg-overlay:#1f1f1f7a;--bg-brand:#0f5c6b;--bg-brand-hover:#1a7486;--bg-brand-subtle:#e4f1f3;--content-primary:#1f1f1f;--content-secondary:#525252;--content-tertiary:#6b6b6b;--content-brand:#0f5c6b;--content-on-brand:#ffffff;--stroke-primary:#e5e5e5;--stroke-secondary:#a3a3a3;--stroke-focus:#1f1f1f;--positive-bg:#edfded;--positive-fg:#1b561a;--positive-solid:#288034;--warning-bg:#fff9eb;--warning-fg:#855f00;--warning-solid:#eebb04;--negative-bg:#fdeded;--negative-fg:#b00909;--negative-solid:#f02d2d;--info-bg:#ecf3fe;--info-fg:#0049b8;--shadow-sm:0 1px 2px 0 #0000000d;--shadow-md:0 4px 6px -1px #0000001a, 0 2px 4px -2px #0000001a;--shadow-lg:0 10px 15px -3px #0000001a, 0 4px 6px -4px #0000001a;--shadow-xl:0 20px 25px -5px #0000001a, 0 8px 10px -6px #0000001a;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;--space-12:48px;--radius-sm:2px;--radius-base:4px;--radius-md:6px;--radius-button:7px;--radius-lg:8px;--radius-xl:12px;--radius-full:9999px;--font-sans:Inter, system-ui, -apple-system, "Segoe UI", sans-serif;--font-mono:ui-monospace, SFMono-Regular, Menlo, monospace;--text-display-lg:700 36px/40px var(--font-sans);--text-display-md:700 30px/36px var(--font-sans);--text-heading-xl:700 24px/32px var(--font-sans);--text-heading-md:600 16px/24px var(--font-sans);--text-heading-sm:600 14px/20px var(--font-sans);--text-body-lg:400 16px/24px var(--font-sans);--text-body:400 14px/20px var(--font-sans);--text-body-sm:400 13px/18px var(--font-sans);--text-caption:400 12px/16px var(--font-sans);--text-label:500 14px/20px var(--font-sans);--text-button:600 14px/20px var(--font-sans);}}</style>
+
+
+<meta charset="utf-8">
+<title>Jadwal laporan baru</title>
+<script src="807961fe-3809-4196-881b-4b3d0253401e"></script>
+<style>/* Nabita Design System — component styles. Reads only tokens.css variables. */
+body{margin:0;font-family:var(--font-sans);color:var(--content-primary);background:var(--bg-primary);font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
+.nb-focus:focus-visible,.nb-btn:focus-visible,.nb-check input:focus-visible,.nb-toggle input:focus-visible+.nb-toggle__track{outline:none;box-shadow:0 0 0 2px var(--bg-primary),0 0 0 3px var(--stroke-focus)}
+
+/* Button */
+.nb-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);font:600 14px/20px var(--font-sans);height:40px;padding:0 var(--space-3);border-radius:var(--radius-button);border:1px solid transparent;cursor:pointer;white-space:nowrap;transition:background .15s}
+.nb-btn svg{width:16px;height:16px;flex:none}
+.nb-btn--primary{background:var(--bg-brand);color:var(--content-on-brand)}
+.nb-btn--primary:hover{background:var(--bg-brand-hover)}
+.nb-btn--secondary{background:var(--bg-primary);color:var(--content-primary);border-color:var(--stroke-primary)}
+.nb-btn--secondary:hover{background:var(--bg-secondary)}
+.nb-btn--tertiary{background:transparent;color:var(--content-primary)}
+.nb-btn--tertiary:hover{background:var(--bg-tertiary)}
+.nb-btn--link{background:transparent;color:var(--content-brand);padding:0 2px;text-decoration:underline;text-underline-offset:3px}
+.nb-btn--danger{background:var(--negative-solid);color:#ffffff}
+.nb-btn:disabled{background:var(--bg-tertiary);color:var(--content-tertiary);border-color:transparent;cursor:not-allowed}
+.nb-btn--sm{height:32px;padding:0 10px;font-size:13px;line-height:18px;border-radius:var(--radius-md)}
+.nb-btn--lg{height:44px;padding:0 var(--space-4);font-size:16px;line-height:24px;border-radius:var(--radius-lg)}
+.nb-btn--icon{width:40px;padding:0}
+.nb-btn-group{display:inline-flex}
+.nb-btn-group .nb-btn{border-radius:0;margin-left:-1px;background:var(--bg-primary);color:var(--content-primary);border-color:var(--stroke-primary)}
+.nb-btn-group .nb-btn:first-child{border-radius:var(--radius-button) 0 0 var(--radius-button);margin-left:0}
+.nb-btn-group .nb-btn:last-child{border-radius:0 var(--radius-button) var(--radius-button) 0}
+.nb-btn-group .nb-btn[aria-pressed="true"]{background:var(--content-primary);color:var(--bg-primary);border-color:var(--content-primary)}
+
+/* Field */
+.nb-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.nb-field__label{font-weight:500}
+.nb-field__req{color:var(--negative-fg)}
+.nb-field__help{font-size:12px;line-height:16px;color:var(--content-secondary)}
+.nb-field__help--error{color:var(--negative-fg)}
+.nb-field__help--success{color:var(--positive-fg)}
+.nb-input{display:flex;align-items:center;gap:var(--space-2);height:40px;padding:0 var(--space-3);border:1px solid var(--stroke-primary);border-radius:var(--radius-lg);background:var(--bg-primary)}
+.nb-input input{flex:1;min-width:0;border:none;outline:none;background:transparent;font:inherit;color:var(--content-primary)}
+.nb-input input::placeholder{color:var(--content-tertiary)}
+.nb-input svg{width:16px;height:16px;color:var(--content-secondary);flex:none}
+.nb-input:focus-within{border-color:var(--stroke-focus);box-shadow:inset 0 0 0 2px var(--bg-primary),inset 0 0 0 3px var(--stroke-focus)}
+.nb-input--error{border-color:var(--negative-solid)}
+.nb-input--success{border-color:var(--positive-solid)}
+.nb-input--disabled{background:var(--bg-tertiary)}
+.nb-input--disabled input{color:var(--content-tertiary)}
+
+/* Checkbox, radio, toggle */
+.nb-check{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.nb-check input{appearance:none;width:16px;height:16px;margin:2px 0 0;border:1.5px solid var(--stroke-secondary);border-radius:var(--radius-base);background:var(--bg-primary);display:grid;place-content:center;flex:none;cursor:pointer}
+.nb-check input:checked{background:var(--bg-brand);border-color:var(--bg-brand)}
+.nb-check input[type=checkbox]:checked::after{content:"";width:9px;height:5px;border:2px solid var(--content-on-brand);border-top:none;border-right:none;transform:rotate(-45deg) translate(1px,-1px)}
+.nb-check input[type=radio]{border-radius:var(--radius-full)}
+.nb-check input[type=radio]:checked{background:var(--bg-primary);border:5px solid var(--bg-brand)}
+.nb-check__label{font-weight:500}
+.nb-check__sub{display:block;font-size:12px;line-height:16px;color:var(--content-secondary)}
+.nb-toggle{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-weight:500}
+.nb-toggle input{position:absolute;opacity:0;width:1px;height:1px}
+.nb-toggle__track{width:40px;height:22px;border-radius:var(--radius-full);background:var(--bg-tertiary);box-shadow:inset 0 1px 2px #0000001a;position:relative;transition:background .2s}
+.nb-toggle__track::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#ffffff;box-shadow:var(--shadow-sm);transition:left .2s}
+.nb-toggle input:checked+.nb-toggle__track{background:var(--positive-solid)}
+.nb-toggle input:checked+.nb-toggle__track::after{left:20px}
+
+/* Badge */
+.nb-badge{display:inline-flex;align-items:center;gap:var(--space-1);font-size:12px;line-height:16px;font-weight:500;padding:2px 10px;border-radius:var(--radius-full);white-space:nowrap}
+.nb-badge--positive{background:var(--positive-bg);color:var(--positive-fg)}
+.nb-badge--warning{background:var(--warning-bg);color:var(--warning-fg)}
+.nb-badge--negative{background:var(--negative-bg);color:var(--negative-fg)}
+.nb-badge--info{background:var(--info-bg);color:var(--info-fg)}
+.nb-badge--neutral{background:var(--bg-tertiary);color:var(--content-primary)}
+.nb-badge--brand{background:var(--bg-brand-subtle);color:var(--content-brand)}
+
+/* Alert */
+.nb-alert{display:flex;gap:var(--space-3);align-items:flex-start;padding:var(--space-3) 14px;border-radius:var(--radius-lg);border:1px solid}
+.nb-alert svg{width:20px;height:20px;flex:none;margin-top:0}
+.nb-alert__title{font-weight:600;display:block}
+.nb-alert__body{color:var(--content-primary)}
+.nb-alert--info{background:var(--info-bg);border-color:var(--info-fg);color:var(--info-fg)}
+.nb-alert--positive{background:var(--positive-bg);border-color:var(--positive-fg);color:var(--positive-fg)}
+.nb-alert--warning{background:var(--warning-bg);border-color:var(--warning-solid);color:var(--warning-fg)}
+.nb-alert--negative{background:var(--negative-bg);border-color:var(--negative-solid);color:var(--negative-fg)}
+
+/* Card & table */
+.nb-card{background:var(--bg-primary);border:1px solid var(--stroke-primary);border-radius:var(--radius-lg)}
+.nb-table-wrap{border:1px solid var(--stroke-primary);border-radius:var(--radius-lg);overflow-x:auto;background:var(--bg-primary)}
+.nb-table{width:100%;border-collapse:collapse;font-size:13px;line-height:18px}
+.nb-table th{text-align:left;font-size:12px;font-weight:600;color:var(--content-secondary);background:var(--bg-secondary);padding:9px 16px;border-bottom:1px solid var(--stroke-primary)}
+.nb-table td{padding:12px 16px;border-bottom:1px solid var(--stroke-primary);vertical-align:top}
+.nb-table tr:last-child td{border-bottom:none}
+.nb-table tbody tr:hover{background:var(--bg-secondary)}
+.nb-num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nb-meta{display:block;font-size:12px;line-height:16px;color:var(--content-tertiary)}
+</style>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2JL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa0ZL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2ZL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1pL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2pL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("7de60f15-3fce-4d2d-b2da-0f60fc828566") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2JL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa0ZL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2ZL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1pL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2pL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("7de60f15-3fce-4d2d-b2da-0f60fc828566") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2JL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa0ZL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2ZL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1pL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2pL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("7de60f15-3fce-4d2d-b2da-0f60fc828566") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2JL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa0ZL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2ZL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1pL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2pL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("7de60f15-3fce-4d2d-b2da-0f60fc828566") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+</style>
+<style>
+:root{--font-sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--bg-primary:#ffffff;--bg-secondary:#f8f8f7;--bg-tertiary:#f2f2f2;--bg-brand:#0f5c6b;--bg-brand-hover:#1a7486;--bg-brand-subtle:#e4f1f3;--content-primary:#1f1f1f;--content-secondary:#525252;--content-tertiary:#6b6b6b;--content-brand:#0f5c6b;--content-on-brand:#ffffff;--stroke-primary:#e5e5e5;--stroke-secondary:#a3a3a3;--stroke-focus:#1f1f1f;--positive-bg:#edfded;--positive-fg:#1b561a;--positive-solid:#288034;--warning-bg:#fff9eb;--warning-fg:#855f00;--warning-solid:#eebb04;--negative-bg:#fdeded;--negative-fg:#b00909;--negative-solid:#f02d2d;--info-bg:#ecf3fe;--info-fg:#0049b8;--brand-600:#0f5c6b;--neutral-300:#d4d4d4;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--radius-base:4px;--radius-md:6px;--radius-button:7px;--radius-lg:8px;--radius-full:9999px;--shadow-sm:0 1px 2px 0 #0000000d}
+body{margin:0;background:var(--bg-secondary)}
+a{color:var(--content-brand)}a:hover{color:var(--bg-brand-hover)}
+a:focus-visible{outline:none;box-shadow:0 0 0 2px var(--bg-primary),0 0 0 3px var(--stroke-focus)}
+.nb-table{border-collapse:separate;border-spacing:0;overflow:clip}
+.nb-table tbody th{text-align:left;font-size:13px;color:var(--content-primary);background:var(--bg-primary);padding:12px 16px;border-bottom:1px solid var(--stroke-primary)}
+.nb-table tbody tr:last-child th{border-bottom:none}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:13px;line-height:18px}
+.t th{text-align:left;font-size:12px;font-weight:600;color:var(--content-secondary);background:var(--bg-secondary);padding:9px 16px;border-bottom:1px solid var(--stroke-primary)}
+.t td{padding:12px 16px;border-bottom:1px solid var(--stroke-primary);color:var(--content-primary);vertical-align:middle}
+.t tbody th{background:var(--bg-primary);color:var(--content-primary);font-size:13px;padding:12px 16px}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:none}
+.num{text-align:right !important;font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; font-family: var(--font-sans); color: var(--content-primary); background: var(--bg-secondary); font-size: 14px; line-height: 20px">
+<div style="flex: 1 1 232px; max-width: 100%; background: var(--bg-primary); border-right: 1px solid var(--stroke-primary)"><dc-import name="SidebarNabita" active="laporan" hint-size="100%,900px"></dc-import></div>
+<main style="flex: 999 1 560px; min-width: 0">
+<dc-import name="TopbarNabita" crumb="Laporan / Jadwal baru" hint-size="100%,64px"></dc-import>
+<div style="max-width: 1240px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+
+<div style="display: flex; flex-direction: column; gap: 4px">
+<a href="Laporan.dc.html" style="font-size: 14px; font-weight: 600; text-decoration: none">‹ Laporan</a>
+<h1 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 700; letter-spacing: -0.01em">Jadwal laporan baru</h1>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start">
+<form class="nb-card" style="flex: 2 1 520px; min-width: 0; padding: 20px; display: flex; flex-direction: column; gap: 20px">
+<label class="nb-field"><span class="nb-field__label">Nama laporan</span><span class="nb-input"><input type="text" value="Penjualan harian Jawa Timur"></span></label>
+
+<div class="nb-field">
+<span class="nb-field__label" id="frek">Frekuensi</span>
+<div class="nb-btn-group" role="group" aria-labelledby="frek">
+<sc-for list="{{ freqs }}" as="f" hint-placeholder-count="3"><button type="button" class="nb-btn" aria-pressed="{{ f.sel }}" sc-camel-on-click="{{ f.pick }}">{{ f.label }}</button></sc-for>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<sc-if value="{{ isMingguan }}" hint-placeholder-val="{{ false }}">
+<label class="nb-field"><span class="nb-field__label">Hari kirim</span><span class="nb-input"><sc-raw-select style="flex: 1; border: 0; background: transparent; font: inherit; color: inherit; outline: none"><option>Senin</option><option>Selasa</option><option>Rabu</option><option>Kamis</option><option>Jumat</option><option>Sabtu</option><option>Minggu</option></sc-raw-select></span></label>
+</sc-if>
+<sc-if value="{{ isBulanan }}" hint-placeholder-val="{{ false }}">
+<label class="nb-field"><span class="nb-field__label">Tanggal kirim</span><span class="nb-input"><sc-raw-select style="flex: 1; border: 0; background: transparent; font: inherit; color: inherit; outline: none"><option>Tanggal 1</option><option>Tanggal 2</option><option>Tanggal 3</option></sc-raw-select></span></label>
+</sc-if>
+<label class="nb-field"><span class="nb-field__label">Jam kirim</span><span class="nb-input"><sc-raw-select style="flex: 1; border: 0; background: transparent; font: inherit; color: inherit; outline: none"><option>07.00 WIB</option><option>08.00 WIB</option><option>09.00 WIB</option></sc-raw-select></span></label>
+</div>
+
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+<legend class="nb-field__label" style="padding: 0 0 8px">Cakupan</legend>
+<label class="nb-check"><input type="radio" name="cak"><span class="nb-check__label">Semua toko</span></label>
+<label class="nb-check"><input type="radio" name="cak" checked=""><span class="nb-check__label">Satu wilayah</span></label>
+<label class="nb-check"><input type="radio" name="cak"><span class="nb-check__label">Satu toko</span></label>
+</fieldset>
+<label class="nb-field"><span class="nb-field__label">Wilayah</span><span class="nb-input"><sc-raw-select style="flex: 1; border: 0; background: transparent; font: inherit; color: inherit; outline: none"><option>Jawa Timur</option><option>Jabodetabek</option><option>Jawa Barat</option><option>Jawa Tengah dan DIY</option><option>Bali dan Nusa Tenggara</option></sc-raw-select></span></label>
+
+<div class="nb-field">
+<span class="nb-field__label">Penerima</span>
+<div class="nb-input" style="height: auto; min-height: 40px; flex-wrap: wrap; padding: 6px 12px">
+<span class="nb-badge nb-badge--neutral">Bambang Setiawan</span>
+<span class="nb-badge nb-badge--neutral">Dewi Lestari</span>
+<input type="text" placeholder="Tambah nama atau email" aria-label="Tambah penerima">
+</div>
+</div>
+
+<div style="display: flex; gap: 8px; padding-top: 4px">
+<a href="Laporan.dc.html" class="nb-btn nb-btn--primary" style="text-decoration: none">Simpan jadwal</a>
+<a href="Laporan.dc.html" class="nb-btn nb-btn--secondary" style="text-decoration: none">Batal</a>
+</div>
+</form>
+
+<aside class="nb-card" style="flex: 1 1 280px; min-width: 0; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600">Ringkasan jadwal</h2>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--stroke-primary)"><span style="color: var(--content-secondary)">Data</span><span style="font-weight: 500; text-align: right">{{ range }}</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--stroke-primary)"><span style="color: var(--content-secondary)">Kiriman pertama</span><span style="font-weight: 500; text-align: right">{{ first }}</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 10px 0"><span style="color: var(--content-secondary)">Format</span><span style="font-weight: 500">PDF lewat email</span></div>
+</aside>
+</div>
+
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900}}">
+class Component extends DCLogic {
+  state = { f: 'harian' };
+  renderVals() {
+    const f = this.state.f;
+    const freqs = [['harian', 'Harian'], ['mingguan', 'Mingguan'], ['bulanan', 'Bulanan']].map(([id, label]) => ({
+      label, sel: f === id ? 'true' : 'false', pick: () => this.setState({ f: id })
+    }));
+    const info = {
+      harian: ['Hari sebelumnya', 'Minggu, 13 Des 2026, 07.00'],
+      mingguan: ['7 hari sebelumnya', 'Senin, 14 Des 2026, 07.00'],
+      bulanan: ['Bulan sebelumnya', 'Jumat, 1 Jan 2027, 07.00']
+    }[f];
+    return { freqs, isMingguan: f === 'mingguan', isBulanan: f === 'bulanan', range: info[0], first: info[1] };
+  }
+}
+</script>
+
+
+</body></html>

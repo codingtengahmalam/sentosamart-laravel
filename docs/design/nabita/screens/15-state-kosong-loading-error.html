@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="id"><head><style data-dc-design-system-vars="">@layer{:root{--brand-50:#f0f7f8;--brand-100:#e4f1f3;--brand-200:#b6dae1;--brand-300:#82bfcb;--brand-400:#3f93a4;--brand-500:#1a7486;--brand-600:#0f5c6b;--brand-700:#0c4855;--brand-800:#0a3740;--brand-900:#072529;--neutral-25:#ffffff;--neutral-50:#f8f8f7;--neutral-100:#f2f2f2;--neutral-200:#e5e5e5;--neutral-300:#d4d4d4;--neutral-400:#a3a3a3;--neutral-500:#737373;--neutral-600:#525252;--neutral-700:#404040;--neutral-800:#1f1f1f;--neutral-900:#141414;--neutral-1000:#050505;--bg-primary:#ffffff;--bg-secondary:#f8f8f7;--bg-tertiary:#f2f2f2;--bg-overlay:#1f1f1f7a;--bg-brand:#0f5c6b;--bg-brand-hover:#1a7486;--bg-brand-subtle:#e4f1f3;--content-primary:#1f1f1f;--content-secondary:#525252;--content-tertiary:#6b6b6b;--content-brand:#0f5c6b;--content-on-brand:#ffffff;--stroke-primary:#e5e5e5;--stroke-secondary:#a3a3a3;--stroke-focus:#1f1f1f;--positive-bg:#edfded;--positive-fg:#1b561a;--positive-solid:#288034;--warning-bg:#fff9eb;--warning-fg:#855f00;--warning-solid:#eebb04;--negative-bg:#fdeded;--negative-fg:#b00909;--negative-solid:#f02d2d;--info-bg:#ecf3fe;--info-fg:#0049b8;--shadow-sm:0 1px 2px 0 #0000000d;--shadow-md:0 4px 6px -1px #0000001a, 0 2px 4px -2px #0000001a;--shadow-lg:0 10px 15px -3px #0000001a, 0 4px 6px -4px #0000001a;--shadow-xl:0 20px 25px -5px #0000001a, 0 8px 10px -6px #0000001a;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;--space-12:48px;--radius-sm:2px;--radius-base:4px;--radius-md:6px;--radius-button:7px;--radius-lg:8px;--radius-xl:12px;--radius-full:9999px;--font-sans:Inter, system-ui, -apple-system, "Segoe UI", sans-serif;--font-mono:ui-monospace, SFMono-Regular, Menlo, monospace;--text-display-lg:700 36px/40px var(--font-sans);--text-display-md:700 30px/36px var(--font-sans);--text-heading-xl:700 24px/32px var(--font-sans);--text-heading-md:600 16px/24px var(--font-sans);--text-heading-sm:600 14px/20px var(--font-sans);--text-body-lg:400 16px/24px var(--font-sans);--text-body:400 14px/20px var(--font-sans);--text-body-sm:400 13px/18px var(--font-sans);--text-caption:400 12px/16px var(--font-sans);--text-label:500 14px/20px var(--font-sans);--text-button:600 14px/20px var(--font-sans);}}</style>
+
+
+<meta charset="utf-8">
+<title>State kosong, loading, dan error</title>
+<script src="d6e4b655-eb80-4455-a517-47ea8f224819"></script>
+<style>/* Nabita Design System — component styles. Reads only tokens.css variables. */
+body{margin:0;font-family:var(--font-sans);color:var(--content-primary);background:var(--bg-primary);font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
+.nb-focus:focus-visible,.nb-btn:focus-visible,.nb-check input:focus-visible,.nb-toggle input:focus-visible+.nb-toggle__track{outline:none;box-shadow:0 0 0 2px var(--bg-primary),0 0 0 3px var(--stroke-focus)}
+
+/* Button */
+.nb-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);font:600 14px/20px var(--font-sans);height:40px;padding:0 var(--space-3);border-radius:var(--radius-button);border:1px solid transparent;cursor:pointer;white-space:nowrap;transition:background .15s}
+.nb-btn svg{width:16px;height:16px;flex:none}
+.nb-btn--primary{background:var(--bg-brand);color:var(--content-on-brand)}
+.nb-btn--primary:hover{background:var(--bg-brand-hover)}
+.nb-btn--secondary{background:var(--bg-primary);color:var(--content-primary);border-color:var(--stroke-primary)}
+.nb-btn--secondary:hover{background:var(--bg-secondary)}
+.nb-btn--tertiary{background:transparent;color:var(--content-primary)}
+.nb-btn--tertiary:hover{background:var(--bg-tertiary)}
+.nb-btn--link{background:transparent;color:var(--content-brand);padding:0 2px;text-decoration:underline;text-underline-offset:3px}
+.nb-btn--danger{background:var(--negative-solid);color:#ffffff}
+.nb-btn:disabled{background:var(--bg-tertiary);color:var(--content-tertiary);border-color:transparent;cursor:not-allowed}
+.nb-btn--sm{height:32px;padding:0 10px;font-size:13px;line-height:18px;border-radius:var(--radius-md)}
+.nb-btn--lg{height:44px;padding:0 var(--space-4);font-size:16px;line-height:24px;border-radius:var(--radius-lg)}
+.nb-btn--icon{width:40px;padding:0}
+.nb-btn-group{display:inline-flex}
+.nb-btn-group .nb-btn{border-radius:0;margin-left:-1px;background:var(--bg-primary);color:var(--content-primary);border-color:var(--stroke-primary)}
+.nb-btn-group .nb-btn:first-child{border-radius:var(--radius-button) 0 0 var(--radius-button);margin-left:0}
+.nb-btn-group .nb-btn:last-child{border-radius:0 var(--radius-button) var(--radius-button) 0}
+.nb-btn-group .nb-btn[aria-pressed="true"]{background:var(--content-primary);color:var(--bg-primary);border-color:var(--content-primary)}
+
+/* Field */
+.nb-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.nb-field__label{font-weight:500}
+.nb-field__req{color:var(--negative-fg)}
+.nb-field__help{font-size:12px;line-height:16px;color:var(--content-secondary)}
+.nb-field__help--error{color:var(--negative-fg)}
+.nb-field__help--success{color:var(--positive-fg)}
+.nb-input{display:flex;align-items:center;gap:var(--space-2);height:40px;padding:0 var(--space-3);border:1px solid var(--stroke-primary);border-radius:var(--radius-lg);background:var(--bg-primary)}
+.nb-input input{flex:1;min-width:0;border:none;outline:none;background:transparent;font:inherit;color:var(--content-primary)}
+.nb-input input::placeholder{color:var(--content-tertiary)}
+.nb-input svg{width:16px;height:16px;color:var(--content-secondary);flex:none}
+.nb-input:focus-within{border-color:var(--stroke-focus);box-shadow:inset 0 0 0 2px var(--bg-primary),inset 0 0 0 3px var(--stroke-focus)}
+.nb-input--error{border-color:var(--negative-solid)}
+.nb-input--success{border-color:var(--positive-solid)}
+.nb-input--disabled{background:var(--bg-tertiary)}
+.nb-input--disabled input{color:var(--content-tertiary)}
+
+/* Checkbox, radio, toggle */
+.nb-check{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.nb-check input{appearance:none;width:16px;height:16px;margin:2px 0 0;border:1.5px solid var(--stroke-secondary);border-radius:var(--radius-base);background:var(--bg-primary);display:grid;place-content:center;flex:none;cursor:pointer}
+.nb-check input:checked{background:var(--bg-brand);border-color:var(--bg-brand)}
+.nb-check input[type=checkbox]:checked::after{content:"";width:9px;height:5px;border:2px solid var(--content-on-brand);border-top:none;border-right:none;transform:rotate(-45deg) translate(1px,-1px)}
+.nb-check input[type=radio]{border-radius:var(--radius-full)}
+.nb-check input[type=radio]:checked{background:var(--bg-primary);border:5px solid var(--bg-brand)}
+.nb-check__label{font-weight:500}
+.nb-check__sub{display:block;font-size:12px;line-height:16px;color:var(--content-secondary)}
+.nb-toggle{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-weight:500}
+.nb-toggle input{position:absolute;opacity:0;width:1px;height:1px}
+.nb-toggle__track{width:40px;height:22px;border-radius:var(--radius-full);background:var(--bg-tertiary);box-shadow:inset 0 1px 2px #0000001a;position:relative;transition:background .2s}
+.nb-toggle__track::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#ffffff;box-shadow:var(--shadow-sm);transition:left .2s}
+.nb-toggle input:checked+.nb-toggle__track{background:var(--positive-solid)}
+.nb-toggle input:checked+.nb-toggle__track::after{left:20px}
+
+/* Badge */
+.nb-badge{display:inline-flex;align-items:center;gap:var(--space-1);font-size:12px;line-height:16px;font-weight:500;padding:2px 10px;border-radius:var(--radius-full);white-space:nowrap}
+.nb-badge--positive{background:var(--positive-bg);color:var(--positive-fg)}
+.nb-badge--warning{background:var(--warning-bg);color:var(--warning-fg)}
+.nb-badge--negative{background:var(--negative-bg);color:var(--negative-fg)}
+.nb-badge--info{background:var(--info-bg);color:var(--info-fg)}
+.nb-badge--neutral{background:var(--bg-tertiary);color:var(--content-primary)}
+.nb-badge--brand{background:var(--bg-brand-subtle);color:var(--content-brand)}
+
+/* Alert */
+.nb-alert{display:flex;gap:var(--space-3);align-items:flex-start;padding:var(--space-3) 14px;border-radius:var(--radius-lg);border:1px solid}
+.nb-alert svg{width:20px;height:20px;flex:none;margin-top:0}
+.nb-alert__title{font-weight:600;display:block}
+.nb-alert__body{color:var(--content-primary)}
+.nb-alert--info{background:var(--info-bg);border-color:var(--info-fg);color:var(--info-fg)}
+.nb-alert--positive{background:var(--positive-bg);border-color:var(--positive-fg);color:var(--positive-fg)}
+.nb-alert--warning{background:var(--warning-bg);border-color:var(--warning-solid);color:var(--warning-fg)}
+.nb-alert--negative{background:var(--negative-bg);border-color:var(--negative-solid);color:var(--negative-fg)}
+
+/* Card & table */
+.nb-card{background:var(--bg-primary);border:1px solid var(--stroke-primary);border-radius:var(--radius-lg)}
+.nb-table-wrap{border:1px solid var(--stroke-primary);border-radius:var(--radius-lg);overflow-x:auto;background:var(--bg-primary)}
+.nb-table{width:100%;border-collapse:collapse;font-size:13px;line-height:18px}
+.nb-table th{text-align:left;font-size:12px;font-weight:600;color:var(--content-secondary);background:var(--bg-secondary);padding:9px 16px;border-bottom:1px solid var(--stroke-primary)}
+.nb-table td{padding:12px 16px;border-bottom:1px solid var(--stroke-primary);vertical-align:top}
+.nb-table tr:last-child td{border-bottom:none}
+.nb-table tbody tr:hover{background:var(--bg-secondary)}
+.nb-num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nb-meta{display:block;font-size:12px;line-height:16px;color:var(--content-tertiary)}
+</style>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2JL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa0ZL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2ZL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1pL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2pL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("f7042fdc-f751-4d6f-a549-eaad43dbf455") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2JL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa0ZL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2ZL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1pL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2pL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("f7042fdc-f751-4d6f-a549-eaad43dbf455") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2JL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa0ZL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2ZL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1pL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2pL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("f7042fdc-f751-4d6f-a549-eaad43dbf455") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2JL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa0ZL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2ZL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1pL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2pL7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7W0Q5n-wU.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("f7042fdc-f751-4d6f-a549-eaad43dbf455") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+</style>
+<style>
+:root{--font-sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--bg-primary:#ffffff;--bg-secondary:#f8f8f7;--bg-tertiary:#f2f2f2;--bg-brand:#0f5c6b;--bg-brand-hover:#1a7486;--bg-brand-subtle:#e4f1f3;--content-primary:#1f1f1f;--content-secondary:#525252;--content-tertiary:#6b6b6b;--content-brand:#0f5c6b;--content-on-brand:#ffffff;--stroke-primary:#e5e5e5;--stroke-secondary:#a3a3a3;--stroke-focus:#1f1f1f;--positive-bg:#edfded;--positive-fg:#1b561a;--positive-solid:#288034;--warning-bg:#fff9eb;--warning-fg:#855f00;--warning-solid:#eebb04;--negative-bg:#fdeded;--negative-fg:#b00909;--negative-solid:#f02d2d;--info-bg:#ecf3fe;--info-fg:#0049b8;--brand-600:#0f5c6b;--neutral-300:#d4d4d4;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--radius-base:4px;--radius-md:6px;--radius-button:7px;--radius-lg:8px;--radius-full:9999px;--shadow-sm:0 1px 2px 0 #0000000d}
+body{margin:0;background:var(--bg-secondary)}
+a{color:var(--content-brand)}a:hover{color:var(--bg-brand-hover)}
+a:focus-visible{outline:none;box-shadow:0 0 0 2px var(--bg-primary),0 0 0 3px var(--stroke-focus)}
+.nb-table{border-collapse:separate;border-spacing:0;overflow:clip}
+.nb-table tbody th{text-align:left;font-size:13px;color:var(--content-primary);background:var(--bg-primary);padding:12px 16px;border-bottom:1px solid var(--stroke-primary)}
+.nb-table tbody tr:last-child th{border-bottom:none}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:13px;line-height:18px}
+.t th{text-align:left;font-size:12px;font-weight:600;color:var(--content-secondary);background:var(--bg-secondary);padding:9px 16px;border-bottom:1px solid var(--stroke-primary)}
+.t td{padding:12px 16px;border-bottom:1px solid var(--stroke-primary);color:var(--content-primary);vertical-align:middle}
+.t tbody th{background:var(--bg-primary);color:var(--content-primary);font-size:13px;padding:12px 16px}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:none}
+.num{text-align:right !important;font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; padding: 40px; display: flex; flex-direction: column; gap: 24px; font-family: var(--font-sans); color: var(--content-primary); background: var(--bg-secondary); font-size: 14px; line-height: 20px">
+<h1 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 700; letter-spacing: -0.01em">State kosong, loading, dan error</h1>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 20px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 10px; min-width: 0"><span style="font-size: 13px; line-height: 18px; font-weight: 600; color: var(--content-secondary)">Loading</span><section aria-busy="true" aria-label="Memuat ringkasan" class="nb-card" style="min-width: 0; padding: 20px; display: flex; flex-direction: column; gap: 16px; "><div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px"><div class="nb-card" style="padding: 14px; display: flex; flex-direction: column; gap: 10px"><div style="background: var(--bg-tertiary); border-radius: 4px; height: 12px; width: 70%"></div><div style="background: var(--bg-tertiary); border-radius: 4px; height: 24px; width: 55%"></div><div style="background: var(--bg-tertiary); border-radius: 4px; height: 10px; width: 80%"></div></div><div class="nb-card" style="padding: 14px; display: flex; flex-direction: column; gap: 10px"><div style="background: var(--bg-tertiary); border-radius: 4px; height: 12px; width: 70%"></div><div style="background: var(--bg-tertiary); border-radius: 4px; height: 24px; width: 55%"></div><div style="background: var(--bg-tertiary); border-radius: 4px; height: 10px; width: 80%"></div></div><div class="nb-card" style="padding: 14px; display: flex; flex-direction: column; gap: 10px"><div style="background: var(--bg-tertiary); border-radius: 4px; height: 12px; width: 70%"></div><div style="background: var(--bg-tertiary); border-radius: 4px; height: 24px; width: 55%"></div><div style="background: var(--bg-tertiary); border-radius: 4px; height: 10px; width: 80%"></div></div></div><div style="background: var(--bg-tertiary); border-radius: 4px; height: 14px; width: 40%"></div><div style="display: flex; align-items: flex-end; gap: 6px; height: 120px"><div style="flex: 1; height: 30%; background: var(--bg-tertiary); border-radius: 4px"></div><div style="flex: 1; height: 45%; background: var(--bg-tertiary); border-radius: 4px"></div><div style="flex: 1; height: 60%; background: var(--bg-tertiary); border-radius: 4px"></div><div style="flex: 1; height: 52%; background: var(--bg-tertiary); border-radius: 4px"></div><div style="flex: 1; height: 70%; background: var(--bg-tertiary); border-radius: 4px"></div><div style="flex: 1; height: 85%; background: var(--bg-tertiary); border-radius: 4px"></div><div style="flex: 1; height: 64%; background: var(--bg-tertiary); border-radius: 4px"></div><div style="flex: 1; height: 48%; background: var(--bg-tertiary); border-radius: 4px"></div><div style="flex: 1; height: 58%; background: var(--bg-tertiary); border-radius: 4px"></div><div style="flex: 1; height: 76%; background: var(--bg-tertiary); border-radius: 4px"></div><div style="flex: 1; height: 90%; background: var(--bg-tertiary); border-radius: 4px"></div><div style="flex: 1; height: 68%; background: var(--bg-tertiary); border-radius: 4px"></div></div></section></div>
+<div style="display: flex; flex-direction: column; gap: 10px; min-width: 0"><span style="font-size: 13px; line-height: 18px; font-weight: 600; color: var(--content-secondary)">Gagal memuat</span><section class="nb-card" style="min-width: 0; padding: 20px; display: flex; flex-direction: column; gap: 16px; "><div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px"><h2 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600">Penjualan per jam</h2></div><div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 28px 16px"><div style="width: 44px; height: 44px; border-radius: 50%; background: var(--bg-tertiary); color: var(--content-secondary); display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg></div><span style="font-weight: 600">Data penjualan gagal dimuat</span><span class="nb-meta">Server tidak merespons</span><button type="button" class="nb-btn nb-btn--secondary nb-btn--sm" style="margin-top: 4px">Coba lagi</button></div></section></div>
+<div style="display: flex; flex-direction: column; gap: 10px; min-width: 0"><span style="font-size: 13px; line-height: 18px; font-weight: 600; color: var(--content-secondary)">Data belum lengkap</span><section class="nb-card" style="min-width: 0; padding: 20px; display: flex; flex-direction: column; gap: 16px; "><div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px"><h2 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600">Penjualan hari ini</h2></div><div class="nb-alert nb-alert--warning" role="status"><svg aria-hidden="true" width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg><div><span class="nb-alert__title">3 toko telat lebih dari 2 jam</span><span class="nb-alert__body">Angka hari ini belum lengkap. <a href="StatusData.dc.html" style="font-weight: 600">Lihat toko</a></span></div></div><div style="display: flex; align-items: baseline; gap: 8px"><span style="font-size: 24px; line-height: 32px; font-weight: 700; font-variant-numeric: tabular-nums">Rp4,82 M</span><span class="nb-badge nb-badge--warning">Belum lengkap</span></div></section></div>
+<div style="display: flex; flex-direction: column; gap: 10px; min-width: 0"><span style="font-size: 13px; line-height: 18px; font-weight: 600; color: var(--content-secondary)">Toko baru, belum ada data</span><section class="nb-card" style="min-width: 0; padding: 20px; display: flex; flex-direction: column; gap: 16px; "><div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px"><h2 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600">SM Sanur Bypass</h2><span class="nb-badge nb-badge--info">Toko baru</span></div><span class="nb-meta" style="margin-top: -10px">Bali dan Nusa Tenggara · ditambahkan 19.20</span><div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 28px 16px"><div style="width: 44px; height: 44px; border-radius: 50%; background: var(--bg-tertiary); color: var(--content-secondary); display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><ellipse cx="12" cy="6" rx="8" ry="3"></ellipse><path d="M4 6v6c0 1.66 3.58 3 8 3s8-1.34 8-3V6"></path><path d="M4 12v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"></path></svg></div><span style="font-weight: 600">Belum ada data</span><span class="nb-meta">Tarikan pertama 00.00 WIB</span></div></section></div>
+<div style="display: flex; flex-direction: column; gap: 10px; min-width: 0"><span style="font-size: 13px; line-height: 18px; font-weight: 600; color: var(--content-secondary)">Alert kosong</span><section class="nb-card" style="min-width: 0; padding: 20px; display: flex; flex-direction: column; gap: 16px; "><div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px"><h2 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600">Alert, Jawa Timur</h2></div><div style="display: flex; flex-wrap: wrap; gap: 6px"><span class="nb-badge nb-badge--neutral">Semua</span><span class="nb-badge nb-badge--neutral">Stok habis</span><span class="nb-badge nb-badge--neutral">Penjualan turun</span><span class="nb-badge nb-badge--brand">Data telat</span></div><div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 28px 16px"><div style="width: 44px; height: 44px; border-radius: 50%; background: var(--bg-tertiary); color: var(--content-secondary); display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3H4a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6"></path><path d="M9 17v1a3 3 0 0 0 6 0v-1"></path></svg></div><span style="font-weight: 600">Tidak ada alert data telat</span><span class="nb-meta">24 jam terakhir</span></div></section></div>
+<div style="display: flex; flex-direction: column; gap: 10px; min-width: 0"><span style="font-size: 13px; line-height: 18px; font-weight: 600; color: var(--content-secondary)">Pencarian tanpa hasil</span><section class="nb-card" style="min-width: 0; padding: 20px; display: flex; flex-direction: column; gap: 16px; "><div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px"><h2 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600">Member yang tidak belanja 60 hari</h2></div><div class="nb-input"><svg aria-hidden="true" width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><circle cx="10" cy="10" r="7"></circle><path d="M21 21l-6-6"></path></svg><input type="text" value="Wulandari" aria-label="Cari member"></div><div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 28px 16px"><div style="width: 44px; height: 44px; border-radius: 50%; background: var(--bg-tertiary); color: var(--content-secondary); display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><circle cx="10" cy="10" r="7"></circle><path d="M21 21l-6-6"></path></svg></div><span style="font-weight: 600">Tidak ada yang cocok dengan "Wulandari"</span><span class="nb-meta">Cari pakai nama lain atau nomor HP</span></div></section></div>
+<div style="display: flex; flex-direction: column; gap: 10px; min-width: 0"><span style="font-size: 13px; line-height: 18px; font-weight: 600; color: var(--content-secondary)">PDF gagal dibuat</span><section class="nb-card" style="min-width: 0; padding: 20px; display: flex; flex-direction: column; gap: 16px; "><div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px"><h2 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600">Buat laporan PDF</h2></div><div class="nb-meta" style="margin-top: -8px">Semua lokasi · 1 Jan sampai 12 Des 2026</div><div class="nb-alert nb-alert--negative" role="alert"><svg aria-hidden="true" width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M14 3v4a1 1 0 0 0 1 1h4"></path><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"></path><path d="M10 12l4 4"></path><path d="M14 12l-4 4"></path></svg><div><span class="nb-alert__title">Laporan gagal dibuat</span><span class="nb-alert__body">Rentang terlalu panjang untuk satu PDF. Persempit jadi 3 bulan atau pilih satu wilayah.</span></div></div><div style="display: flex; gap: 8px"><button type="button" class="nb-btn nb-btn--primary nb-btn--sm">Coba lagi</button><button type="button" class="nb-btn nb-btn--secondary nb-btn--sm">Ubah rentang</button></div></section></div>
+<div style="display: flex; flex-direction: column; gap: 10px; min-width: 0"><span style="font-size: 13px; line-height: 18px; font-weight: 600; color: var(--content-secondary)">Ekspor, pilih format</span><div role="dialog" aria-labelledby="st-exp" style="background: var(--bg-primary); border: 1px solid var(--stroke-primary); border-radius: 12px; box-shadow: 0 20px 25px -5px #0000001a, 0 8px 10px -6px #0000001a; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<h2 id="st-exp" style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 700">Ekspor data penjualan</h2>
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+<legend class="nb-field__label" style="padding: 0 0 8px">Format</legend>
+<label class="nb-check"><input type="radio" name="st-fmt" checked=""><span><span class="nb-check__label">Excel (.xlsx)</span><span class="nb-check__sub">Satu sheet per tabel</span></span></label>
+<label class="nb-check"><input type="radio" name="st-fmt"><span><span class="nb-check__label">CSV</span><span class="nb-check__sub">Satu file per tabel, dalam .zip</span></span></label>
+</fieldset>
+<span class="nb-meta">Cakupan: Jabodetabek · 7 hari terakhir</span>
+<div style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" class="nb-btn nb-btn--secondary nb-btn--sm">Batal</button><button type="button" class="nb-btn nb-btn--primary nb-btn--sm">Unduh</button></div>
+</div></div>
+<div style="display: flex; flex-direction: column; gap: 10px; min-width: 0"><span style="font-size: 13px; line-height: 18px; font-weight: 600; color: var(--content-secondary)">Ekspor, proses dan selesai</span><section class="nb-card" style="min-width: 0; padding: 20px; display: flex; flex-direction: column; gap: 16px; "><div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px"><h2 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600">Ekspor</h2></div><div class="nb-alert nb-alert--info" role="status"><div><span class="nb-alert__title">Menyiapkan file</span><span class="nb-alert__body">Penjualan 30 hari, semua lokasi. Kira-kira 1 menit.</span></div></div><div class="nb-alert nb-alert--positive" role="status"><svg aria-hidden="true" width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M5 12l5 5L20 7"></path></svg><div style="display: flex; flex-direction: column; gap: 6px"><span class="nb-alert__title">File siap</span><span class="nb-alert__body">penjualan-semua-lokasi-30-hari.xlsx · 2,4 MB</span><button type="button" class="nb-btn nb-btn--secondary nb-btn--sm" style="align-self: flex-start">Unduh</button></div></div></section></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1240}}">
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+
+
+</body></html>
