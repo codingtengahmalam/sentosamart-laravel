@@ -3,15 +3,14 @@
 namespace App\Monitoring\Actions;
 
 use App\Enums\SalesDropOutcome;
-use App\Models\LatePeriod;
-use App\Models\SaleLine;
 use App\Models\SalesDropEvaluation;
 use App\Models\Store;
 use App\Monitoring\Reads\LateStores;
+use App\Monitoring\Reads\NetSales;
+use App\Monitoring\Reads\WeekdayBaseline;
 use App\Monitoring\Rules\BusinessDay;
 use App\Monitoring\Rules\SalesDrop;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\Builder;
 
 /**
  * The Sales Drop check of one Store at a Reference Time, run at the end of each of its
@@ -30,6 +29,7 @@ class CheckSalesDrop
 {
     public function __construct(
         private readonly LateStores $lateStores,
+        private readonly WeekdayBaseline $weekdayBaseline,
         private readonly RaiseSalesDropAlert $raiseSalesDropAlert,
     ) {}
 
@@ -47,7 +47,7 @@ class CheckSalesDrop
             return null;
         }
 
-        $baselineDays = SalesDrop::baselineDays($today, $this->firstSalesDay($store), $this->lateDays($store, $today));
+        $baselineDays = $this->weekdayBaseline->forStores([$store->id], $today)[$store->id] ?? null;
 
         if ($baselineDays === null) {
             return null;
@@ -91,38 +91,6 @@ class CheckSalesDrop
     }
 
     /**
-     * The Business Day of the Store's first sale line we hold, or null when there is none.
-     */
-    private function firstSalesDay(Store $store): ?string
-    {
-        $day = SaleLine::query()->where('store_id', $store->id)->min('business_day');
-
-        return $day === null ? null : (string) $day;
-    }
-
-    /**
-     * The candidate baseline days of the Store that a Late Period overlapped.
-     *
-     * @return list<string>
-     */
-    private function lateDays(Store $store, string $today): array
-    {
-        $candidates = SalesDrop::candidateDays($today);
-        $periods = $this->lateStores
-            ->overlappingQuery(BusinessDay::start(end($candidates)), BusinessDay::start($today))
-            ->where('store_id', $store->id)
-            ->get(['started_at', 'ended_at']);
-
-        return array_values(array_filter($candidates, function (string $day) use ($periods): bool {
-            $start = BusinessDay::start($day);
-            $end = BusinessDay::start(BusinessDay::addDays($day, 1));
-
-            return $periods->contains(fn (LatePeriod $period): bool => $period->started_at->lessThan($end)
-                && ($period->ended_at === null || $period->ended_at->greaterThan($start)));
-        }));
-    }
-
-    /**
      * The Store's Net Sales on each of the days from 00:00 WIB up to and including the same
      * time of day, in whole Rupiah, by Business Day. Returns and voids come off.
      *
@@ -131,18 +99,11 @@ class CheckSalesDrop
      */
     private function netSalesUpTo(Store $store, array $days, int $secondsIntoDay): array
     {
-        return SaleLine::query()
-            ->where('store_id', $store->id)
-            ->whereIn('business_day', $days)
-            ->where(function (Builder $query) use ($days, $secondsIntoDay): void {
-                foreach ($days as $day) {
-                    $start = BusinessDay::start($day);
-                    $query->orWhereBetween('sold_at', [$start, $start->addSeconds($secondsIntoDay)]);
-                }
-            })
-            ->groupBy('business_day')
-            ->selectRaw('business_day, sum(net_amount) as net_sales')
-            ->toBase()
+        return NetSales::linesUpToTimeOfDay($days, $secondsIntoDay)
+            ->where('sale_lines.store_id', $store->id)
+            ->groupBy('sale_lines.business_day')
+            ->select('sale_lines.business_day')
+            ->selectRaw(NetSales::sum().' as net_sales')
             ->get()
             ->mapWithKeys(fn (object $row): array => [(string) $row->business_day => (int) $row->net_sales])
             ->all();

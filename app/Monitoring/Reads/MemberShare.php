@@ -65,12 +65,11 @@ class MemberShare
      */
     public function query(string $from, string $to, ?int $regionId = null, ?int $storeId = null): Builder
     {
-        $sales = DB::table('sale_lines')
-            ->whereBetween('sale_lines.business_day', [$from, $to])
+        $sales = NetSales::linesBetween($from, $to)
             ->groupBy('sale_lines.store_id')
             ->select('sale_lines.store_id')
-            ->selectRaw('sum(sale_lines.net_amount) as net_sales')
-            ->selectRaw('coalesce(sum(sale_lines.net_amount) filter (where sale_lines.member_card_no is not null), 0) as member_sales');
+            ->selectRaw(NetSales::sum().' as net_sales')
+            ->selectRaw(NetSales::memberSum().' as member_sales');
 
         return DB::table('stores')
             ->join('regions', 'regions.id', '=', 'stores.region_id')

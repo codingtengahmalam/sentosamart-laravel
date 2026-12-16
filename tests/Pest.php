@@ -143,19 +143,29 @@ function scriptedMember(string $cardNo, string $name, string $joinDate, string $
 /**
  * A one-line transaction of the catalog's first product at a WIB time, e.g.
  * scriptedSaleLine('2026-12-10 12:00', 40_000, card: 'F'). A return or void is negative.
+ * Pass `product` for another product code, and `transaction` with `lineNo` to put several
+ * lines (e.g. a sale and its void) in one transaction.
  */
-function scriptedSaleLine(string $at, int $netAmount, ?string $card = null, SaleLineType $type = SaleLineType::Sale): SaleLineData
-{
-    static $transaction = 0;
-    $transaction++;
+function scriptedSaleLine(
+    string $at,
+    int $netAmount,
+    ?string $card = null,
+    SaleLineType $type = SaleLineType::Sale,
+    ?string $product = null,
+    ?string $transaction = null,
+    int $lineNo = 1,
+    ?int $quantity = null,
+): SaleLineData {
+    static $transactionCount = 0;
+    $transactionCount++;
 
     return new SaleLineData(
-        transactionNo: "T{$transaction}",
-        lineNo: 1,
+        transactionNo: $transaction ?? "T{$transactionCount}",
+        lineNo: $lineNo,
         time: wib($at),
         type: $type,
-        productCode: Product::query()->orderBy('code')->value('code'),
-        quantity: $type === SaleLineType::Sale ? 1 : -1,
+        productCode: $product ?? Product::query()->orderBy('code')->value('code'),
+        quantity: $quantity ?? ($type === SaleLineType::Sale ? 1 : -1),
         netAmount: $netAmount,
         memberCardNo: $card,
     );

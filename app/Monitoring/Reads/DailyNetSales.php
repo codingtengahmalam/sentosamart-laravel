@@ -2,7 +2,6 @@
 
 namespace App\Monitoring\Reads;
 
-use App\Models\SaleLine;
 use App\Models\Store;
 use Carbon\CarbonImmutable;
 
@@ -19,14 +18,12 @@ class DailyNetSales
      */
     public function handle(Store $store, string $from, string $to, ?CarbonImmutable $upTo = null): array
     {
-        return SaleLine::query()
-            ->where('store_id', $store->id)
-            ->whereBetween('business_day', [$from, $to])
-            ->when($upTo, fn ($query) => $query->where('sold_at', '<=', $upTo))
-            ->groupBy('business_day')
-            ->orderBy('business_day')
-            ->selectRaw('business_day, sum(net_amount) as net_sales')
-            ->toBase()
+        return NetSales::linesBetween($from, $to, $upTo)
+            ->where('sale_lines.store_id', $store->id)
+            ->groupBy('sale_lines.business_day')
+            ->orderBy('sale_lines.business_day')
+            ->select('sale_lines.business_day')
+            ->selectRaw(NetSales::sum().' as net_sales')
             ->get()
             ->mapWithKeys(fn (object $day): array => [(string) $day->business_day => (int) $day->net_sales])
             ->all();
