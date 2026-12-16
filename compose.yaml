@@ -1,0 +1,38 @@
+# Development services. The app itself runs locally (php artisan serve / composer run dev).
+#   docker compose up -d gotenberg              Gotenberg only (use your own PostgreSQL)
+#   docker compose --profile db up -d           PostgreSQL 17 (with the test database) and Gotenberg
+# Credentials come from DB_DATABASE, DB_USERNAME and DB_PASSWORD in .env.
+name: sentosamart-laravel
+
+services:
+  pgsql:
+    image: postgres:17
+    profiles: [db]
+    ports:
+      - "127.0.0.1:${FORWARD_DB_PORT:-5432}:5432"
+    environment:
+      POSTGRES_DB: "${DB_DATABASE:-sentosamart}"
+      POSTGRES_USER: "${DB_USERNAME:-sentosamart}"
+      POSTGRES_PASSWORD: "${DB_PASSWORD}"
+    configs:
+      - source: create-testing-database
+        target: /docker-entrypoint-initdb.d/10-create-testing-database.sql
+    volumes:
+      - pgsql-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-sentosamart} -d ${DB_DATABASE:-sentosamart}"]
+      interval: 5s
+      retries: 10
+
+  gotenberg:
+    image: gotenberg/gotenberg:8
+    ports:
+      - "127.0.0.1:${FORWARD_GOTENBERG_PORT:-3000}:3000"
+
+configs:
+  create-testing-database:
+    content: |
+      CREATE DATABASE sentosamart_testing;
+
+volumes:
+  pgsql-data:
