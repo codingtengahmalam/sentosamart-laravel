@@ -213,6 +213,26 @@ final class Format
     }
 
     /**
+     * A range of days in WIB, naming a shared month and year once: "1 sampai 12 Desember 2026",
+     * "15 September sampai 14 Desember 2026", "20 Des 2026 sampai 5 Jan 2027" (short), or one
+     * date when both are the same day.
+     */
+    public static function dateRange(DateTimeInterface $from, DateTimeInterface $to, bool $long = true): string
+    {
+        $start = self::inJakarta($from);
+        $end = self::inJakarta($to);
+        $months = $long ? self::MONTHS : self::MONTHS_SHORT;
+        $last = $end->day.' '.$months[$end->month - 1].' '.$end->year;
+
+        return match (true) {
+            $start->isSameDay($end) => $last,
+            $start->isSameMonth($end) => $start->day.' sampai '.$last,
+            $start->year === $end->year => $start->day.' '.$months[$start->month - 1].' sampai '.$last,
+            default => $start->day.' '.$months[$start->month - 1].' '.$start->year.' sampai '.$last,
+        };
+    }
+
+    /**
      * Month and year in WIB: "Des 2026".
      */
     public static function month(DateTimeInterface $moment): string

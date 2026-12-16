@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ExportController;
+use App\Http\Controllers\ReportDownloadController;
 use App\Livewire\Admin\Control;
 use App\Livewire\Admin\Home as AdminHome;
 use App\Livewire\Admin\Locations as AdminLocations;
@@ -8,6 +9,7 @@ use App\Livewire\Admin\Users as AdminUsers;
 use App\Livewire\Monitoring\Alerts;
 use App\Livewire\Monitoring\DataStatus;
 use App\Livewire\Monitoring\Members;
+use App\Livewire\Monitoring\Reports;
 use App\Livewire\Monitoring\Sales;
 use App\Livewire\Monitoring\Stock;
 use App\Livewire\Monitoring\Summary;
@@ -34,6 +36,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::livewire('status-data', DataStatus::class)
         ->middleware('can:view-monitoring')
         ->name('data-status.index');
+
+    Route::livewire('laporan', Reports::class)
+        ->middleware('can:download-reports')
+        ->name('reports.index');
+    Route::get('laporan/unduh', ReportDownloadController::class)
+        ->middleware('can:download-reports')
+        ->name('reports.download');
 
     Route::get('ekspor/{table}', ExportController::class)
         ->middleware('can:export')

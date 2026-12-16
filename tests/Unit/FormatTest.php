@@ -141,6 +141,18 @@ describe('date', function () {
     });
 });
 
+describe('dateRange', function () {
+    it('names a range of days once per shared month and year', function (string $from, string $to, bool $long, string $expected) {
+        expect(Format::dateRange(CarbonImmutable::parse($from, 'Asia/Jakarta'), CarbonImmutable::parse($to, 'Asia/Jakarta'), $long))->toBe($expected);
+    })->with([
+        'one month' => ['2026-12-01', '2026-12-12', true, '1 sampai 12 Desember 2026'],
+        'one month, short' => ['2026-11-19', '2026-11-30', false, '19 sampai 30 Nov 2026'],
+        'two months' => ['2026-09-15', '2026-12-14', true, '15 September sampai 14 Desember 2026'],
+        'two years' => ['2026-12-20', '2027-01-05', false, '20 Des 2026 sampai 5 Jan 2027'],
+        'one day' => ['2026-12-12', '2026-12-12', true, '12 Desember 2026'],
+    ]);
+});
+
 describe('integer', function () {
     it('formats whole counts with a dot thousands separator and the Unicode minus', function () {
         expect(Format::integer(14))->toBe('14');
