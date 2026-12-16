@@ -150,6 +150,14 @@ class Store extends Model
     }
 
     /**
+     * @return HasMany<LatePeriod, $this>
+     */
+    public function latePeriods(): HasMany
+    {
+        return $this->hasMany(LatePeriod::class);
+    }
+
+    /**
      * @return BelongsTo<Region, $this>
      */
     public function region(): BelongsTo

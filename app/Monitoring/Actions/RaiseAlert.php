@@ -32,7 +32,7 @@ class RaiseAlert
      * @param  CarbonImmutable  $occurredAt  The Reference Time that raised it.
      * @param  Collection<int, User>  $recipients
      * @param  array<string, mixed>  $details  The figures the email shows.
-     * @param  array{product_id?: int, stockout_id?: int}  $references  What the Alert points at, by kind.
+     * @param  array{product_id?: int, stockout_id?: int, late_period_id?: int}  $references  What the Alert points at, by kind.
      * @return Alert|null The Alert, or null when none was raised.
      */
     public function handle(

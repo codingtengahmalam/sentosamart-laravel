@@ -6,6 +6,7 @@ use App\Enums\MonitoringMode;
 use App\Enums\PullKind;
 use App\Enums\PullOutcome;
 use App\Models\Store;
+use App\Monitoring\Actions\CheckLateStores;
 use App\Monitoring\Actions\DispatchPullBatch;
 use App\Monitoring\Actions\PullFromStoreSystem;
 use App\Monitoring\Rules\BusinessDay;
@@ -22,10 +23,10 @@ use Throwable;
  * live mode. Later Actions register in actions().
  */
 #[Signature('monitoring:run
-    {action : The Action to run, e.g. pull-sales, pull-stock or pull-members}
+    {action : The Action to run: pull-sales, pull-stock, pull-members or check-late}
     {--store= : Run for this Store code only (default: every active Store)}
     {--at= : Reference Time in WIB, e.g. "2026-12-15 10:00" (demo mode only; default: now)}
-    {--queue : Dispatch a job batch instead of running here}')]
+    {--queue : Dispatch a job batch of Pulls instead of running here (Pulls only)}')]
 #[Description('Run a monitoring Action, e.g. a sales Pull, for one Store or every active Store')]
 class RunMonitoringAction extends Command
 {
@@ -75,6 +76,7 @@ class RunMonitoringAction extends Command
             'pull-sales' => fn (CarbonImmutable $referenceTime, ?Store $store): int => $this->pull(PullKind::Sales, $referenceTime, $store),
             'pull-stock' => fn (CarbonImmutable $referenceTime, ?Store $store): int => $this->pull(PullKind::Stock, $referenceTime, $store),
             'pull-members' => fn (CarbonImmutable $referenceTime, ?Store $store): int => $this->pull(PullKind::Members, $referenceTime, $store),
+            'check-late' => fn (CarbonImmutable $referenceTime, ?Store $store): int => $this->checkLate($referenceTime, $store),
         ];
     }
 
@@ -106,6 +108,29 @@ class RunMonitoringAction extends Command
         $this->table(['Store', 'Outcome', 'Records', 'Note'], $rows);
 
         return $failed ? self::FAILURE : self::SUCCESS;
+    }
+
+    /**
+     * Runs the late-store check here, showing each connected Store checked.
+     */
+    private function checkLate(CarbonImmutable $referenceTime, ?Store $store): int
+    {
+        $results = app(CheckLateStores::class)->handle($referenceTime, $store);
+        $this->components->info('Checked '.count($results)." connected Store(s) for Late Stores at {$referenceTime->toIso8601String()}.");
+
+        $rows = [];
+        foreach ($results as $result) {
+            $rows[] = [
+                $result->store->code,
+                $result->late ? 'late' : 'on time',
+                $result->oldestLastSuccessfulPull?->toIso8601String() ?? 'incomplete',
+                $result->opened !== null ? 'Late Period opened, Alert raised' : '',
+            ];
+        }
+
+        $this->table(['Store', 'Status', 'Oldest last successful Pull', 'Note'], $rows);
+
+        return self::SUCCESS;
     }
 
     /**

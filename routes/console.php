@@ -12,8 +12,9 @@ Artisan::command('inspire', function () {
 
 /*
 | Live mode (ADR 0005): the scheduler runs the monitoring Actions at the current
-| time, each as a job batch of one job per active Store. Demo mode schedules
-| nothing; runs are started by hand at any Reference Time.
+| time: the Pulls as a job batch of one job per active Store, the late-store
+| check in the scheduler itself. Demo mode schedules nothing; runs are started
+| by hand at any Reference Time.
 */
 if (MonitoringMode::current() === MonitoringMode::Live) {
     Schedule::command(RunMonitoringAction::class, ['pull-sales', '--queue'])
@@ -27,4 +28,8 @@ if (MonitoringMode::current() === MonitoringMode::Live) {
     Schedule::command(RunMonitoringAction::class, ['pull-members', '--queue'])
         ->hourly()
         ->name('monitoring:pull-members');
+
+    Schedule::command(RunMonitoringAction::class, ['check-late'])
+        ->everyFiveMinutes()
+        ->name('monitoring:check-late');
 }

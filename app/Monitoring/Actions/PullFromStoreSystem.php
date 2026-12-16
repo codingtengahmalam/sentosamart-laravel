@@ -23,7 +23,9 @@ use Throwable;
  *   (Skipped, nothing recorded), nor is any Store a kind's skipReason() refuses;
  * - a failure is recorded as a failed Pull with its error and changes nothing else;
  * - a success is recorded, moves the Store's last successful Pull of the kind forward, and
- *   the first one turns a Not Connected Store into a connected one, which locks its Region.
+ *   the first one turns a Not Connected Store into a connected one, which locks its Region;
+ * - after a success, the Store's open Late Period closes once every kind is within 2 hours
+ *   of the Reference Time again (no email), before the kind's own afterSuccess().
  */
 abstract class PullFromStoreSystem
 {
@@ -74,7 +76,9 @@ abstract class PullFromStoreSystem
      * The extension point after a successful Pull: it runs inside the transaction that records
      * the Pull, moves the Store's last successful Pull forward and connects a Not Connected
      * Store, so what a kind saves here succeeds or fails with them. Work that must wait until
-     * all of it is saved, such as emailing Alerts, goes in DB::afterCommit().
+     * all of it is saved, such as emailing Alerts, goes in DB::afterCommit(). By then the
+     * Store's Late Period is already closed when this Pull caught it up, so a kind sees
+     * whether the Store is still Late.
      *
      * @param  Store  $store  The Store as it was before this Pull.
      * @param  bool  $wasConnected  The Store was connected before this Pull (a Not Connected Store sends no Alerts).
@@ -140,6 +144,7 @@ abstract class PullFromStoreSystem
                 ->where('status', StoreStatus::NotConnected)
                 ->update(['status' => StoreStatus::Connected, 'connected_at' => $referenceTime]) > 0;
 
+            app(CloseCaughtUpLatePeriod::class)->handle($store, $referenceTime);
             $this->afterSuccess($store, $pull, $referenceTime, $wasConnected);
 
             return [$pull, $becameConnected];

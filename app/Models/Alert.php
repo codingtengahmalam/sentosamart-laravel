@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\AlertKind;
+use App\Mail\LateStoreAlert;
 use App\Mail\StockoutAlert;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
@@ -20,10 +21,11 @@ use LogicException;
  *
  * @property int $id
  * @property AlertKind $kind
- * @property string $occurrence What it is about, unique per kind and occurrence: "stockout:{stockout id}".
+ * @property string $occurrence What it is about, unique per kind and occurrence: "stockout:{stockout id}", "late:{late period id}".
  * @property int $store_id
  * @property int|null $product_id The product of a Stockout Alert.
  * @property int|null $stockout_id The Stockout of a Stockout Alert.
+ * @property int|null $late_period_id The Late Period of a Late Store Alert.
  * @property Carbon $occurred_at The Reference Time that raised it.
  * @property array<string, mixed> $details The figures the email shows, as they were when it was raised.
  * @property Carbon|null $created_at
@@ -31,9 +33,10 @@ use LogicException;
  * @property-read Store $store
  * @property-read Product|null $product
  * @property-read Stockout|null $stockout
+ * @property-read LatePeriod|null $latePeriod
  * @property-read Collection<int, AlertRecipient> $recipients
  */
-#[Fillable(['kind', 'occurrence', 'store_id', 'product_id', 'stockout_id', 'occurred_at', 'details'])]
+#[Fillable(['kind', 'occurrence', 'store_id', 'product_id', 'stockout_id', 'late_period_id', 'occurred_at', 'details'])]
 class Alert extends Model
 {
     /**
@@ -57,7 +60,8 @@ class Alert extends Model
     {
         return match ($this->kind) {
             AlertKind::Stockout => new StockoutAlert($this, $recipient),
-            AlertKind::SalesDrop, AlertKind::LateStore => throw new LogicException("The {$this->kind->value} Alert email is not built yet."),
+            AlertKind::LateStore => new LateStoreAlert($this, $recipient),
+            AlertKind::SalesDrop => throw new LogicException("The {$this->kind->value} Alert email is not built yet."),
         };
     }
 
@@ -83,6 +87,14 @@ class Alert extends Model
     public function stockout(): BelongsTo
     {
         return $this->belongsTo(Stockout::class);
+    }
+
+    /**
+     * @return BelongsTo<LatePeriod, $this>
+     */
+    public function latePeriod(): BelongsTo
+    {
+        return $this->belongsTo(LatePeriod::class);
     }
 
     /**

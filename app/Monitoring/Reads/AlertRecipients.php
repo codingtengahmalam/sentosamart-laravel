@@ -28,4 +28,19 @@ class AlertRecipients
             ->orderBy('id')
             ->get();
     }
+
+    /**
+     * Every active BI Lead, by name: the recipients of Late Store Alerts.
+     *
+     * @return Collection<int, User>
+     */
+    public function biLeads(): Collection
+    {
+        return User::query()
+            ->where('role', Role::BiLead)
+            ->whereNull('disabled_at')
+            ->orderBy('name')
+            ->orderBy('id')
+            ->get();
+    }
 }

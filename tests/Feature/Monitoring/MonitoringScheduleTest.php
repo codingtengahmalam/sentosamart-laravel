@@ -40,6 +40,15 @@ test('live mode schedules the Member Pulls of every active Store hourly at the c
         ->and($pull->command)->not->toContain('--at');
 });
 
+test('live mode schedules the late-store check every 5 minutes at the current time', function () {
+    $events = collect(scheduledEventsInMode('live'));
+
+    $check = $events->sole(fn (Event $event): bool => str_contains((string) $event->command, "monitoring:run 'check-late'"));
+
+    expect($check->expression)->toBe('*/5 * * * *')
+        ->and($check->command)->not->toContain('--at');
+});
+
 test('demo mode schedules nothing', function () {
     expect(scheduledEventsInMode('demo'))->toBe([]);
 });

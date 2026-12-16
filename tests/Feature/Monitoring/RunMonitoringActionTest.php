@@ -82,3 +82,14 @@ it('pulls the Members of one Store with pull-members', function () {
         ->outcome->toBe(PullOutcome::Success);
     expect(demoStore('JKT-01')->lastSuccessfulPullAt(PullKind::Members))->toEqual(wib('2026-12-15 10:00'));
 });
+
+it('runs the late-store check at a custom Reference Time in demo mode', function () {
+    $this->artisan('monitoring:run', ['action' => 'pull-sales', '--store' => 'JKT-01', '--at' => '2026-12-15 10:00'])->assertSuccessful();
+
+    $this->artisan('monitoring:run', ['action' => 'check-late', '--at' => '2026-12-15 12:01'])
+        ->expectsOutputToContain('JKT-01')
+        ->expectsOutputToContain('late')
+        ->assertSuccessful();
+
+    expect(demoStore('JKT-01')->latePeriods()->sole()->started_at)->toEqual(wib('2026-12-15 12:01'));
+});
