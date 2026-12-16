@@ -135,3 +135,18 @@ describe('date', function () {
         expect(Format::date($lateUtc, long: true))->toBe('Sabtu, 12 Desember 2026');
     });
 });
+
+describe('integer', function () {
+    it('formats whole counts with a dot thousands separator and the Unicode minus', function () {
+        expect(Format::integer(14))->toBe('14');
+        expect(Format::integer(12345))->toBe('12.345');
+        expect(Format::integer(-1200))->toBe('−1.200');
+    });
+});
+
+describe('weekday', function () {
+    it('names the WIB weekday', function () {
+        expect(Format::weekday(CarbonImmutable::parse('2026-12-12 10:00:00', 'Asia/Jakarta')))->toBe('Sabtu');
+        expect(Format::weekday(CarbonImmutable::parse('2026-12-14 18:30:00', 'UTC')))->toBe('Selasa');
+    });
+});

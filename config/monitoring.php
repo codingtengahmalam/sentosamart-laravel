@@ -70,6 +70,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Links in emails
+    |--------------------------------------------------------------------------
+    |
+    | Where Alert emails send their reader. The Stok page doesn't exist yet,
+    | so its address is configured here.
+    | TODO: use route() for the Stok page once its ticket adds the route.
+    |
+    */
+
+    'links' => [
+        'stock_page' => env('MONITORING_STOCK_PAGE_URL') ?: rtrim((string) env('APP_URL', 'http://localhost'), '/').'/stok',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Seeded users
     |--------------------------------------------------------------------------
     |

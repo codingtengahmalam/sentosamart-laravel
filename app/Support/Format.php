@@ -124,6 +124,22 @@ final class Format
     }
 
     /**
+     * A whole count in full: "12.345".
+     */
+    public static function integer(int $value): string
+    {
+        return self::sign($value).self::number(abs($value));
+    }
+
+    /**
+     * The WIB weekday name: "Sabtu".
+     */
+    public static function weekday(DateTimeInterface $moment): string
+    {
+        return self::DAYS[self::inJakarta($moment)->dayOfWeekIso];
+    }
+
+    /**
      * Time of day in WIB: "23.45 WIB".
      */
     public static function time(DateTimeInterface $moment): string

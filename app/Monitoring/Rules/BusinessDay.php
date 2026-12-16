@@ -59,6 +59,14 @@ final class BusinessDay
     }
 
     /**
+     * Whole days from one Business Day to another: negative when `$to` comes first.
+     */
+    public static function daysBetween(string $from, string $to): int
+    {
+        return self::dayNumber($to) - self::dayNumber($from);
+    }
+
+    /**
      * The weekday of a Business Day: 0 = Sunday … 6 = Saturday.
      */
     public static function weekday(string $day): int

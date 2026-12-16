@@ -20,15 +20,15 @@ function scheduledEventsInMode(string $mode): array
     return app(Schedule::class)->events();
 }
 
-test('live mode schedules the sales Pull of every active Store every 15 minutes at the current time', function () {
+test('live mode schedules the sales and stock Pulls of every active Store every 15 minutes at the current time', function (string $action) {
     $events = collect(scheduledEventsInMode('live'));
 
-    $salesPull = $events->sole(fn (Event $event): bool => str_contains((string) $event->command, 'monitoring:run'));
+    $pull = $events->sole(fn (Event $event): bool => str_contains((string) $event->command, "monitoring:run '{$action}'"));
 
-    expect($salesPull->expression)->toBe('*/15 * * * *')
-        ->and($salesPull->command)->toContain("monitoring:run 'pull-sales' --queue")
-        ->and($salesPull->command)->not->toContain('--at');
-});
+    expect($pull->expression)->toBe('*/15 * * * *')
+        ->and($pull->command)->toContain("monitoring:run '{$action}' --queue")
+        ->and($pull->command)->not->toContain('--at');
+})->with(['pull-sales', 'pull-stock']);
 
 test('demo mode schedules nothing', function () {
     expect(scheduledEventsInMode('demo'))->toBe([]);

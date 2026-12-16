@@ -18,9 +18,10 @@ use Throwable;
 
 /**
  * One Pull of one Store at a Reference Time, shared by the sales, stock and Member Pulls:
- * - a Deactivated Store is never pulled (Skipped, nothing recorded);
  * - it holds a lock per Store and kind, so two Pulls of the same Store and kind never run at
  *   the same time; while another one holds it, this one doesn't run (Locked, nothing recorded);
+ * - inside the lock, on a fresh copy of the Store, a Deactivated Store is never pulled
+ *   (Skipped, nothing recorded), nor is any Store a kind's skipReason() refuses;
  * - a failure is recorded as a failed Pull with its error and changes nothing else;
  * - a success is recorded, moves the Store's last successful Pull of the kind forward, and
  *   the first one turns a Not Connected Store into a connected one, which locks its Region.
@@ -36,7 +37,8 @@ abstract class PullFromStoreSystem
     {
         return match ($kind) {
             PullKind::Sales => app(PullSales::class),
-            PullKind::Stock, PullKind::Members => throw new LogicException("The {$kind->value} Pull is not built yet."),
+            PullKind::Stock => app(PullStock::class),
+            PullKind::Members => throw new LogicException("The {$kind->value} Pull is not built yet."),
         };
     }
 
@@ -59,12 +61,29 @@ abstract class PullFromStoreSystem
      */
     abstract protected function pull(Store $store, StoreSystem $storeSystem, CarbonImmutable $referenceTime): int;
 
+    /**
+     * Why this Store is not pulled at this Reference Time, or null to pull it. Decided inside
+     * the lock on a fresh copy of the Store. A Deactivated Store is never pulled; a kind may
+     * add its own reasons.
+     */
+    protected function skipReason(Store $store, CarbonImmutable $referenceTime): ?string
+    {
+        return $store->status === StoreStatus::Deactivated ? 'Toko nonaktif tidak ditarik datanya' : null;
+    }
+
+    /**
+     * The extension point after a successful Pull: it runs inside the transaction that records
+     * the Pull, moves the Store's last successful Pull forward and connects a Not Connected
+     * Store, so what a kind saves here succeeds or fails with them. Work that must wait until
+     * all of it is saved, such as emailing Alerts, goes in DB::afterCommit().
+     *
+     * @param  Store  $store  The Store as it was before this Pull.
+     * @param  bool  $wasConnected  The Store was connected before this Pull (a Not Connected Store sends no Alerts).
+     */
+    protected function afterSuccess(Store $store, Pull $pull, CarbonImmutable $referenceTime, bool $wasConnected): void {}
+
     public function handle(Store $store, CarbonImmutable $referenceTime): PullResult
     {
-        if ($store->status === StoreStatus::Deactivated) {
-            return new PullResult($store, $this->kind(), $referenceTime, PullOutcome::Skipped, error: 'Toko nonaktif tidak ditarik datanya');
-        }
-
         $lock = Cache::lock(self::lockKey($store, $this->kind()), (int) config('monitoring.pulls.lock_seconds'));
 
         if (! $lock->get()) {
@@ -72,7 +91,14 @@ abstract class PullFromStoreSystem
         }
 
         try {
-            return $this->pullLocked($store->refresh(), $referenceTime);
+            $store->refresh();
+            $skipReason = $this->skipReason($store, $referenceTime);
+
+            if ($skipReason !== null) {
+                return new PullResult($store, $this->kind(), $referenceTime, PullOutcome::Skipped, error: $skipReason);
+            }
+
+            return $this->pullLocked($store, $referenceTime);
         } finally {
             $lock->release();
         }
@@ -99,7 +125,9 @@ abstract class PullFromStoreSystem
             return new PullResult($store, $this->kind(), $referenceTime, PullOutcome::Failed, $recordCount, $error, $firstPull, pull: $pull);
         }
 
-        [$pull, $becameConnected] = DB::transaction(function () use ($store, $referenceTime, $recordCount): array {
+        $wasConnected = $store->status === StoreStatus::Connected;
+
+        [$pull, $becameConnected] = DB::transaction(function () use ($store, $referenceTime, $recordCount, $wasConnected): array {
             $pull = $this->record($store, $referenceTime, PullOutcome::Success, $recordCount);
             $column = $this->kind()->lastSuccessfulPullColumn();
 
@@ -112,6 +140,8 @@ abstract class PullFromStoreSystem
                 ->whereKey($store->id)
                 ->where('status', StoreStatus::NotConnected)
                 ->update(['status' => StoreStatus::Connected, 'connected_at' => $referenceTime]) > 0;
+
+            $this->afterSuccess($store, $pull, $referenceTime, $wasConnected);
 
             return [$pull, $becameConnected];
         });

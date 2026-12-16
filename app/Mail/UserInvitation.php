@@ -12,7 +12,7 @@ use Illuminate\Queue\SerializesModels;
 
 /**
  * The invite a new user gets: a link to set their own password through the password-reset
- * flow. Plain Laravel styling until the themed mail layout lands.
+ * flow, in the Sentosa Mart mail theme.
  */
 class UserInvitation extends Mailable
 {

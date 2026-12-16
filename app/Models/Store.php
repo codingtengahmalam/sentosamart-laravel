@@ -124,6 +124,32 @@ class Store extends Model
     }
 
     /**
+     * The Store's current stock, as its last successful stock Pull saw it.
+     *
+     * @return HasMany<StockBatch, $this>
+     */
+    public function stockBatches(): HasMany
+    {
+        return $this->hasMany(StockBatch::class);
+    }
+
+    /**
+     * @return HasMany<CarriedProduct, $this>
+     */
+    public function carriedProducts(): HasMany
+    {
+        return $this->hasMany(CarriedProduct::class);
+    }
+
+    /**
+     * @return HasMany<Stockout, $this>
+     */
+    public function stockouts(): HasMany
+    {
+        return $this->hasMany(Stockout::class);
+    }
+
+    /**
      * @return BelongsTo<Region, $this>
      */
     public function region(): BelongsTo

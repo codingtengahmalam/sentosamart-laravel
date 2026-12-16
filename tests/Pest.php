@@ -5,6 +5,7 @@ use App\Monitoring\Actions\SeedDemoData;
 use App\Monitoring\Rules\BusinessDay;
 use App\Monitoring\Simulator\Simulator;
 use App\Monitoring\StoreSystem\DailyNetSalesData;
+use App\Monitoring\StoreSystem\StockBatchData;
 use App\Monitoring\StoreSystem\StoreSystem;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -96,4 +97,17 @@ function simulatedDailyTotals(string $code, string $from, string $to, CarbonImmu
 function demoStore(string $code): Store
 {
     return Store::query()->where('code', $code)->firstOrFail();
+}
+
+/**
+ * A product a demo Store has on the shelf at an instant, by the simulator: a stock Pull then
+ * makes it a Carried Product of that Store.
+ */
+function productOnShelf(string $storeCode, CarbonImmutable $at): string
+{
+    return collect(simulatedStoreSystem($storeCode)->stock($at))
+        ->filter(fn (StockBatchData $batch): bool => $batch->quantity > 0)
+        ->pluck('productCode')
+        ->sort()
+        ->first();
 }

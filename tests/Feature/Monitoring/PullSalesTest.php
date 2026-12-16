@@ -145,6 +145,18 @@ it('skips a Deactivated Store without recording a Pull', function () {
     expect($store->fresh()->status)->toBe(StoreStatus::Deactivated);
 });
 
+it('skips a Store deactivated after the caller loaded it', function () {
+    ($this->withShortHistory)();
+    $loadedBeforehand = demoStore('JTM-03');
+    demoStore('JTM-03')->forceFill(['status' => StoreStatus::Deactivated, 'deactivated_at' => $this->referenceTime->subDay()])->save();
+
+    $result = app(PullSales::class)->handle($loadedBeforehand, $this->referenceTime);
+
+    expect($result->outcome)->toBe(PullOutcome::Skipped);
+    expect($loadedBeforehand->pulls()->count())->toBe(0);
+    expect($loadedBeforehand->saleLines()->count())->toBe(0);
+});
+
 it('does not run while another Pull of the same Store and kind holds the lock', function () {
     ($this->withShortHistory)();
     $store = demoStore('JKT-02');

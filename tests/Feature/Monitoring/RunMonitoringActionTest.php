@@ -60,3 +60,14 @@ it('rejects an unknown action', function () {
         ->expectsOutputToContain('pull-sales')
         ->assertExitCode(2);
 });
+
+it('pulls the stock of one Store with pull-stock', function () {
+    $this->artisan('monitoring:run', ['action' => 'pull-stock', '--store' => 'JKT-01', '--at' => '2026-12-15 10:00'])
+        ->expectsOutputToContain('success')
+        ->assertSuccessful();
+
+    expect(demoStore('JKT-01')->pulls()->sole())
+        ->kind->toBe(PullKind::Stock)
+        ->outcome->toBe(PullOutcome::Success);
+    expect(demoStore('JKT-01')->lastSuccessfulPullAt(PullKind::Stock))->toEqual(wib('2026-12-15 10:00'));
+});

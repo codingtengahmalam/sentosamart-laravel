@@ -22,7 +22,7 @@ use Throwable;
  * live mode. Later Actions register in actions().
  */
 #[Signature('monitoring:run
-    {action : The Action to run, e.g. pull-sales}
+    {action : The Action to run, e.g. pull-sales or pull-stock}
     {--store= : Run for this Store code only (default: every active Store)}
     {--at= : Reference Time in WIB, e.g. "2026-12-15 10:00" (demo mode only; default: now)}
     {--queue : Dispatch a job batch instead of running here}')]
@@ -73,6 +73,7 @@ class RunMonitoringAction extends Command
     {
         return [
             'pull-sales' => fn (CarbonImmutable $referenceTime, ?Store $store): int => $this->pull(PullKind::Sales, $referenceTime, $store),
+            'pull-stock' => fn (CarbonImmutable $referenceTime, ?Store $store): int => $this->pull(PullKind::Stock, $referenceTime, $store),
         ];
     }
 
