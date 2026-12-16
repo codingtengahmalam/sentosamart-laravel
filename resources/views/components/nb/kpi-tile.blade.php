@@ -10,12 +10,10 @@
 
 @php
     use App\Support\Format;
-    use Illuminate\Support\Str;
 
     $direction = $delta === null ? null : Format::deltaDirection($delta);
     $arrow = $direction?->arrow();
-    $text = $delta === null ? null : Format::delta($delta, $unit);
-    $amount = $arrow === null ? $text : trim(Str::after($text, $arrow));
+    $amount = $delta === null ? null : Format::delta($delta, $unit, arrow: false);
 @endphp
 
 <div {{ $attributes->class('flex min-w-0 flex-col gap-2 rounded-lg border border-stroke-primary bg-surface-primary p-4') }}>

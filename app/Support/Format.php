@@ -91,11 +91,23 @@ final class Format
     }
 
     /**
+     * A share or rate with a decimal comma: "41,6%", "−2,0%".
+     */
+    public static function percent(int|float $value, int $decimals = 1): string
+    {
+        $rounded = round($value, $decimals);
+
+        return self::sign($rounded).self::number(abs($rounded), $decimals).'%';
+    }
+
+    /**
      * A change with its direction arrow and one decimal: "▲ 3,1%", "▼ 24,0%", "▲ 0,9 poin", "0,0%".
+     *
+     * Pass `$arrow = false` for the bare amount ("3,1%"), e.g. when the direction is spoken separately.
      *
      * @param  'percent'|'points'  $unit
      */
-    public static function delta(int|float $value, string $unit = 'percent'): string
+    public static function delta(int|float $value, string $unit = 'percent', bool $arrow = true): string
     {
         $suffix = match ($unit) {
             'percent' => '%',
@@ -106,7 +118,7 @@ final class Format
         $direction = self::deltaDirection($value);
         $formatted = self::number(abs(round($value, 1)), 1).$suffix;
 
-        return $direction->arrow() === null ? $formatted : $direction->arrow().' '.$formatted;
+        return $arrow && $direction->arrow() !== null ? $direction->arrow().' '.$formatted : $formatted;
     }
 
     /**

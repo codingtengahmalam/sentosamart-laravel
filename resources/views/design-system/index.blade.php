@@ -13,6 +13,7 @@
         'display' => 'Tampilan dan state',
         'navigation' => 'Navigasi dan dialog',
         'patterns' => 'Pola dashboard',
+        'charts' => 'Grafik',
     ];
 @endphp
 
