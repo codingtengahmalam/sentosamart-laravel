@@ -95,6 +95,14 @@ class SimulatorScenarios
     }
 
     /**
+     * Clears every scenario of one Store.
+     */
+    public function resetStore(string $storeCode): void
+    {
+        SimulatorScenario::query()->where('store_code', $storeCode)->delete();
+    }
+
+    /**
      * Clears every scenario of every Store.
      */
     public function reset(): void

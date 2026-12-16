@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ExportController;
+use App\Livewire\Admin\Control;
 use App\Livewire\Admin\Home as AdminHome;
 use App\Livewire\Admin\Locations as AdminLocations;
 use App\Livewire\Admin\Users as AdminUsers;
@@ -24,6 +25,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::livewire('admin/toko-dan-wilayah', AdminLocations::class)
         ->middleware('can:manage-locations')
         ->name('admin.locations');
+    Route::livewire('kontrol', Control::class)
+        ->middleware('can:use-control-page')
+        ->name('control.index');
 });
 
 require __DIR__.'/settings.php';

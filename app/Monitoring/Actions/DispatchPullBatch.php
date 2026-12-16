@@ -12,7 +12,8 @@ use Illuminate\Support\Facades\Bus;
 /**
  * Starts a Pull of a kind at a Reference Time as a job batch of one queued job per Store: one
  * Store, or every active Store. A failing Store doesn't stop the others, and the batch shows
- * the run's progress.
+ * the run's progress: it keeps the kind, Reference Time and Store ids in its options, and each
+ * job tags its recorded Pull with the batch id (Reads\PullBatchProgress).
  */
 class DispatchPullBatch
 {
@@ -24,6 +25,9 @@ class DispatchPullBatch
 
         return Bus::batch($stores->map(fn (Store $store): PullStoreData => new PullStoreData($store, $kind, $referenceTime))->all())
             ->name(self::batchName($kind, $referenceTime))
+            ->withOption('kind', $kind->value)
+            ->withOption('reference_time', $referenceTime->toIso8601String())
+            ->withOption('store_ids', $stores->pluck('id')->all())
             ->allowFailures()
             ->dispatch();
     }

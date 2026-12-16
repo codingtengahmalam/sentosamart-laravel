@@ -1,7 +1,9 @@
 <?php
 
 use App\Enums\SaleLineType;
+use App\Monitoring\Actions\ResetSimulatorScenarios;
 use App\Monitoring\Actions\SeedDemoData;
+use App\Monitoring\Simulator\Simulator;
 use App\Monitoring\StoreSystem\SaleLineData;
 
 beforeEach(function () {
@@ -40,4 +42,19 @@ it('has about 2,000 Members across the demo Stores, each sent by their Home Stor
     expect($members->pluck('cardNo')->unique()->count())->toBe($members->count());
     expect(simulatedStoreSystem('JTM-02')->members(null, wib('2026-12-31 23:59')))
         ->each(fn ($member) => $member->homeStoreCode->toBe('JTM-02'));
+});
+
+it('clears every scenario of one Store, and only that Store, on reset', function () {
+    $scenarios = app(Simulator::class)->scenarios();
+    $scenarios->stopResponding('JKT-01');
+    $scenarios->forceOutOfStock('JKT-01', 'P001');
+    $scenarios->dropSales('JKT-01', '2026-12-15', 0.6);
+    $scenarios->stopResponding('JKT-02');
+
+    app(ResetSimulatorScenarios::class)->handle(demoStore('JKT-01'));
+
+    expect($scenarios->isNotResponding('JKT-01'))->toBeFalse()
+        ->and($scenarios->outOfStockProductCodes('JKT-01'))->toBe([])
+        ->and($scenarios->salesDrop('JKT-01'))->toBeNull()
+        ->and($scenarios->isNotResponding('JKT-02'))->toBeTrue();
 });

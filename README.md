@@ -48,6 +48,21 @@ Each Store's sales are pulled from its Store System through our contract (ADR 00
 
 When the app is served by a single-process server, `STORE_SYSTEM_DRIVER=simulator` lets monitoring ask the simulator in-process instead of over HTTP.
 
+### Kontrol demo
+
+An Admin runs the same Actions from **Kontrol demo** (`/kontrol`): the sales, stock and Member Pulls and the late-store check. The page and `monitoring:run` share one path (`App\Monitoring\MonitoringRunner`), so both record the same results.
+
+- **One Store** runs at once and shows its result.
+- **Every Store** dispatches a job batch of one Pull per Store; the page polls the batch and shows each Store's result (berhasil, gagal with the error, dilewati, terkunci). Jobs only run with a queue worker, so keep one running while you demo:
+
+  ```sh
+  php artisan queue:work
+  ```
+
+  Without a worker the page says "Menunggu worker".
+- **Demo mode** accepts a Reference Time (WIB, default now); **live mode** always uses the current time and refuses a chosen one.
+- With `SIMULATOR_ENABLED=true` the page also sets and clears the simulator scenarios: a product out of stock, a sales drop on the Reference Time's Business Day, a Store that stops responding, or a reset of every scenario of one Store.
+
 ## Tests
 
 The tests run on PostgreSQL, in the `sentosamart_testing` database, with the host and credentials from `.env`. Every test starts from a clean database.
