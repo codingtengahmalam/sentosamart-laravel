@@ -52,3 +52,13 @@ test('live mode schedules the late-store check every 5 minutes at the current ti
 test('demo mode schedules nothing', function () {
     expect(scheduledEventsInMode('demo'))->toBe([]);
 });
+
+test('live mode runs the due Scheduled Reports daily at 07:00 WIB at the current time', function () {
+    $events = collect(scheduledEventsInMode('live'));
+
+    $run = $events->sole(fn (Event $event): bool => str_contains((string) $event->command, "monitoring:run 'send-due-reports'"));
+
+    expect($run->expression)->toBe('0 7 * * *')
+        ->and($run->timezone)->toBe('Asia/Jakarta')
+        ->and($run->command)->not->toContain('--at');
+});

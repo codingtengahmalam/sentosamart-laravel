@@ -1,6 +1,7 @@
 @php
     use App\Enums\ReportCoverageKind;
     use App\Enums\StoreStatus;
+    use App\Support\Format;
 
     $coverages = [
         ReportCoverageKind::AllStores->value => 'Semua toko',
@@ -17,10 +18,16 @@
     ];
 @endphp
 
+@php
+    $showsSchedules = auth()->user()?->can('manage-scheduled-reports') ?? false;
+    $showsDeliveries = auth()->user()?->can('view-report-deliveries') ?? false;
+@endphp
+
 <div class="flex flex-col gap-4">
     <x-nb.page-header title="Laporan" />
 
-    <x-nb.card title="Buat laporan PDF" class="w-full max-w-xl">
+    <div class="flex flex-wrap items-start gap-4">
+    <x-nb.card title="Buat laporan PDF" @class(['w-full', 'max-w-xl' => ! $showsSchedules && ! $showsDeliveries, 'flex-[1_1_340px]' => $showsSchedules || $showsDeliveries])>
         <form wire:submit="download" class="flex flex-col gap-4">
             <fieldset class="flex flex-col gap-2">
                 <legend class="pb-2 text-body-sm font-semibold text-content-primary">Cakupan</legend>
@@ -79,4 +86,95 @@
             <p wire:loading wire:target="download" class="-mt-2 text-caption text-content-tertiary">Memeriksa pilihan…</p>
         </form>
     </x-nb.card>
+
+    @if ($showsSchedules || $showsDeliveries)
+        <div class="flex min-w-0 flex-[2_1_520px] flex-col gap-4">
+            @if ($showsSchedules)
+                @php($scheduledReports = $this->scheduledReports)
+                <x-nb.card title="Laporan terjadwal">
+                    <x-slot:actions>
+                        <x-nb.button variant="secondary" size="sm" :href="route('scheduled-reports.index', ['jadwal' => 'baru'])" wire:navigate>
+                            <x-nb.icon name="plus" :size="14" />
+                            Jadwal baru
+                        </x-nb.button>
+                    </x-slot:actions>
+
+                    @if ($scheduledReports->isEmpty())
+                        <x-nb.empty-state icon="file" title="Belum ada laporan terjadwal" description="Laporan terjadwal terkirim ke email penerima pukul 07.00 WIB." />
+                    @else
+                        <x-nb.table caption="Laporan terjadwal" min-width="560">
+                            <x-slot:head>
+                                <tr>
+                                    <x-nb.table.th>Laporan</x-nb.table.th>
+                                    <x-nb.table.th>Frekuensi</x-nb.table.th>
+                                    <x-nb.table.th>Cakupan</x-nb.table.th>
+                                    <x-nb.table.th>Penerima</x-nb.table.th>
+                                    <x-nb.table.th>Berikutnya</x-nb.table.th>
+                                </tr>
+                            </x-slot:head>
+
+                            @foreach ($scheduledReports as $scheduled)
+                                @php($nextRun = $scheduled->nextRunAt($now))
+                                <x-nb.table.tr wire:key="scheduled-{{ $scheduled->id }}">
+                                    <x-nb.table.th scope="row">
+                                        <a href="{{ route('scheduled-reports.index', ['jadwal' => $scheduled->id]) }}" wire:navigate class="rounded-sm font-semibold text-content-primary hover:text-content-brand focus-ring">{{ $scheduled->name }}</a>
+                                    </x-nb.table.th>
+                                    <x-nb.table.td class="whitespace-nowrap">{{ $scheduled->frequency->scheduleLabel() }}</x-nb.table.td>
+                                    <x-nb.table.td>{{ $scheduled->coverage()->label() }}</x-nb.table.td>
+                                    <x-nb.table.td class="whitespace-nowrap">{{ Format::integer($scheduled->recipients->count()) }} email</x-nb.table.td>
+                                    <x-nb.table.td class="whitespace-nowrap">{{ $nextRun === null ? 'Nonaktif' : Format::date($nextRun).', '.Format::time($nextRun) }}</x-nb.table.td>
+                                </x-nb.table.tr>
+                            @endforeach
+                        </x-nb.table>
+                    @endif
+                </x-nb.card>
+            @endif
+
+            @if ($showsDeliveries)
+                @php($deliveries = $this->recentDeliveries)
+                <x-nb.card title="Riwayat pengiriman">
+                    <x-slot:actions>
+                        @if ($deliveryCounts !== null && $deliveryCounts['finished'] > 0)
+                            <x-nb.meta>
+                                30 hari terakhir: <strong class="text-content-primary">{{ Format::integer($deliveryCounts['sent']) }} dari {{ Format::integer($deliveryCounts['finished']) }} terkirim</strong>
+                                ({{ Format::percent($deliveryCounts['sent'] / $deliveryCounts['finished'] * 100) }})
+                            </x-nb.meta>
+                        @endif
+                        <x-nb.button variant="link" size="sm" :href="route('report-deliveries.index')" wire:navigate>Lihat semua</x-nb.button>
+                    </x-slot:actions>
+
+                    @if ($deliveries->isEmpty())
+                        <x-nb.empty-state icon="file" title="Belum ada pengiriman" description="Setiap laporan terjadwal yang terkirim atau gagal tercatat di sini." />
+                    @else
+                        <x-nb.table caption="Pengiriman terbaru" min-width="560">
+                            <x-slot:head>
+                                <tr>
+                                    <x-nb.table.th>Waktu kirim</x-nb.table.th>
+                                    <x-nb.table.th>Laporan</x-nb.table.th>
+                                    <x-nb.table.th>Status</x-nb.table.th>
+                                    <x-nb.table.th><span class="sr-only">Keterangan</span></x-nb.table.th>
+                                </tr>
+                            </x-slot:head>
+
+                            @foreach ($deliveries as $delivery)
+                                @php($sentAt = $delivery->sent_at ?? $delivery->failed_at ?? $delivery->reference_time)
+                                <x-nb.table.tr wire:key="delivery-{{ $delivery->id }}">
+                                    <x-nb.table.th scope="row" class="font-normal! whitespace-nowrap">{{ Format::date($sentAt) }}, {{ Format::time($sentAt) }}</x-nb.table.th>
+                                    <x-nb.table.td>
+                                        <span class="block">{{ $delivery->report_name }}</span>
+                                        <x-nb.meta>{{ $delivery->shortPeriodLabel() }}</x-nb.meta>
+                                    </x-nb.table.td>
+                                    <x-nb.table.td><x-monitoring.report-delivery-status :delivery="$delivery" /></x-nb.table.td>
+                                    <x-nb.table.td @class(['text-negative-fg' => $delivery->error !== null && $delivery->status !== \App\Enums\ReportDeliveryStatus::Sent])>
+                                        {{ $delivery->status === \App\Enums\ReportDeliveryStatus::Sent ? '' : $delivery->error }}
+                                    </x-nb.table.td>
+                                </x-nb.table.tr>
+                            @endforeach
+                        </x-nb.table>
+                    @endif
+                </x-nb.card>
+            @endif
+        </div>
+    @endif
+    </div>
 </div>

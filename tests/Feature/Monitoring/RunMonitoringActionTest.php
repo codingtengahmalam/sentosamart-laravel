@@ -4,8 +4,13 @@ use App\Enums\PullKind;
 use App\Enums\PullOutcome;
 use App\Jobs\PullStoreData;
 use App\Models\Pull;
+use App\Models\ReportDelivery;
+use App\Models\ScheduledReport;
+use App\Models\User;
 use Illuminate\Bus\PendingBatch;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Mail;
+use Spatie\LaravelPdf\Facades\Pdf;
 
 beforeEach(function () {
     config(['monitoring.pulls.sales_history_days' => 1]);
@@ -92,4 +97,18 @@ it('runs the late-store check at a custom Reference Time in demo mode', function
         ->assertSuccessful();
 
     expect(demoStore('JKT-01')->latePeriods()->sole()->started_at)->toEqual(wib('2026-12-15 12:01'));
+});
+
+it('sends the Scheduled Reports due at a custom Reference Time in demo mode', function () {
+    Mail::fake();
+    Pdf::fake();
+    ScheduledReport::factory()->withRecipients([User::factory()->biLead()->create()])->create(['name' => 'Harian nasional']);
+
+    $this->artisan('monitoring:run', ['action' => 'send-due-reports', '--at' => '2026-12-15 07:00'])
+        ->expectsOutputToContain('Harian nasional')
+        ->assertSuccessful();
+
+    expect(ReportDelivery::query()->sole())
+        ->period_from->toBe('2026-12-14')
+        ->reference_time->toEqual(wib('2026-12-15 07:00'));
 });

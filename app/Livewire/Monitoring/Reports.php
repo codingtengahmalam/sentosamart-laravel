@@ -5,10 +5,14 @@ namespace App\Livewire\Monitoring;
 use App\Enums\ReportCoverageKind;
 use App\Http\Requests\DownloadReportRequest;
 use App\Models\Region;
+use App\Models\ReportDelivery;
+use App\Models\ScheduledReport;
 use App\Models\Store;
 use App\Models\User;
 use App\Monitoring\Reads\RegionList;
 use App\Monitoring\Reads\ReportDataBuilder;
+use App\Monitoring\Reads\ReportDeliveryHistory;
+use App\Monitoring\Reads\ScheduledReportList;
 use App\Monitoring\Reads\StoreList;
 use App\Monitoring\Rules\BusinessDay;
 use App\Monitoring\Rules\DefaultMonitoringFilter;
@@ -24,9 +28,13 @@ use Livewire\Component;
  * Region or one Store) and a range of at most 3 months, then "Unduh PDF" checks them here and
  * sends the browser to `reports.download`, which returns the PDF as a download. The Coverage
  * opens on the user's assignment (DefaultMonitoringFilter); the range on this month so far.
+ * BI Leads also see the Scheduled Reports and the newest Report Deliveries beside it.
  */
 class Reports extends Component
 {
+    /** Report Deliveries shown beside the form. */
+    public const int RECENT_DELIVERIES = 5;
+
     /** A ReportCoverageKind value. */
     public string $coverage = 'all_stores';
 
@@ -79,6 +87,28 @@ class Reports extends Component
     }
 
     /**
+     * The Scheduled Reports, for users who manage them; empty for everyone else.
+     *
+     * @return Collection<int, ScheduledReport>
+     */
+    #[Computed]
+    public function scheduledReports(): Collection
+    {
+        return Auth::user()?->can('manage-scheduled-reports') ? app(ScheduledReportList::class)->handle() : new Collection;
+    }
+
+    /**
+     * The newest Report Deliveries, for users who see them; empty for everyone else.
+     *
+     * @return Collection<int, ReportDelivery>
+     */
+    #[Computed]
+    public function recentDeliveries(): Collection
+    {
+        return Auth::user()?->can('view-report-deliveries') ? app(ReportDeliveryHistory::class)->recent(self::RECENT_DELIVERIES) : new Collection;
+    }
+
+    /**
      * Checks the Coverage and the range (at most 3 months, ReportDataBuilder::validateRange()),
      * showing the messages on the fields, then starts the download.
      */
@@ -101,8 +131,14 @@ class Reports extends Component
 
     public function render(): View
     {
+        $now = CarbonImmutable::now(BusinessDay::TIMEZONE);
+
         return view('livewire.monitoring.reports', [
-            'today' => BusinessDay::of(CarbonImmutable::now()),
+            'now' => $now,
+            'today' => BusinessDay::of($now),
+            'deliveryCounts' => Auth::user()?->can('view-report-deliveries')
+                ? app(ReportDeliveryHistory::class)->sentCount($now->subDays(30), $now->addSecond())
+                : null,
         ])
             ->title('Laporan')
             ->layoutData([

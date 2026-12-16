@@ -69,7 +69,7 @@
                 </div>
             </x-nb.field>
 
-            <x-nb.field label="Toko" for="control-store" name="storeId" help="Cek toko telat selalu memeriksa semua toko terhubung." class="lg:w-80">
+            <x-nb.field label="Toko" for="control-store" name="storeId" help="Cek toko telat dan laporan terjadwal selalu mencakup semua toko." class="lg:w-80">
                 <x-nb.select id="control-store" wire:model="storeId">
                     <option value="">Semua toko aktif ({{ Format::integer($stores->count()) }})</option>
                     @foreach ($stores as $store)
@@ -91,11 +91,6 @@
                     {{ $label }}
                 </x-nb.button>
             @endforeach
-
-            {{-- #34 adds "Kirim laporan terjadwal yang jatuh tempo" here: register its Action in MonitoringRunner::actions() and in Control::ACTIONS. --}}
-            <x-nb.button variant="secondary" disabled title="Tersedia setelah laporan terjadwal dibuat">
-                Kirim laporan terjadwal yang jatuh tempo
-            </x-nb.button>
         </div>
     </x-nb.card>
 
@@ -152,7 +147,38 @@
         </div>
     @elseif ($lastRun !== null)
         <x-nb.card :title="Control::ACTIONS[$lastRun['action']] ?? $lastRun['action']" :meta="'Waktu acuan '.$at($lastRun['referenceTime'])">
-            @if ($lastRun['action'] === 'check-late')
+            @if ($lastRun['action'] === 'send-due-reports')
+                @php($queued = collect($lastRun['reports'] ?? [])->where('skipped', false))
+                @if (($lastRun['reports'] ?? []) === [])
+                    <x-nb.empty-state icon="file" title="Tidak ada laporan jatuh tempo" description="Laporan harian jatuh tempo setiap hari, mingguan setiap Senin, bulanan setiap tanggal 1." />
+                @else
+                    <x-nb.alert :tone="$queued->isEmpty() ? 'info' : 'positive'" :title="$queued->isEmpty() ? 'Semua periode sudah pernah dikirim' : Format::integer($queued->count()).' pengiriman masuk antrean'">
+                        Pengiriman berjalan di worker antrean. Lihat hasilnya di riwayat pengiriman.
+                    </x-nb.alert>
+
+                    <x-nb.table caption="Laporan jatuh tempo" min-width="640">
+                        <x-slot:head>
+                            <tr>
+                                <x-nb.table.th>Laporan</x-nb.table.th>
+                                <x-nb.table.th>Periode</x-nb.table.th>
+                                <x-nb.table.th numeric>Penerima</x-nb.table.th>
+                                <x-nb.table.th>Hasil</x-nb.table.th>
+                            </tr>
+                        </x-slot:head>
+
+                        @foreach ($lastRun['reports'] as $report)
+                            <x-nb.table.tr wire:key="due-report-{{ $report['id'] }}">
+                                <x-nb.table.th scope="row">{{ $report['name'] }}</x-nb.table.th>
+                                <x-nb.table.td class="whitespace-nowrap">{{ Format::dateRange(BusinessDay::start($report['from']), BusinessDay::start($report['to']), long: false) }}</x-nb.table.td>
+                                <x-nb.table.td numeric>{{ Format::integer($report['recipients']) }}</x-nb.table.td>
+                                <x-nb.table.td>
+                                    <x-nb.badge :tone="$report['skipped'] ? 'neutral' : 'info'">{{ $report['skipped'] ? 'Sudah ada, dilewati' : 'Masuk antrean' }}</x-nb.badge>
+                                </x-nb.table.td>
+                            </x-nb.table.tr>
+                        @endforeach
+                    </x-nb.table>
+                @endif
+            @elseif ($lastRun['action'] === 'check-late')
                 @php($late = collect($lastRun['lateChecks'])->where('late', true))
                 @if ($lastRun['lateChecks'] === [])
                     <x-nb.empty-state icon="building-store" title="Belum ada toko terhubung" description="Toko baru terhubung setelah tarikan pertamanya berhasil." />

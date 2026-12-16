@@ -9,8 +9,10 @@ use App\Livewire\Admin\Users as AdminUsers;
 use App\Livewire\Monitoring\Alerts;
 use App\Livewire\Monitoring\DataStatus;
 use App\Livewire\Monitoring\Members;
+use App\Livewire\Monitoring\ReportDeliveries;
 use App\Livewire\Monitoring\Reports;
 use App\Livewire\Monitoring\Sales;
+use App\Livewire\Monitoring\ScheduledReports;
 use App\Livewire\Monitoring\Stock;
 use App\Livewire\Monitoring\Summary;
 use Illuminate\Support\Facades\Route;
@@ -43,6 +45,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('laporan/unduh', ReportDownloadController::class)
         ->middleware('can:download-reports')
         ->name('reports.download');
+    Route::livewire('laporan/jadwal', ScheduledReports::class)
+        ->middleware('can:manage-scheduled-reports')
+        ->name('scheduled-reports.index');
+    Route::livewire('laporan/riwayat', ReportDeliveries::class)
+        ->middleware('can:view-report-deliveries')
+        ->name('report-deliveries.index');
 
     Route::get('ekspor/{table}', ExportController::class)
         ->middleware('can:export')

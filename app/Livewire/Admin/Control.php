@@ -9,6 +9,7 @@ use App\Models\SimulatorScenario;
 use App\Models\Store;
 use App\Monitoring\Actions\ClearOutOfStock;
 use App\Monitoring\Actions\ClearSalesDrop;
+use App\Monitoring\Actions\DueReportResult;
 use App\Monitoring\Actions\ForceOutOfStock;
 use App\Monitoring\Actions\LateCheckResult;
 use App\Monitoring\Actions\PullResult;
@@ -31,8 +32,8 @@ use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 /**
- * Kontrol demo (ADR 0005): the Admin runs the sales, stock and Member Pulls and the late-store
- * check through MonitoringRunner, the same path as `monitoring:run`, for one Store (run here,
+ * Kontrol demo (ADR 0005): the Admin runs the sales, stock and Member Pulls, the late-store
+ * check and the due Scheduled Reports through MonitoringRunner, the same path as `monitoring:run`, for one Store (run here,
  * shown at once) or every active Store (a job batch whose progress the page polls). In demo
  * mode a Reference Time may be chosen; live mode runs at the current time only. While the
  * simulator is on, the simulator scenarios are set and cleared here too. Every action checks
@@ -46,7 +47,11 @@ class Control extends Component
         'pull-stock' => 'Tarik stok',
         'pull-members' => 'Tarik member',
         'check-late' => 'Cek toko telat',
+        'send-due-reports' => 'Kirim laporan terjadwal yang jatuh tempo',
     ];
+
+    /** The Actions that always cover everything and run here, whatever Store is chosen. */
+    private const array RUN_FOR_ALL = ['check-late', 'send-due-reports'];
 
     /** How far the "sales drop" scenario lowers a Store's transactions, in percent. */
     public const array SALES_DROP_PERCENTS = [30, 40, 60, 100];
@@ -66,7 +71,7 @@ class Control extends Component
     /**
      * The last run done here (one Store, or the late-store check).
      *
-     * @var array{action: string, referenceTime: string, pulls: list<array{store: string, code: string, outcome: string, recordCount: int, note: string|null}>, lateChecks: list<array{store: string, code: string, late: bool, oldestLastSuccessfulPull: string|null, opened: bool}>}|null
+     * @var array{action: string, referenceTime: string, pulls: list<array{store: string, code: string, outcome: string, recordCount: int, note: string|null}>, lateChecks: list<array{store: string, code: string, late: bool, oldestLastSuccessfulPull: string|null, opened: bool}>, reports: list<array{id: int, name: string, from: string, to: string, recipients: int, skipped: bool}>}|null
      */
     #[Locked]
     public ?array $lastRun = null;
@@ -188,11 +193,12 @@ class Control extends Component
             attributes: ['storeId' => 'toko'],
         );
 
-        $store = $action === 'check-late' || $this->storeId === ''
+        $runsForAll = in_array($action, self::RUN_FOR_ALL, true);
+        $store = $runsForAll || $this->storeId === ''
             ? null
             : $this->stores->firstWhere('id', (int) $this->storeId);
 
-        $run = $runner->run($action, $this->chosenReferenceTime(), $store, queue: $store === null && $action !== 'check-late');
+        $run = $runner->run($action, $this->chosenReferenceTime(), $store, queue: $store === null && ! $runsForAll);
 
         $this->batchId = $run->batch?->id;
         $this->lastRun = $run->batch === null ? $this->summarize($run) : null;
@@ -335,12 +341,13 @@ class Control extends Component
     /**
      * The results of a run done here, as plain rows the page keeps between requests.
      *
-     * @return array{action: string, referenceTime: string, pulls: list<array{store: string, code: string, outcome: string, recordCount: int, note: string|null}>, lateChecks: list<array{store: string, code: string, late: bool, oldestLastSuccessfulPull: string|null, opened: bool}>}
+     * @return array{action: string, referenceTime: string, pulls: list<array{store: string, code: string, outcome: string, recordCount: int, note: string|null}>, lateChecks: list<array{store: string, code: string, late: bool, oldestLastSuccessfulPull: string|null, opened: bool}>, reports: list<array{id: int, name: string, from: string, to: string, recipients: int, skipped: bool}>}
      */
     private function summarize(MonitoringRun $run): array
     {
         $pulls = [];
         $lateChecks = [];
+        $reports = [];
 
         foreach ($run->results as $result) {
             if ($result instanceof PullResult) {
@@ -359,6 +366,15 @@ class Control extends Component
                     'oldestLastSuccessfulPull' => $result->oldestLastSuccessfulPull?->toIso8601String(),
                     'opened' => $result->opened !== null,
                 ];
+            } elseif ($result instanceof DueReportResult) {
+                $reports[] = [
+                    'id' => $result->delivery->id,
+                    'name' => $result->delivery->report_name,
+                    'from' => $result->delivery->period_from,
+                    'to' => $result->delivery->period_to,
+                    'recipients' => count($result->delivery->recipients),
+                    'skipped' => $result->skipped,
+                ];
             }
         }
 
@@ -367,6 +383,7 @@ class Control extends Component
             'referenceTime' => $run->referenceTime->toIso8601String(),
             'pulls' => $pulls,
             'lateChecks' => $lateChecks,
+            'reports' => $reports,
         ];
     }
 }

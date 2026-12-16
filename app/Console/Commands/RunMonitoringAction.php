@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Store;
+use App\Monitoring\Actions\DueReportResult;
 use App\Monitoring\Actions\LateCheckResult;
 use App\Monitoring\Actions\PullResult;
 use App\Monitoring\MonitoringRun;
@@ -22,7 +23,7 @@ use Throwable;
  * MonitoringRunner::actions().
  */
 #[Signature('monitoring:run
-    {action : The Action to run, e.g. pull-sales, pull-stock, pull-members or check-late}
+    {action : The Action to run, e.g. pull-sales, pull-stock, pull-members, check-late or send-due-reports}
     {--store= : Run for this Store code only (default: every active Store)}
     {--at= : Reference Time in WIB, e.g. "2026-12-15 10:00" (demo mode only; default: now)}
     {--queue : Dispatch a job batch of Pulls instead of running here (Pulls only)}')]
@@ -100,6 +101,18 @@ class RunMonitoringAction extends Command
                 $result->late ? 'late' : 'on time',
                 $result->oldestLastSuccessfulPull?->toIso8601String() ?? 'incomplete',
                 $result->opened !== null ? 'Late Period opened, Alert raised' : '',
+            ], $run->results));
+
+            return;
+        }
+
+        if ($run->action === 'send-due-reports') {
+            $this->components->info('Ran '.count($run->results)." due Scheduled Report(s) at {$at}.");
+            $this->table(['Scheduled Report', 'Period', 'Recipients', 'Note'], array_map(fn (DueReportResult $result): array => [
+                $result->delivery->report_name,
+                $result->delivery->period_from.' to '.$result->delivery->period_to,
+                count($result->delivery->recipients),
+                $result->skipped ? 'Already delivered for this period, skipped' : 'Report Delivery queued',
             ], $run->results));
 
             return;

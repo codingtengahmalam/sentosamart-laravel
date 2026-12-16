@@ -245,6 +245,37 @@ img {
     text-align: right;
 }
 
+/* Attached file */
+
+.attachment {
+    -premailer-cellpadding: 0;
+    -premailer-cellspacing: 0;
+    -premailer-width: 100%;
+    background-color: #f8f8f7;
+    border-radius: 8px;
+    margin: 8px 0 16px;
+    width: 100%;
+}
+
+.attachment-name {
+    color: #1f1f1f;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+    padding: 12px 14px;
+    text-align: left;
+    word-break: break-all;
+}
+
+.attachment-meta {
+    color: #6b6b6b;
+    font-size: 12px;
+    line-height: 16px;
+    padding: 12px 14px;
+    text-align: right;
+    white-space: nowrap;
+}
+
 /* Footnote */
 
 .footnote {

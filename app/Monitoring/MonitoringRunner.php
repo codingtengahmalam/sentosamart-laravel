@@ -8,6 +8,7 @@ use App\Models\Store;
 use App\Monitoring\Actions\CheckLateStores;
 use App\Monitoring\Actions\DispatchPullBatch;
 use App\Monitoring\Actions\PullFromStoreSystem;
+use App\Monitoring\Actions\RunDueScheduledReports;
 use App\Monitoring\Rules\BusinessDay;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -26,6 +27,7 @@ class MonitoringRunner
     public function __construct(
         private readonly DispatchPullBatch $dispatchPullBatch,
         private readonly CheckLateStores $checkLateStores,
+        private readonly RunDueScheduledReports $runDueScheduledReports,
     ) {}
 
     /**
@@ -66,7 +68,8 @@ class MonitoringRunner
 
     /**
      * Every Action by name. Each receives the Reference Time, the one Store asked for (null for
-     * every active Store) and whether to queue it.
+     * every active Store) and whether to queue it. The due Scheduled Reports always cover every
+     * Scheduled Report, and their deliveries are always queued.
      *
      * @return array<string, Closure(CarbonImmutable, ?Store, bool): MonitoringRun>
      */
@@ -80,6 +83,11 @@ class MonitoringRunner
                 'check-late',
                 $referenceTime,
                 $this->checkLateStores->handle($referenceTime, $store),
+            ),
+            'send-due-reports' => fn (CarbonImmutable $referenceTime, ?Store $store, bool $queue): MonitoringRun => new MonitoringRun(
+                'send-due-reports',
+                $referenceTime,
+                $this->runDueScheduledReports->handle($referenceTime),
             ),
         ];
     }

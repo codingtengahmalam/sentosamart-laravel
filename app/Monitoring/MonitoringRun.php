@@ -3,6 +3,7 @@
 namespace App\Monitoring;
 
 use App\Enums\PullOutcome;
+use App\Monitoring\Actions\DueReportResult;
 use App\Monitoring\Actions\LateCheckResult;
 use App\Monitoring\Actions\PullResult;
 use Carbon\CarbonImmutable;
@@ -16,7 +17,7 @@ use Illuminate\Bus\Batch;
 final readonly class MonitoringRun
 {
     /**
-     * @param  list<PullResult|LateCheckResult>  $results  One per Store run here; empty for a queued run.
+     * @param  list<PullResult|LateCheckResult|DueReportResult>  $results  One per Store run here (one per due Scheduled Report for `send-due-reports`); empty for a queued run.
      */
     public function __construct(
         public string $action,
