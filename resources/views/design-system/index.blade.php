@@ -8,6 +8,7 @@
         'foundation' => 'Fondasi',
         'buttons' => 'Tombol',
         'formatting' => 'Format',
+        'icons' => 'Ikon dan logo',
     ];
 @endphp
 

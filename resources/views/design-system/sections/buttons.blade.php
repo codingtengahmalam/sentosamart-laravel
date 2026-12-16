@@ -19,8 +19,8 @@
                     @foreach ($variants as $variant => $text)
                         <x-nb.button :variant="$variant" :size="$size">{{ $text }}</x-nb.button>
                     @endforeach
-                    <x-nb.button variant="secondary" :size="$size" icon-only aria-label="Tambah">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                    <x-nb.button variant="secondary" :size="$size" icon-only aria-label="Cari">
+                        <x-nb.icon name="search" />
                     </x-nb.button>
                 </div>
             </x-design-system.example>
@@ -37,8 +37,8 @@
         <x-design-system.example label="Dengan ikon dan sebagai tautan">
             <div class="flex flex-wrap items-center gap-3">
                 <x-nb.button>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-                    Jadwal baru
+                    <x-nb.icon name="file" />
+                    Unduh laporan
                 </x-nb.button>
                 <x-nb.button variant="secondary" href="#buttons">Tautan sekunder</x-nb.button>
                 <x-nb.button variant="link" href="#buttons">Tautan</x-nb.button>

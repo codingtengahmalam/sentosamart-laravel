@@ -1,0 +1,51 @@
+@blaze(memo: true)
+
+@props([
+    'name',
+    'size' => 20,
+])
+
+@php
+    /**
+     * Inline Tabler icons (MIT), 24×24, stroke 1.8, currentColor. Paths match docs/design/nabita.
+     *
+     * @var array<string, string> $icons
+     */
+    $icons = [
+        'home' => '<path d="M5 12H3l9-9 9 9h-2"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/><path d="M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6"/>',
+        'chart-line' => '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
+        'building-store' => '<path d="M3 21h18"/><path d="M3 7v1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7H3l2-4h14l2 4"/><path d="M5 21V10.85"/><path d="M19 21V10.85"/><path d="M9 21v-4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v4"/>',
+        'tag' => '<circle cx="7.5" cy="7.5" r="1"/><path d="M3 6v5.17a2 2 0 0 0 .59 1.41l7.71 7.71a2.41 2.41 0 0 0 3.4 0l5.59-5.59a2.41 2.41 0 0 0 0-3.4l-7.71-7.71A2 2 0 0 0 11.17 3H6a3 3 0 0 0-3 3"/>',
+        'user' => '<circle cx="12" cy="7" r="4"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/>',
+        'chevron-down' => '<path d="M6 9l6 6 6-6"/>',
+        'alert-triangle' => '<path d="M12 9v4"/><path d="M10.36 3.6L2.2 17.7A1.9 1.9 0 0 0 3.84 20.5h16.32a1.9 1.9 0 0 0 1.64-2.8L13.64 3.6a1.9 1.9 0 0 0-3.28 0"/><path d="M12 16h.01"/>',
+        'file' => '<path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2"/>',
+        'file-x' => '<path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M10 12l4 4"/><path d="M14 12l-4 4"/>',
+        'lock' => '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+        'alert-circle' => '<circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
+        'database' => '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.66 3.58 3 8 3s8-1.34 8-3V6"/><path d="M4 12v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/>',
+        'bell' => '<path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3H4a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/>',
+        'search' => '<circle cx="10" cy="10" r="7"/><path d="M21 21l-6-6"/>',
+        'check' => '<path d="M5 12l5 5L20 7"/>',
+    ];
+
+    if (! array_key_exists($name, $icons)) {
+        throw new InvalidArgumentException("Unknown Nabita icon [{$name}].");
+    }
+@endphp
+
+<svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    width="{{ $size }}"
+    height="{{ $size }}"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+    focusable="false"
+    data-icon="{{ $name }}"
+    {{ $attributes->class('shrink-0') }}
+>{!! $icons[$name] !!}</svg>

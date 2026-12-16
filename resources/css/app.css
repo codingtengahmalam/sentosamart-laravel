@@ -32,6 +32,9 @@
     --color-brand-800: #0a3740;
     --color-brand-900: #072529;
 
+    /* Logo dot only */
+    --color-brand-accent: #f2a900;
+
     /* Neutral palette */
     --color-neutral-25: #ffffff;
     --color-neutral-50: #f8f8f7;
