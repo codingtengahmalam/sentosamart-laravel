@@ -3,6 +3,7 @@
 namespace App\Livewire\Concerns;
 
 use App\Enums\ExportTable;
+use App\Enums\StoreStatus;
 use App\Models\Region;
 use App\Models\Store;
 use App\Models\User;
@@ -12,6 +13,7 @@ use App\Monitoring\Reads\StoreList;
 use App\Monitoring\Rules\DefaultMonitoringFilter;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection as BaseCollection;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Url;
@@ -101,6 +103,44 @@ trait FiltersByLocation
         $id = $this->selectedStore?->region_id ?? self::idFrom($this->region);
 
         return $id === null ? null : $this->regions->firstWhere('id', $id);
+    }
+
+    /**
+     * The Stores the Store select offers: the active ones, of the chosen Region if any.
+     *
+     * @return BaseCollection<int, Store>
+     */
+    public function filterStores(): BaseCollection
+    {
+        return $this->stores
+            ->filter(fn (Store $store): bool => $store->status !== StoreStatus::Deactivated)
+            ->when($this->regionId() !== null, fn (Collection $stores) => $stores->where('region_id', $this->regionId()))
+            ->values()
+            ->toBase();
+    }
+
+    /**
+     * A new Region in the select shows all its Stores.
+     */
+    public function updatedRegion(): void
+    {
+        $this->store = null;
+    }
+
+    /**
+     * A Store chosen in the select brings its Region; "every Store" keeps the Region.
+     */
+    public function updatedStore(): void
+    {
+        $store = $this->selectedStore;
+
+        if ($store === null) {
+            $this->store = null;
+
+            return;
+        }
+
+        $this->region = (string) $store->region_id;
     }
 
     public function regionId(): ?int

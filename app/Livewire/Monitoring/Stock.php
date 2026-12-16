@@ -2,9 +2,7 @@
 
 namespace App\Livewire\Monitoring;
 
-use App\Enums\StoreStatus;
 use App\Livewire\Concerns\FiltersByLocation;
-use App\Models\Store;
 use App\Monitoring\Reads\ExpiringBatchRow;
 use App\Monitoring\Reads\ExpiringSoon;
 use App\Monitoring\Reads\LateStores;
@@ -18,7 +16,6 @@ use App\Support\Format;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\QueryException;
-use Illuminate\Support\Collection;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
@@ -110,30 +107,6 @@ class Stock extends Component
     }
 
     /**
-     * A new Region shows all its Stores.
-     */
-    public function updatedRegion(): void
-    {
-        $this->store = null;
-    }
-
-    /**
-     * A chosen Store brings its Region; "every Store" keeps the Region.
-     */
-    public function updatedStore(): void
-    {
-        $store = $this->selectedStore;
-
-        if ($store === null) {
-            $this->store = null;
-
-            return;
-        }
-
-        $this->region = (string) $store->region_id;
-    }
-
-    /**
      * The month range stays in order: a first month after the last moves the last.
      */
     public function updatedFromMonth(): void
@@ -207,20 +180,6 @@ class Stock extends Component
     public static function monthLabel(string $month): string
     {
         return Format::month(BusinessDay::start("{$month}-01"));
-    }
-
-    /**
-     * The Stores the Store filter offers: the active ones, of the chosen Region if any.
-     *
-     * @return Collection<int, Store>
-     */
-    public function filterStores(): Collection
-    {
-        return $this->stores
-            ->filter(fn (Store $store): bool => $store->status !== StoreStatus::Deactivated)
-            ->when($this->regionId() !== null, fn (Collection $stores) => $stores->where('region_id', $this->regionId()))
-            ->values()
-            ->toBase();
     }
 
     public function render(): View

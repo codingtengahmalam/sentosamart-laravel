@@ -23,24 +23,7 @@
 <div class="flex flex-col gap-4">
     <x-nb.page-header title="Stok" :meta="$freshness">
         <x-slot:actions>
-            <label for="stock-region" class="flex items-center gap-2 text-body-sm text-content-secondary">
-                Wilayah
-                <x-nb.select id="stock-region" wire:model.live="region" class="w-auto min-w-44">
-                    <option value="">Semua wilayah</option>
-                    @foreach ($this->regions as $region)
-                        <option value="{{ $region->id }}" @selected($this->regionId() === $region->id)>{{ $region->name }}</option>
-                    @endforeach
-                </x-nb.select>
-            </label>
-            <label for="stock-store" class="flex items-center gap-2 text-body-sm text-content-secondary">
-                Toko
-                <x-nb.select id="stock-store" wire:model.live="store" class="w-auto min-w-44">
-                    <option value="">Semua toko</option>
-                    @foreach ($this->filterStores() as $store)
-                        <option value="{{ $store->id }}" @selected($this->storeId() === $store->id)>{{ $store->name }}</option>
-                    @endforeach
-                </x-nb.select>
-            </label>
+            <x-monitoring.location-filter id="stock" :regions="$this->regions" :stores="$this->filterStores()" :region-id="$this->regionId()" :store-id="$this->storeId()" />
         </x-slot:actions>
     </x-nb.page-header>
 

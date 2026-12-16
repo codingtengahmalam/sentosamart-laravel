@@ -144,6 +144,20 @@ final class Format
     }
 
     /**
+     * A phone number's digits in groups of four: "0857 2210 6684". Fewer than 8 digits stay as given.
+     */
+    public static function phone(string $phone): string
+    {
+        $digits = (string) preg_replace('/\D/', '', $phone);
+
+        if (strlen($digits) < 8) {
+            return $phone;
+        }
+
+        return implode(' ', str_split($digits, 4));
+    }
+
+    /**
      * The WIB weekday name: "Sabtu".
      */
     public static function weekday(DateTimeInterface $moment): string

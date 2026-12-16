@@ -8,6 +8,7 @@ use App\Models\Store;
 use App\Models\User;
 use App\Monitoring\Actions\CheckLateStores;
 use App\Monitoring\Actions\ForceOutOfStock;
+use App\Monitoring\Actions\PullMembers;
 use App\Monitoring\Actions\PullSales;
 use App\Monitoring\Actions\PullStock;
 use App\Monitoring\Actions\SeedDemoData;
@@ -239,4 +240,18 @@ function givenPulledStock(): void
     app(ForceOutOfStock::class)->handle($first, productOnShelf($first->code, $now));
     app(PullStock::class)->handle($first, $now);
     app(CheckLateStores::class)->handle($now);
+}
+
+/**
+ * The pulled sales of givenPulledSales(), and every active Store's Members pulled by the
+ * simulator, so the Member card page has New, Active and Inactive Members and a Member Share.
+ */
+function givenPulledMembers(): void
+{
+    givenPulledSales();
+    $now = CarbonImmutable::now();
+
+    foreach (Store::query()->active()->orderBy('code')->get() as $store) {
+        app(PullMembers::class)->handle($store, $now);
+    }
 }

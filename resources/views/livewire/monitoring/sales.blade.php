@@ -25,26 +25,13 @@
             @if ($summary)
                 <x-monitoring.freshness :summary="$summary" />
             @endif
-            <x-nb.button-group aria-label="Periode">
-                @foreach (Sales::PRESETS as $days => $label)
-                    <x-nb.button-group.item :pressed="! $choosingDates && $preset === $days" wire:click="choosePreset({{ $days }})">{{ $label }}</x-nb.button-group.item>
-                @endforeach
-                <x-nb.button-group.item :pressed="$choosingDates" wire:click="chooseDates">Pilih tanggal</x-nb.button-group.item>
-            </x-nb.button-group>
+            <x-monitoring.period-presets :presets="Sales::PRESETS" :preset="$preset" :choosing-dates="$choosingDates" />
         </x-slot:actions>
     </x-nb.page-header>
 
     @if ($choosingDates)
         <x-nb.card>
-            <form wire:submit="applyDates" class="flex flex-wrap items-end gap-3">
-                <x-nb.field label="Dari" for="sales-from" name="customFrom" class="w-full sm:w-48">
-                    <x-nb.input type="date" id="sales-from" wire:model="customFrom" :max="BusinessDay::of($period->referenceTime)" />
-                </x-nb.field>
-                <x-nb.field label="Sampai" for="sales-to" name="customTo" class="w-full sm:w-48">
-                    <x-nb.input type="date" id="sales-to" wire:model="customTo" :max="BusinessDay::of($period->referenceTime)" />
-                </x-nb.field>
-                <x-nb.button type="submit">Terapkan</x-nb.button>
-            </form>
+            <x-monitoring.period-dates id="sales" :today="BusinessDay::of($period->referenceTime)" />
         </x-nb.card>
     @endif
 

@@ -169,3 +169,14 @@ describe('percent', function () {
         [33.333, 0, '33%'],
     ]);
 });
+
+describe('phone', function () {
+    it('groups the digits of a phone number by four', function (string $phone, string $expected) {
+        expect(Format::phone($phone))->toBe($expected);
+    })->with([
+        ['085722106684', '0857 2210 6684'],
+        ['0857-2210-6684', '0857 2210 6684'],
+        ['08121234567', '0812 1234 567'],
+        ['12345', '12345'],
+    ]);
+});

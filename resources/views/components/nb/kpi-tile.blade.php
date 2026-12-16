@@ -24,6 +24,7 @@
         match ($tone) {
             'negative' => 'text-negative-fg',
             'warning' => 'text-warning-fg',
+            'brand' => 'text-content-brand',
             default => 'text-content-primary',
         },
     ])>{{ $value }}</span>
