@@ -55,8 +55,7 @@ class SalesDropAlert extends Mailable
                     'Perubahan' => $this->change(),
                     'Wilayah' => $store->region->name,
                 ],
-                // TODO: route() to the Penjualan page once it exists; until then its address is configured.
-                'salesPageUrl' => config('monitoring.links.sales_page').'?'.http_build_query(['toko' => $store->id]),
+                'salesPageUrl' => route('sales.index', ['region' => $store->region_id, 'store' => $store->id]),
             ],
         );
     }

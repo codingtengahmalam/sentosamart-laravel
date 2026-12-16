@@ -3,6 +3,7 @@
 namespace App\Monitoring\Reads;
 
 use App\Enums\StoreStatus;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
 /**
@@ -28,6 +29,7 @@ class SalesSummary
             $stores->where('status', StoreStatus::Connected)->count(),
             $stores->where('isLate', true)->count(),
             $stores->pluck('regionId')->unique()->count(),
+            $stores->where('status', StoreStatus::Connected)->pluck('lastSalesPullAt')->filter()->sortBy(fn (CarbonImmutable $at): int => $at->getTimestamp())->first(),
         );
     }
 }

@@ -95,7 +95,7 @@ it('from 10.00 evaluates each Store once per Business Day, and alerts the Region
         $mail->assertSeeInText('Rp100.000');
         $mail->assertSeeInText('▼ 20,0%');
         $mail->assertSeeInText($store->region->name);
-        $mail->assertSeeInText(config('monitoring.links.sales_page').'?toko='.$store->id);
+        $mail->assertSeeInText(route('sales.index', ['region' => $store->region_id, 'store' => $store->id]));
         $mail->assertSeeInText('Alert ini dikirim sekali per toko per hari.');
         $mail->assertSeeInHtml('Penjualan turun');
 

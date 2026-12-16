@@ -126,6 +126,11 @@ it('marks the Stores that are Late at the Reference Time', function () {
         ->and(app(SalesSummary::class)->handle($this->today)->lateStoreCount)->toBe(1);
 });
 
+it('gives the oldest last sales Pull of the connected Stores, for the data-freshness pill', function () {
+    expect(app(SalesSummary::class)->handle($this->today)->oldestLastSalesPullAt?->equalTo(wib('2026-12-15 12:00')))->toBeTrue()
+        ->and(app(SalesSummary::class)->handle($this->today, demoStore('JKT-01')->region_id)->oldestLastSalesPullAt?->equalTo($this->referenceTime))->toBeTrue();
+});
+
 it('gives today\'s Net Sales per WIB hour with the weekday average of whole baseline days per hour', function () {
     $hours = collect(app(SalesByHour::class)->handle($this->referenceTime))
         ->mapWithKeys(fn (HourlySalesRow $row): array => [$row->hour => [$row->netSales, $row->weekdayAverage]]);

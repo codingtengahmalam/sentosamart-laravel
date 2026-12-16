@@ -6,6 +6,9 @@ use App\Models\Product;
 use App\Models\Region;
 use App\Models\Store;
 use App\Models\User;
+use App\Monitoring\Actions\CheckLateStores;
+use App\Monitoring\Actions\PullSales;
+use App\Monitoring\Actions\PullStock;
 use App\Monitoring\Actions\SeedDemoData;
 use App\Monitoring\Rules\BusinessDay;
 use App\Monitoring\Simulator\Simulator;
@@ -17,6 +20,7 @@ use App\Monitoring\StoreSystem\StoreSystem;
 use App\Monitoring\StoreSystem\StoreSystemResolver;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Tests\Support\ScriptedStoreSystems;
 use Tests\TestCase;
 
@@ -192,4 +196,24 @@ function givenBackOfficeData(): void
     User::factory()->regionalManager($region)->create(['last_visited_at' => now()]);
     User::factory()->storeManager(Store::query()->orderBy('id')->firstOrFail())->create();
     User::factory()->biAnalyst()->disabled()->create();
+}
+
+/**
+ * The back-office data with a week of simulated sales and stock pulled for most Stores, and
+ * one Store that stopped being pulled 3 hours ago, so it is Late.
+ */
+function givenPulledSales(): void
+{
+    config(['monitoring.pulls.sales_history_days' => 7]);
+    givenBackOfficeData();
+    Mail::fake();
+    $now = CarbonImmutable::now();
+
+    foreach (Store::query()->active()->orderBy('code')->get() as $index => $store) {
+        $pulledAt = $index === 1 ? $now->subHours(3) : $now;
+        app(PullSales::class)->handle($store, $pulledAt);
+        app(PullStock::class)->handle($store, $pulledAt);
+    }
+
+    app(CheckLateStores::class)->handle($now);
 }

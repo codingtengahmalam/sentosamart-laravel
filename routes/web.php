@@ -5,12 +5,19 @@ use App\Livewire\Admin\Control;
 use App\Livewire\Admin\Home as AdminHome;
 use App\Livewire\Admin\Locations as AdminLocations;
 use App\Livewire\Admin\Users as AdminUsers;
+use App\Livewire\Monitoring\Sales;
+use App\Livewire\Monitoring\Summary;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::view('dashboard', 'dashboard')->name('dashboard');
+    Route::livewire('dashboard', Summary::class)
+        ->middleware('can:view-monitoring')
+        ->name('dashboard');
+    Route::livewire('penjualan', Sales::class)
+        ->middleware('can:view-monitoring')
+        ->name('sales.index');
 
     Route::get('ekspor/{table}', ExportController::class)
         ->middleware('can:export')
