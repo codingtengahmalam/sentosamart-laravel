@@ -23,4 +23,23 @@ final readonly class MemberShareRow
         public int $memberSales,
         public ?float $share,
     ) {}
+
+    /**
+     * A Store's row from a record of MemberShare::query(), e.g. while exporting.
+     */
+    public static function fromRecord(object $record): self
+    {
+        return self::of(
+            (int) $record->store_id, $record->store_code, $record->store_name, $record->region_name,
+            (int) $record->net_sales, (int) $record->member_sales,
+        );
+    }
+
+    /**
+     * A row with its Member Share worked out: Member Sales ÷ Net Sales, null without Net Sales.
+     */
+    public static function of(int $id, ?string $code, string $name, ?string $regionName, int $netSales, int $memberSales): self
+    {
+        return new self($id, $code, $name, $regionName, $netSales, $memberSales, $netSales === 0 ? null : $memberSales / $netSales);
+    }
 }

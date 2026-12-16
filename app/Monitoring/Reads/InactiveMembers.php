@@ -32,7 +32,7 @@ class InactiveMembers
     ): LengthAwarePaginator {
         return $this->query($asOfDay, $regionId, $storeId, $search)
             ->paginate($perPage, page: $page)
-            ->through(fn (object $row): InactiveMemberRow => self::toRow($row));
+            ->through(fn (object $record): InactiveMemberRow => InactiveMemberRow::fromRecord($record));
     }
 
     /**
@@ -74,22 +74,5 @@ class InactiveMembers
                 'members.join_date', 'members.last_purchase', 'members.last_activity',
                 'members.days_since_activity as days_inactive',
             ]);
-    }
-
-    private static function toRow(object $row): InactiveMemberRow
-    {
-        return new InactiveMemberRow(
-            $row->card_no,
-            $row->name,
-            $row->phone,
-            (int) $row->home_store_id,
-            $row->home_store_code,
-            $row->home_store_name,
-            $row->region_name,
-            (string) $row->join_date,
-            $row->last_purchase === null ? null : (string) $row->last_purchase,
-            (string) $row->last_activity,
-            (int) $row->days_inactive,
-        );
     }
 }

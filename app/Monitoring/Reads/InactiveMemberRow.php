@@ -26,4 +26,24 @@ final readonly class InactiveMemberRow
         public string $lastActivity,
         public int $daysInactive,
     ) {}
+
+    /**
+     * From a record of InactiveMembers::query(), e.g. while exporting.
+     */
+    public static function fromRecord(object $record): self
+    {
+        return new self(
+            $record->card_no,
+            $record->name,
+            $record->phone,
+            (int) $record->home_store_id,
+            $record->home_store_code,
+            $record->home_store_name,
+            $record->region_name,
+            (string) $record->join_date,
+            $record->last_purchase === null ? null : (string) $record->last_purchase,
+            (string) $record->last_activity,
+            (int) $record->days_inactive,
+        );
+    }
 }

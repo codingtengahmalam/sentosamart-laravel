@@ -163,6 +163,16 @@ final class Format
     }
 
     /**
+     * Month and year in WIB: "Des 2026".
+     */
+    public static function month(DateTimeInterface $moment): string
+    {
+        $local = self::inJakarta($moment);
+
+        return self::MONTHS_SHORT[$local->month - 1].' '.$local->year;
+    }
+
+    /**
      * Split a value into its sign and its abbreviated magnitude.
      *
      * @return array{0: string, 1: string}

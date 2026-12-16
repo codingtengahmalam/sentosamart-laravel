@@ -21,17 +21,7 @@ class MembersByHomeStore
     {
         $rows = $this->query($asOfDay, $regionId, $storeId)
             ->get()
-            ->map(fn (object $row): HomeStoreMembersRow => new HomeStoreMembersRow(
-                (int) $row->store_id,
-                $row->store_code,
-                $row->store_name,
-                (int) $row->region_id,
-                $row->region_name,
-                (int) $row->new_members,
-                (int) $row->active_members,
-                (int) $row->inactive_members,
-                (int) $row->total_members,
-            ));
+            ->map(fn (object $record): HomeStoreMembersRow => HomeStoreMembersRow::fromRecord($record));
 
         return new MembersByHomeStoreData($rows->all(), new MemberCounts(
             $rows->sum('newMembers'),

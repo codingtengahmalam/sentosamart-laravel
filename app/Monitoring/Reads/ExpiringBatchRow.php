@@ -2,6 +2,8 @@
 
 namespace App\Monitoring\Reads;
 
+use App\Monitoring\Rules\BusinessDay;
+
 /**
  * One Expiring Soon Batch at a Store.
  */
@@ -24,4 +26,26 @@ final readonly class ExpiringBatchRow
         public string $expiryDate,
         public int $daysLeft,
     ) {}
+
+    /**
+     * From a record of ExpiringSoon::query(), e.g. while exporting.
+     *
+     * @param  string  $businessDay  The Business Day the read was asked for (Y-m-d).
+     */
+    public static function fromRecord(object $record, string $businessDay): self
+    {
+        return new self(
+            (int) $record->store_id,
+            $record->store_code,
+            $record->store_name,
+            $record->region_name,
+            (int) $record->product_id,
+            $record->product_code,
+            $record->product_name,
+            $record->batch_no,
+            (int) $record->quantity,
+            (string) $record->expiry_date,
+            BusinessDay::daysBetween($businessDay, (string) $record->expiry_date),
+        );
+    }
 }

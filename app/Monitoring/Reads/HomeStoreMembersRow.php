@@ -18,4 +18,22 @@ final readonly class HomeStoreMembersRow
         public int $inactive,
         public int $total,
     ) {}
+
+    /**
+     * From a record of MembersByHomeStore::query(), e.g. while exporting.
+     */
+    public static function fromRecord(object $record): self
+    {
+        return new self(
+            (int) $record->store_id,
+            $record->store_code,
+            $record->store_name,
+            (int) $record->region_id,
+            $record->region_name,
+            (int) $record->new_members,
+            (int) $record->active_members,
+            (int) $record->inactive_members,
+            (int) $record->total_members,
+        );
+    }
 }

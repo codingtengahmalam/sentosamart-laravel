@@ -1,11 +1,16 @@
 <?php
 
+use App\Http\Controllers\ExportController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');
+
+    Route::get('ekspor/{table}', ExportController::class)
+        ->middleware('can:export')
+        ->name('exports.download');
 });
 
 require __DIR__.'/settings.php';

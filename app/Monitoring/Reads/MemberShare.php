@@ -28,16 +28,13 @@ class MemberShare
             ->when($storeId, fn (Collection $rows) => $rows->where('store_id', $storeId));
 
         $stores = $selected
-            ->map(fn (object $row): MemberShareRow => self::row(
-                (int) $row->store_id, $row->store_code, $row->store_name, $row->region_name,
-                (int) $row->net_sales, (int) $row->member_sales,
-            ))
+            ->map(fn (object $record): MemberShareRow => MemberShareRow::fromRecord($record))
             ->values()
             ->all();
 
         $regions = $selected
             ->groupBy('region_id')
-            ->map(fn (Collection $rows): MemberShareRow => self::row(
+            ->map(fn (Collection $rows): MemberShareRow => MemberShareRow::of(
                 (int) $rows->first()->region_id, null, $rows->first()->region_name, null,
                 $rows->sum(fn (object $row): int => (int) $row->net_sales),
                 $rows->sum(fn (object $row): int => (int) $row->member_sales),
@@ -85,11 +82,6 @@ class MemberShare
             ->selectRaw('coalesce(sales.net_sales, 0) as net_sales')
             ->selectRaw('coalesce(sales.member_sales, 0) as member_sales')
             ->selectRaw('sales.member_sales::numeric / nullif(sales.net_sales, 0) as member_share');
-    }
-
-    private static function row(int $id, ?string $code, string $name, ?string $regionName, int $netSales, int $memberSales): MemberShareRow
-    {
-        return new MemberShareRow($id, $code, $name, $regionName, $netSales, $memberSales, self::share($memberSales, $netSales));
     }
 
     private static function share(int $memberSales, int $netSales): ?float

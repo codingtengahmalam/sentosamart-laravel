@@ -3,10 +3,12 @@
 namespace App\Monitoring\Reads;
 
 use App\Enums\PullKind;
-use App\Models\CarriedProduct;
-use App\Models\StockBatch;
-use App\Models\Stockout;
+use App\Enums\StoreStatus;
 use App\Models\Store;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\JoinClause;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Stock levels per Store: the current Batches added up per Carried Product, with each Store's
@@ -27,50 +29,57 @@ class StockLevels
             ->with('region')
             ->orderBy('code')
             ->get();
-        $storeIds = $stores->modelKeys();
 
-        $carried = CarriedProduct::query()
-            ->whereIn('store_id', $storeIds)
-            ->with('product')
+        $rows = $this->query($regionId, $storeId)
             ->get()
-            ->groupBy('store_id');
+            ->map(fn (object $record): StockLevelRow => StockLevelRow::fromRecord($record))
+            ->groupBy('storeId');
 
-        $batches = StockBatch::query()
-            ->whereIn('store_id', $storeIds)
+        return $stores
+            ->map(fn (Store $store): StoreStockLevels => new StoreStockLevels(
+                $store,
+                $store->lastSuccessfulPullAt(PullKind::Stock),
+                $rows->get($store->id, new Collection)->values()->all(),
+            ))
+            ->all();
+    }
+
+    /**
+     * One record per active Store and Carried Product, by Store code, then Out of Stock first,
+     * then product name and code: `store_id`, `store_code`, `store_name`, `region_name`,
+     * `last_stock_pull_at`, `product_id`, `product_code`, `product_name`, `category`,
+     * `quantity`, `batch_count`, `nearest_expiry` and `out_of_stock`. Map each with
+     * StockLevelRow::fromRecord(). For table reads and exports.
+     */
+    public function query(?int $regionId = null, ?int $storeId = null): Builder
+    {
+        $batches = DB::table('stock_batches')
             ->groupBy('store_id', 'product_id')
-            ->selectRaw('store_id, product_id, sum(quantity) as quantity, count(*) as batch_count, min(expiry_date) as nearest_expiry')
-            ->toBase()
-            ->get()
-            ->keyBy(fn (object $row): string => "{$row->store_id}|{$row->product_id}");
+            ->selectRaw('store_id, product_id, sum(quantity) as quantity, count(*) as batch_count, min(expiry_date) as nearest_expiry');
 
-        $outOfStock = Stockout::query()
-            ->open()
-            ->whereIn('store_id', $storeIds)
-            ->get(['store_id', 'product_id'])
-            ->mapWithKeys(fn (Stockout $stockout): array => ["{$stockout->store_id}|{$stockout->product_id}" => true]);
-
-        return $stores->map(function (Store $store) use ($carried, $batches, $outOfStock): StoreStockLevels {
-            $rows = $carried->get($store->id, collect())
-                ->map(function (CarriedProduct $carriedProduct) use ($store, $batches, $outOfStock): StockLevelRow {
-                    $key = "{$store->id}|{$carriedProduct->product_id}";
-                    $batch = $batches->get($key);
-
-                    return new StockLevelRow(
-                        $carriedProduct->product_id,
-                        $carriedProduct->product->code,
-                        $carriedProduct->product->name,
-                        $carriedProduct->product->category,
-                        (int) ($batch->quantity ?? 0),
-                        (int) ($batch->batch_count ?? 0),
-                        $batch?->nearest_expiry === null ? null : (string) $batch->nearest_expiry,
-                        $outOfStock->has($key),
-                    );
-                })
-                ->sort(fn (StockLevelRow $a, StockLevelRow $b): int => [$b->outOfStock, $a->productName, $a->productCode] <=> [$a->outOfStock, $b->productName, $b->productCode])
-                ->values()
-                ->all();
-
-            return new StoreStockLevels($store, $store->lastSuccessfulPullAt(PullKind::Stock), $rows);
-        })->all();
+        return DB::table('carried_products')
+            ->join('stores', 'stores.id', '=', 'carried_products.store_id')
+            ->join('regions', 'regions.id', '=', 'stores.region_id')
+            ->join('products', 'products.id', '=', 'carried_products.product_id')
+            ->leftJoinSub($batches, 'batches', fn (JoinClause $join) => $join
+                ->on('batches.store_id', '=', 'carried_products.store_id')
+                ->on('batches.product_id', '=', 'carried_products.product_id'))
+            ->where('stores.status', '!=', StoreStatus::Deactivated->value)
+            ->when($regionId, fn (Builder $query) => $query->where('stores.region_id', $regionId))
+            ->when($storeId, fn (Builder $query) => $query->where('stores.id', $storeId))
+            ->select([
+                'stores.id as store_id', 'stores.code as store_code', 'stores.name as store_name',
+                'regions.name as region_name', 'stores.last_stock_pull_at',
+                'products.id as product_id', 'products.code as product_code', 'products.name as product_name',
+                'products.category',
+            ])
+            ->selectRaw('coalesce(batches.quantity, 0) as quantity')
+            ->selectRaw('coalesce(batches.batch_count, 0) as batch_count')
+            ->selectRaw('batches.nearest_expiry')
+            ->selectRaw('exists (select 1 from stockouts where stockouts.store_id = carried_products.store_id and stockouts.product_id = carried_products.product_id and stockouts.ended_at is null) as out_of_stock')
+            ->orderBy('stores.code')
+            ->orderByDesc('out_of_stock')
+            ->orderByRaw('products.name collate "C"')
+            ->orderBy('products.code');
     }
 }
