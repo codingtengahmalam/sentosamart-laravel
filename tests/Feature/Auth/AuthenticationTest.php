@@ -37,6 +37,42 @@ test('users can not authenticate with invalid password', function () {
     $this->assertGuest();
 });
 
+test('disabled users can not authenticate', function () {
+    $user = User::factory()->disabled()->create();
+
+    $response = $this->post(route('login.store'), [
+        'email' => $user->email,
+        'password' => 'password',
+    ]);
+
+    $response->assertSessionHasErrors(['email' => 'Akun ini sudah dinonaktifkan. Hubungi Admin.']);
+
+    $this->assertGuest();
+});
+
+test('disabled users with two factor enabled can not reach the two factor challenge', function () {
+    $user = User::factory()->withTwoFactor()->disabled()->create();
+
+    $response = $this->post(route('login.store'), [
+        'email' => $user->email,
+        'password' => 'password',
+    ]);
+
+    $response->assertSessionHasErrors('email');
+
+    $this->assertGuest();
+});
+
+test('a user disabled while logged in is logged out on their next request', function () {
+    $user = User::factory()->disabled()->create();
+
+    $response = $this->actingAs($user)->get(route('dashboard'));
+
+    $response->assertRedirect(route('login'));
+
+    $this->assertGuest();
+});
+
 test('users with two factor enabled are redirected to two factor challenge', function () {
     $this->skipUnlessFortifyHas(Features::twoFactorAuthentication());
 
