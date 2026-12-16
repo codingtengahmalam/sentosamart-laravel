@@ -1,22 +1,19 @@
-<section class="w-full">
-    @include('partials.settings-heading')
+<x-settings.layout current="profile">
+    <x-nb.card :title="__('Profile')" :meta="__('Update your name and email address')">
+        <form wire:submit="updateProfileInformation" class="flex flex-col gap-5">
+            <x-nb.field :label="__('Name')" for="name" name="name" required>
+                <x-nb.input id="name" wire:model="name" type="text" required autofocus autocomplete="name" />
+            </x-nb.field>
 
-    <flux:heading level="2" class="sr-only">{{ __('Profile settings') }}</flux:heading>
+            <x-nb.field :label="__('Email')" for="email" name="email" required>
+                <x-nb.input id="email" wire:model="email" type="email" required autocomplete="email" />
+            </x-nb.field>
 
-    <x-settings.layout :heading="__('Profile')" :subheading="__('Update your name and email address')">
-        <form wire:submit="updateProfileInformation" class="my-6 w-full space-y-6">
-            <flux:input wire:model="name" :label="__('Name')" type="text" required autofocus autocomplete="name" />
-
-            <div>
-                <flux:input wire:model="email" :label="__('Email')" type="email" required autocomplete="email" />
-
-            </div>
-
-            <div class="flex items-center gap-4">
-                <flux:button variant="primary" type="submit">{{ __('Save') }}</flux:button>
+            <div class="flex items-center gap-3">
+                <x-nb.button type="submit" data-test="update-profile-button">{{ __('Save') }}</x-nb.button>
             </div>
         </form>
+    </x-nb.card>
 
-            <livewire:settings.delete-user-form />
-    </x-settings.layout>
-</section>
+    <livewire:settings.delete-user-form />
+</x-settings.layout>

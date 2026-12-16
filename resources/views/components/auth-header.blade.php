@@ -1,9 +1,11 @@
 @props([
     'title',
-    'description',
+    'description' => null,
 ])
 
-<div class="flex w-full flex-col text-center">
-    <flux:heading size="xl" level="1">{{ $title }}</flux:heading>
-    <flux:subheading>{{ $description }}</flux:subheading>
+<div {{ $attributes->class('flex w-full flex-col gap-1 text-center') }}>
+    <h1 class="text-heading-xl tracking-heading text-content-primary">{{ $title }}</h1>
+    @if ($description)
+        <p class="text-body text-content-secondary">{{ $description }}</p>
+    @endif
 </div>
