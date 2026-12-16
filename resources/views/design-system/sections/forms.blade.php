@@ -18,6 +18,9 @@
                     <x-nb.field label="Wilayah (nonaktif)" for="ds-disabled">
                         <x-nb.input id="ds-disabled" value="Jawa Timur" disabled />
                     </x-nb.field>
+                    <x-nb.field label="Kata sandi (viewable)" for="ds-password" help="Tombol mata menampilkan atau menyembunyikan kata sandi (aria-pressed).">
+                        <x-nb.input id="ds-password" type="password" value="rahasia-toko" viewable />
+                    </x-nb.field>
                 </div>
             </x-design-system.example>
 

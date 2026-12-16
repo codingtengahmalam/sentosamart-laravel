@@ -3,7 +3,5 @@
 ])
 
 @if ($status)
-    <div {{ $attributes->merge(['class' => 'font-medium text-sm text-green-600']) }}>
-        {{ $status }}
-    </div>
+    <x-nb.alert tone="positive" {{ $attributes }}>{{ $status }}</x-nb.alert>
 @endif

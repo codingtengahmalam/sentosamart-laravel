@@ -1,29 +1,27 @@
 <x-layouts::auth :title="__('Reset password')">
-    <div class="flex flex-col gap-6">
-        <x-auth-header :title="__('Reset password')" :description="__('Please enter your new password below')" />
+    <x-auth-header :title="__('Reset password')" :description="__('Please enter your new password below')" />
 
-        <!-- Session Status -->
-        <x-auth-session-status class="text-center" :status="session('status')" />
+    <x-auth-session-status :status="session('status')" />
 
-        <form method="POST" action="{{ route('password.update') }}" class="flex flex-col gap-6">
-            @csrf
-            <!-- Token -->
-            <input type="hidden" name="token" value="{{ request()->route('token') }}">
+    <form method="POST" action="{{ route('password.update') }}" class="flex flex-col gap-5">
+        @csrf
+        <input type="hidden" name="token" value="{{ request()->route('token') }}">
 
-            <!-- Email Address -->
-            <flux:input
+        <x-nb.field :label="__('Email')" for="email" name="email">
+            <x-nb.input
+                id="email"
                 name="email"
-                value="{{ request('email') }}"
-                :label="__('Email')"
                 type="email"
+                value="{{ request('email') }}"
                 required
                 autocomplete="email"
             />
+        </x-nb.field>
 
-            <!-- Password -->
-            <flux:input
+        <x-nb.field :label="__('Password')" for="password" name="password">
+            <x-nb.input
+                id="password"
                 name="password"
-                :label="__('Password')"
                 type="password"
                 required
                 autocomplete="new-password"
@@ -31,11 +29,12 @@
                 passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
                 viewable
             />
+        </x-nb.field>
 
-            <!-- Confirm Password -->
-            <flux:input
+        <x-nb.field :label="__('Confirm password')" for="password_confirmation" name="password_confirmation">
+            <x-nb.input
+                id="password_confirmation"
                 name="password_confirmation"
-                :label="__('Confirm password')"
                 type="password"
                 required
                 autocomplete="new-password"
@@ -43,12 +42,10 @@
                 passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
                 viewable
             />
+        </x-nb.field>
 
-            <div class="flex items-center justify-end">
-                <flux:button type="submit" variant="primary" class="w-full" data-test="reset-password-button">
-                    {{ __('Reset password') }}
-                </flux:button>
-            </div>
-        </form>
-    </div>
+        <x-nb.button type="submit" class="w-full" data-test="reset-password-button">
+            {{ __('Reset password') }}
+        </x-nb.button>
+    </form>
 </x-layouts::auth>

@@ -246,3 +246,10 @@ select:focus[data-flux-control] {
 [data-flux-menu] [data-flux-menu-separator] {
     @apply -mx-1 my-1 h-px bg-stroke-primary;
 }
+
+/*
+ * Hide Alpine-controlled elements until Alpine has initialised them.
+ */
+[x-cloak] {
+    display: none !important;
+}
