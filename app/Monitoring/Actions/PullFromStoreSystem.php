@@ -13,7 +13,6 @@ use App\Monitoring\StoreSystem\StoreSystemResolver;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use LogicException;
 use Throwable;
 
 /**
@@ -38,7 +37,7 @@ abstract class PullFromStoreSystem
         return match ($kind) {
             PullKind::Sales => app(PullSales::class),
             PullKind::Stock => app(PullStock::class),
-            PullKind::Members => throw new LogicException("The {$kind->value} Pull is not built yet."),
+            PullKind::Members => app(PullMembers::class),
         };
     }
 

@@ -1,14 +1,20 @@
 <?php
 
+use App\Enums\SaleLineType;
+use App\Models\Product;
 use App\Models\Store;
 use App\Monitoring\Actions\SeedDemoData;
 use App\Monitoring\Rules\BusinessDay;
 use App\Monitoring\Simulator\Simulator;
 use App\Monitoring\StoreSystem\DailyNetSalesData;
+use App\Monitoring\StoreSystem\MemberData;
+use App\Monitoring\StoreSystem\SaleLineData;
 use App\Monitoring\StoreSystem\StockBatchData;
 use App\Monitoring\StoreSystem\StoreSystem;
+use App\Monitoring\StoreSystem\StoreSystemResolver;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Support\ScriptedStoreSystems;
 use Tests\TestCase;
 
 /*
@@ -110,4 +116,47 @@ function productOnShelf(string $storeCode, CarbonImmutable $at): string
         ->pluck('productCode')
         ->sort()
         ->first();
+}
+
+/**
+ * Makes every Pull read Store Systems that answer from data the test writes down, by Store
+ * code, instead of the simulator. Change the returned object's `$stores` between Pulls.
+ *
+ * @param  array<string, array{members?: list<MemberData>, lines?: list<SaleLineData>}>  $stores
+ */
+function givenScriptedStoreSystems(array $stores): ScriptedStoreSystems
+{
+    $scripted = new ScriptedStoreSystems($stores);
+    app()->instance(StoreSystemResolver::class, $scripted);
+
+    return $scripted;
+}
+
+/**
+ * A Member as a Store System sends it.
+ */
+function scriptedMember(string $cardNo, string $name, string $joinDate, string $homeStoreCode = 'JKT-01', string $phone = '081200000000'): MemberData
+{
+    return new MemberData($cardNo, $name, $phone, $joinDate, $homeStoreCode);
+}
+
+/**
+ * A one-line transaction of the catalog's first product at a WIB time, e.g.
+ * scriptedSaleLine('2026-12-10 12:00', 40_000, card: 'F'). A return or void is negative.
+ */
+function scriptedSaleLine(string $at, int $netAmount, ?string $card = null, SaleLineType $type = SaleLineType::Sale): SaleLineData
+{
+    static $transaction = 0;
+    $transaction++;
+
+    return new SaleLineData(
+        transactionNo: "T{$transaction}",
+        lineNo: 1,
+        time: wib($at),
+        type: $type,
+        productCode: Product::query()->orderBy('code')->value('code'),
+        quantity: $type === SaleLineType::Sale ? 1 : -1,
+        netAmount: $netAmount,
+        memberCardNo: $card,
+    );
 }

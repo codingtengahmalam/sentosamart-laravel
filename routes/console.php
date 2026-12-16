@@ -23,4 +23,8 @@ if (MonitoringMode::current() === MonitoringMode::Live) {
     Schedule::command(RunMonitoringAction::class, ['pull-stock', '--queue'])
         ->everyFifteenMinutes()
         ->name('monitoring:pull-stock');
+
+    Schedule::command(RunMonitoringAction::class, ['pull-members', '--queue'])
+        ->hourly()
+        ->name('monitoring:pull-members');
 }

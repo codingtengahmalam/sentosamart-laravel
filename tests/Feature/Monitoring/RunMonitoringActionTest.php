@@ -71,3 +71,14 @@ it('pulls the stock of one Store with pull-stock', function () {
         ->outcome->toBe(PullOutcome::Success);
     expect(demoStore('JKT-01')->lastSuccessfulPullAt(PullKind::Stock))->toEqual(wib('2026-12-15 10:00'));
 });
+
+it('pulls the Members of one Store with pull-members', function () {
+    $this->artisan('monitoring:run', ['action' => 'pull-members', '--store' => 'JKT-01', '--at' => '2026-12-15 10:00'])
+        ->expectsOutputToContain('success')
+        ->assertSuccessful();
+
+    expect(demoStore('JKT-01')->pulls()->sole())
+        ->kind->toBe(PullKind::Members)
+        ->outcome->toBe(PullOutcome::Success);
+    expect(demoStore('JKT-01')->lastSuccessfulPullAt(PullKind::Members))->toEqual(wib('2026-12-15 10:00'));
+});

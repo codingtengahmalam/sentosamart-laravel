@@ -30,6 +30,16 @@ test('live mode schedules the sales and stock Pulls of every active Store every 
         ->and($pull->command)->not->toContain('--at');
 })->with(['pull-sales', 'pull-stock']);
 
+test('live mode schedules the Member Pulls of every active Store hourly at the current time', function () {
+    $events = collect(scheduledEventsInMode('live'));
+
+    $pull = $events->sole(fn (Event $event): bool => str_contains((string) $event->command, "monitoring:run 'pull-members'"));
+
+    expect($pull->expression)->toBe('0 * * * *')
+        ->and($pull->command)->toContain("monitoring:run 'pull-members' --queue")
+        ->and($pull->command)->not->toContain('--at');
+});
+
 test('demo mode schedules nothing', function () {
     expect(scheduledEventsInMode('demo'))->toBe([]);
 });
