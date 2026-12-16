@@ -31,6 +31,11 @@ test('the design system showcase is available in the local environment', functio
         ->assertSee('Tampilan dan state')
         ->assertSee('Navigasi dan dialog')
         ->assertSee('Pola dashboard')
+        ->assertSee('Grafik')
+        ->assertSee('App shell')
+        ->assertSeeInOrder(['Beranda', 'Monitoring', 'Ringkasan', 'Stok', '27', 'Toko dan wilayah', 'Katalog produk', 'Pengguna'])
+        ->assertDontSee('Disembunyikan')
+        ->assertSee('Penjualan per jam hari ini dibanding rata-rata Sabtu')
         ->assertSeeText('Data per 23.45 WIB');
 });
 

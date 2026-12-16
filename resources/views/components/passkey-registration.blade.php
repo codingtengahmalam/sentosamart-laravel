@@ -66,50 +66,46 @@
     }"
 >
     <template x-if="!supported">
-        <flux:text>{{ __('Passkeys are not supported in this browser.') }}</flux:text>
+        <p class="text-body-sm text-content-tertiary">{{ __('Passkeys are not supported in this browser.') }}</p>
     </template>
 
     <template x-if="supported && !showForm">
         <div>
-            <flux:button
-                variant="primary"
-                icon="plus"
-                x-on:click="showForm = true"
-            >
+            <x-nb.button variant="secondary" x-on:click="showForm = true">
+                <x-nb.icon name="plus" :size="16" />
                 {{ __('Add passkey') }}
-            </flux:button>
+            </x-nb.button>
         </div>
     </template>
 
     <template x-if="supported && showForm">
-        <div class="space-y-4 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-4">
-            <flux:input
-                label="{{ __('Passkey name') }}"
-                x-model="name"
-                placeholder="{{ __('e.g., MacBook Pro, iPhone') }}"
-                x-on:keydown.enter.prevent="register()"
-                x-ref="passkeyNameInput"
-                x-init="$nextTick(() => $refs.passkeyNameInput?.focus())"
-            />
-            <flux:text class="!mt-1">{{ __('Give this passkey a name to help you identify it later.') }}</flux:text>
+        <div class="flex flex-col gap-4 rounded-lg border border-stroke-primary bg-surface-secondary p-4">
+            <x-nb.field :label="__('Passkey name')" for="passkey-name" :help="__('Give this passkey a name to help you identify it later.')">
+                <x-nb.input
+                    id="passkey-name"
+                    x-model="name"
+                    placeholder="{{ __('e.g., MacBook Pro, iPhone') }}"
+                    aria-describedby="passkey-name-description"
+                    x-on:keydown.enter.prevent="register()"
+                    x-ref="passkeyNameInput"
+                    x-init="$nextTick(() => $refs.passkeyNameInput?.focus())"
+                />
+            </x-nb.field>
 
-            <p x-show="error" x-text="error" x-cloak class="text-sm text-red-600 dark:text-red-400"></p>
+            <p x-show="error" x-text="error" x-cloak role="alert" class="text-caption text-negative-fg"></p>
 
-            <div class="flex gap-2">
-                <flux:button
-                    variant="primary"
+            <div class="flex flex-wrap gap-2">
+                <x-nb.button
                     x-on:click="register()"
                     x-bind:disabled="loading || !name.trim()"
+                    class="disabled:cursor-not-allowed disabled:opacity-60"
                 >
                     <span x-show="!loading">{{ __('Register passkey') }}</span>
                     <span x-show="loading" x-cloak>{{ __('Registering...') }}</span>
-                </flux:button>
-                <flux:button
-                    variant="ghost"
-                    x-on:click="cancel()"
-                >
+                </x-nb.button>
+                <x-nb.button variant="tertiary" x-on:click="cancel()">
                     {{ __('Cancel') }}
-                </flux:button>
+                </x-nb.button>
             </div>
         </div>
     </template>

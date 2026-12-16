@@ -4,12 +4,11 @@ namespace App\Livewire\Settings;
 
 use App\Concerns\ProfileValidationRules;
 use Flux\Flux;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
-use Livewire\Attributes\Title;
 use Livewire\Component;
 
-#[Title('Profile settings')]
 class Profile extends Component
 {
     use ProfileValidationRules;
@@ -49,5 +48,20 @@ class Profile extends Component
         $user->save();
 
         Flux::toast(variant: 'success', text: __('Profile updated.'));
+    }
+
+    /**
+     * Render the component inside the app shell with a "Settings / Profile" breadcrumb.
+     */
+    public function render(): View
+    {
+        return view('livewire.settings.profile')
+            ->title(__('Profile settings'))
+            ->layoutData([
+                'breadcrumbs' => [
+                    ['label' => __('Settings'), 'href' => route('profile.edit')],
+                    ['label' => __('Profile')],
+                ],
+            ]);
     }
 }

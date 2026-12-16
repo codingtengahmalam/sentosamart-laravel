@@ -99,6 +99,11 @@ describe('delta', function () {
         expect(DeltaDirection::Flat->label())->toBe('tetap');
     });
 
+    it('can leave out the arrow', function () {
+        expect(Format::delta(3.1, 'percent', arrow: false))->toBe('3,1%');
+        expect(Format::delta(-0.9, 'points', arrow: false))->toBe('0,9 poin');
+    });
+
     it('rejects unknown units', function () {
         Format::delta(1, 'kg');
     })->throws(InvalidArgumentException::class);
@@ -149,4 +154,18 @@ describe('weekday', function () {
         expect(Format::weekday(CarbonImmutable::parse('2026-12-12 10:00:00', 'Asia/Jakarta')))->toBe('Sabtu');
         expect(Format::weekday(CarbonImmutable::parse('2026-12-14 18:30:00', 'UTC')))->toBe('Selasa');
     });
+});
+
+describe('percent', function () {
+    it('formats shares with a decimal comma', function (int|float $value, int $decimals, string $expected) {
+        expect(Format::percent($value, $decimals))->toBe($expected);
+    })->with([
+        [41.6, 1, '41,6%'],
+        [41.649, 1, '41,6%'],
+        [100, 1, '100,0%'],
+        [0, 1, '0,0%'],
+        [-2, 1, '−2,0%'],
+        [-0.04, 1, '0,0%'],
+        [33.333, 0, '33%'],
+    ]);
 });
