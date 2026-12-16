@@ -67,6 +67,27 @@ final class BusinessDay
     }
 
     /**
+     * The same Business Day `$months` calendar months later (or earlier, when negative),
+     * clamped to that month's last day: 30 November + 3 months is 28 February.
+     */
+    public static function addMonths(string $day, int $months): string
+    {
+        return CarbonImmutable::createFromFormat('!Y-m-d', $day, 'UTC')->addMonthsNoOverflow($months)->format('Y-m-d');
+    }
+
+    /**
+     * Whether a string is a Business Day that exists, written `Y-m-d` (not 2026-02-30).
+     */
+    public static function isValid(string $day): bool
+    {
+        if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $day, $parts) !== 1) {
+            return false;
+        }
+
+        return checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1]);
+    }
+
+    /**
      * Whole days from one Business Day to another: negative when `$to` comes first.
      */
     public static function daysBetween(string $from, string $to): int

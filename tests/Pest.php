@@ -122,7 +122,7 @@ function productOnShelf(string $storeCode, CarbonImmutable $at): string
  * Makes every Pull read Store Systems that answer from data the test writes down, by Store
  * code, instead of the simulator. Change the returned object's `$stores` between Pulls.
  *
- * @param  array<string, array{members?: list<MemberData>, lines?: list<SaleLineData>}>  $stores
+ * @param  array<string, array{members?: list<MemberData>, lines?: list<SaleLineData>, stock?: list<StockBatchData>|Closure(CarbonImmutable): list<StockBatchData>}>  $stores
  */
 function givenScriptedStoreSystems(array $stores): ScriptedStoreSystems
 {

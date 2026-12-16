@@ -101,7 +101,7 @@ class NetSales
 
     /**
      * The Stores a sales read covers (every Store, one Region's, or one Store) and their
-     * windows. A live period leaves Deactivated Stores out; a past one keeps them, and the
+     * windows. A live period leaves Deactivated Stores out (but a Report's); a past one keeps them, and the
      * reads drop those that sold nothing in the windows. Today is compared per Store
      * with its weekday baseline up to the same time of day (or whole baseline days, for the
      * hourly average line); other periods with the previous period of the same length.
@@ -109,7 +109,7 @@ class NetSales
     public function windows(SalesPeriod $period, ?int $regionId = null, ?int $storeId = null, bool $wholeBaselineDays = false): SalesWindows
     {
         $storeIds = Store::query()
-            ->when($period->isLive(), fn (EloquentBuilder $query) => $query->active())
+            ->when($period->leavesOutDeactivatedStores(), fn (EloquentBuilder $query) => $query->active())
             ->when($regionId, fn (EloquentBuilder $query) => $query->where('region_id', $regionId))
             ->when($storeId, fn (EloquentBuilder $query) => $query->whereKey($storeId))
             ->orderBy('id')

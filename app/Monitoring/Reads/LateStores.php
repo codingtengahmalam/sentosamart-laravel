@@ -31,6 +31,23 @@ class LateStores
     }
 
     /**
+     * The ids of the Stores that are Late at an instant with data missing from before another
+     * one: their Late Period's oldest last successful Pull (or its start, when a kind was never
+     * pulled) came before it. A Report counts these as incomplete. In id order.
+     *
+     * @return list<int>
+     */
+    public function currentIdsMissingDataBefore(CarbonImmutable $at, CarbonImmutable $before): array
+    {
+        return $this->lateAt($at)
+            ->whereRaw('coalesce(last_success_at, started_at) < ?', [$before])
+            ->orderBy('store_id')
+            ->pluck('store_id')
+            ->map(fn (mixed $id): int => (int) $id)
+            ->all();
+    }
+
+    /**
      * Whether the Store is Late at an instant.
      */
     public function isLate(Store $store, CarbonImmutable $at): bool

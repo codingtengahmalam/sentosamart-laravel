@@ -6,20 +6,23 @@ use App\Models\Store;
 use App\Monitoring\Simulator\Simulator;
 use App\Monitoring\StoreSystem\MemberData;
 use App\Monitoring\StoreSystem\SaleLineData;
+use App\Monitoring\StoreSystem\StockBatchData;
 use App\Monitoring\StoreSystem\StoreSystem;
 use App\Monitoring\StoreSystem\StoreSystemResolver;
 use Carbon\CarbonImmutable;
+use Closure;
 
 /**
  * Store Systems that answer the contract from data a test writes down, for rules that need
  * exact Members and sales rather than the simulator's. Sale lines are windowed the way the
- * contract says; every Member is sent on every Member Pull (harmless, they are upserted).
+ * contract says; every Member is sent on every Member Pull (harmless, they are upserted); stock
+ * is a list of Batches, or a closure that gives them as of the Pull's Reference Time.
  * Change `$stores` between Pulls to script what a Store System sends next.
  */
 class ScriptedStoreSystems extends StoreSystemResolver
 {
     /**
-     * @param  array<string, array{members?: list<MemberData>, lines?: list<SaleLineData>}>  $stores  By Store code.
+     * @param  array<string, array{members?: list<MemberData>, lines?: list<SaleLineData>, stock?: list<StockBatchData>|Closure(CarbonImmutable): list<StockBatchData>}>  $stores  By Store code.
      */
     public function __construct(public array $stores = [])
     {
@@ -51,7 +54,9 @@ class ScriptedStoreSystems extends StoreSystemResolver
 
             public function stock(CarbonImmutable $asOf): array
             {
-                return [];
+                $stock = $this->scripts->stores[$this->code]['stock'] ?? [];
+
+                return $stock instanceof Closure ? $stock($asOf) : $stock;
             }
 
             public function members(?CarbonImmutable $since, CarbonImmutable $asOf): array

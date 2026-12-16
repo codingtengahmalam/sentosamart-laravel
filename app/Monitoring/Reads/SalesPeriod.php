@@ -9,8 +9,8 @@ use Carbon\CarbonImmutable;
 /**
  * The Business Days a sales read covers, seen at a Reference Time. A period that reaches the
  * Reference Time's Business Day ("today") is live: it ends at the Reference Time and leaves
- * Deactivated Stores out. A period that ended before today covers whole days and keeps the
- * Deactivated Stores that sold in it (their history stays).
+ * Deactivated Stores out, unless it is a Report's. A period that ended before today covers
+ * whole days and keeps the Deactivated Stores that sold in it (their history stays).
  */
 final readonly class SalesPeriod
 {
@@ -21,6 +21,7 @@ final readonly class SalesPeriod
         public string $from,
         public string $to,
         public CarbonImmutable $referenceTime,
+        private bool $keepsDeactivatedStores = false,
     ) {
         $this->today = BusinessDay::of($referenceTime);
     }
@@ -48,6 +49,16 @@ final readonly class SalesPeriod
     }
 
     /**
+     * A Report's range (Business Days from..to, both included, in order, already validated):
+     * like between(), but it keeps the Deactivated Stores that sold in it or its previous
+     * period even when it reaches today, so their history stays in Reports.
+     */
+    public static function forReport(string $from, string $to, CarbonImmutable $referenceTime): self
+    {
+        return new self($from, $to, $referenceTime, keepsDeactivatedStores: true);
+    }
+
+    /**
      * Whether the period is today alone.
      */
     public function isToday(): bool
@@ -61,6 +72,15 @@ final readonly class SalesPeriod
     public function isLive(): bool
     {
         return $this->to === $this->today;
+    }
+
+    /**
+     * Whether reads of the period leave Deactivated Stores out: a live period does, unless it
+     * is a Report's.
+     */
+    public function leavesOutDeactivatedStores(): bool
+    {
+        return $this->isLive() && ! $this->keepsDeactivatedStores;
     }
 
     /**
