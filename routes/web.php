@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\ExportController;
+use App\Livewire\Admin\Home as AdminHome;
+use App\Livewire\Admin\Locations as AdminLocations;
+use App\Livewire\Admin\Users as AdminUsers;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard')->name('home');
@@ -11,6 +14,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('ekspor/{table}', ExportController::class)
         ->middleware('can:export')
         ->name('exports.download');
+
+    Route::livewire('admin', AdminHome::class)
+        ->middleware('can:view-admin-home')
+        ->name('admin.home');
+    Route::livewire('admin/pengguna', AdminUsers::class)
+        ->middleware('can:manage-users')
+        ->name('admin.users');
+    Route::livewire('admin/toko-dan-wilayah', AdminLocations::class)
+        ->middleware('can:manage-locations')
+        ->name('admin.locations');
 });
 
 require __DIR__.'/settings.php';

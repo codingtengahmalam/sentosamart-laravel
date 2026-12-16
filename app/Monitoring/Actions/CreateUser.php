@@ -10,7 +10,6 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
@@ -56,12 +55,7 @@ class CreateUser
                 'assigned_store_id' => $input['assigned_store_id'],
             ])->save();
 
-            $token = Password::broker(config('fortify.passwords'))->createToken($user);
-
-            Mail::to($user)->send(new UserInvitation(
-                user: $user,
-                setPasswordUrl: route('password.reset', ['token' => $token, 'email' => $user->email]),
-            ));
+            Mail::to($user)->send(UserInvitation::for($user));
 
             return $user;
         });

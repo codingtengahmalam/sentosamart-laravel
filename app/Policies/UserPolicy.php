@@ -49,4 +49,13 @@ class UserPolicy
     {
         return $user->can('manage-users');
     }
+
+    /**
+     * Determine whether the user can send the target a fresh invite. A disabled target can't
+     * set a password they couldn't use.
+     */
+    public function resendInvitation(User $user, User $target): bool
+    {
+        return $user->can('manage-users') && ! $target->isDisabled();
+    }
 }

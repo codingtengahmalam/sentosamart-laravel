@@ -51,6 +51,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manage-users', fn (User $user): bool => $user->hasRole(Role::Admin));
         Gate::define('manage-locations', fn (User $user): bool => $user->hasRole(Role::Admin));
         Gate::define('use-control-page', fn (User $user): bool => $user->hasRole(Role::Admin));
+        Gate::define('view-admin-home', fn (User $user): bool => $user->can('manage-users') || $user->can('manage-locations'));
 
         Gate::define('manage-scheduled-reports', fn (User $user): bool => $user->hasRole(Role::BiLead));
         Gate::define('view-report-deliveries', fn (User $user): bool => $user->hasRole(Role::BiLead));

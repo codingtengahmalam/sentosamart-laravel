@@ -25,7 +25,7 @@ class AddStore
         string $code,
         string $storeSystemUrl,
         string $accessToken,
-        int $regionId,
+        ?int $regionId,
     ): Store {
         Gate::forUser($admin)->authorize('manage-locations');
 

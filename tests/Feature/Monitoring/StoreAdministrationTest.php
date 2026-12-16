@@ -67,6 +67,7 @@ test('a new store with invalid details is refused and nothing is added', functio
     'a Store System address that is not http or https' => [['storeSystemUrl' => 'ftp://kediri.toko.example'], 'store_system_url', 'Alamat sistem toko harus berupa URL http atau https.'],
     'a blank access token' => [['accessToken' => '  '], 'access_token', 'Isi token akses sistem toko.'],
     'a Region that does not exist' => [['regionId' => 999999], 'region_id', 'Wilayah tidak ditemukan.'],
+    'no Region' => [['regionId' => null], 'region_id', 'Pilih wilayah.'],
 ]);
 
 test('an admin edits a store and a blank access token keeps the saved one', function () {

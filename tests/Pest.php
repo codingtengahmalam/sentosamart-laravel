@@ -1,8 +1,11 @@
 <?php
 
 use App\Enums\SaleLineType;
+use App\Enums\StoreStatus;
 use App\Models\Product;
+use App\Models\Region;
 use App\Models\Store;
+use App\Models\User;
 use App\Monitoring\Actions\SeedDemoData;
 use App\Monitoring\Rules\BusinessDay;
 use App\Monitoring\Simulator\Simulator;
@@ -169,4 +172,24 @@ function scriptedSaleLine(
         netAmount: $netAmount,
         memberCardNo: $card,
     );
+}
+
+/**
+ * The demo Regions and Stores plus a connected and a Deactivated Store, a Region with no
+ * Regional Manager, and a user of every Role, so every back-office page renders real rows.
+ */
+function givenBackOfficeData(): void
+{
+    givenDemoStores();
+
+    $region = Region::query()->orderBy('id')->firstOrFail();
+    Store::query()->whereKey(Store::query()->orderBy('id')->value('id'))
+        ->update(['status' => StoreStatus::Connected, 'connected_at' => now(), 'last_sales_pull_at' => now()]);
+    Store::factory()->for($region)->create(['status' => StoreStatus::Deactivated, 'deactivated_at' => now()]);
+    Region::factory()->create(['name' => 'Wilayah Tanpa Manajer']);
+
+    User::factory()->biLead()->create();
+    User::factory()->regionalManager($region)->create(['last_visited_at' => now()]);
+    User::factory()->storeManager(Store::query()->orderBy('id')->firstOrFail())->create();
+    User::factory()->biAnalyst()->disabled()->create();
 }

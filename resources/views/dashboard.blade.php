@@ -1,5 +1,5 @@
-<x-layouts::app title="Beranda">
-    <x-nb.page-header title="Beranda" :meta="App\Support\Format::date(now(), long: true)" />
+<x-layouts::app title="Ringkasan">
+    <x-nb.page-header title="Ringkasan" :meta="App\Support\Format::date(now(), long: true)" />
 
     <x-nb.card>
         <x-nb.empty-state
