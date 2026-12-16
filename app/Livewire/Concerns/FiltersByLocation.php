@@ -2,16 +2,13 @@
 
 namespace App\Livewire\Concerns;
 
-use App\Enums\ExportTable;
 use App\Enums\StoreStatus;
 use App\Models\Region;
 use App\Models\Store;
 use App\Models\User;
-use App\Monitoring\Exports\ExportAvailability;
 use App\Monitoring\Reads\RegionList;
 use App\Monitoring\Reads\StoreList;
 use App\Monitoring\Rules\DefaultMonitoringFilter;
-use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Collection as BaseCollection;
 use Illuminate\Support\Facades\Auth;
@@ -27,6 +24,8 @@ use Livewire\Attributes\Url;
  */
 trait FiltersByLocation
 {
+    use OffersExports;
+
     #[Url(history: true)]
     public ?string $region = null;
 
@@ -184,30 +183,6 @@ trait FiltersByLocation
         }
 
         return $trail;
-    }
-
-    /**
-     * The download buttons of a table for its filters: only the formats ExportAvailability
-     * allows, linking to `exports.download` with the same filter names.
-     *
-     * @param  array<string, int|string|null>  $filters
-     * @return list<array{label: string, href: string}>
-     */
-    public function exportLinks(ExportTable $table, array $filters): array
-    {
-        $user = Auth::user();
-
-        if (! $user instanceof User || ! $user->can('export')) {
-            return [];
-        }
-
-        $filters = array_filter($filters, fn (mixed $value): bool => $value !== null && $value !== '');
-        $formats = app(ExportAvailability::class)->formats($table->export($filters, CarbonImmutable::now()));
-
-        return array_map(fn ($format): array => [
-            'label' => $format->label(),
-            'href' => route('exports.download', ['table' => $table->value, 'format' => $format->value, ...$filters]),
-        ], $formats);
     }
 
     private static function idFrom(?string $value): ?int

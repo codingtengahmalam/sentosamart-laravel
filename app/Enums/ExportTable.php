@@ -3,6 +3,7 @@
 namespace App\Enums;
 
 use App\Monitoring\Exports\AlertHistoryExport;
+use App\Monitoring\Exports\DataStatusExport;
 use App\Monitoring\Exports\ExpiringSoonExport;
 use App\Monitoring\Exports\InactiveMembersExport;
 use App\Monitoring\Exports\MembersByHomeStoreExport;
@@ -22,12 +23,13 @@ use Illuminate\Validation\Rule;
  * The tables that can be downloaded, by their slug in the download URL
  * (route `exports.download`), with the query-string filters each takes, the same as its
  * screen's:
- * - `region`, `store`: a Region or Store id (every table but sales by Region and the Alerts);
+ * - `region`, `store`: a Region or Store id (every table but sales by Region, the Alerts and Status data toko);
  * - `from`, `to`: Business Days (Y-m-d), both included; today when left out (sales, Member
  *   Share, Alerts);
  * - `from_month`, `to_month`: months (Y-m), the current one when left out, and `per`
  *   (`toko` or `wilayah`) for Stockouts per month;
- * - `search` for the Inactive Member list, `kind` (an AlertKind value) for the Alerts.
+ * - `search` for the Inactive Member list, `kind` (an AlertKind value) for the Alerts;
+ * - `status` (a StoreDataStatus value) for Status data toko, as of now.
  */
 enum ExportTable: string
 {
@@ -41,6 +43,7 @@ enum ExportTable: string
     case MemberShare = 'porsi-member';
     case InactiveMembers = 'member-tidak-aktif';
     case AlertHistory = 'alert';
+    case DataStatus = 'status-data-toko';
 
     /**
      * Validation rules of the table's filters.
@@ -70,6 +73,7 @@ enum ExportTable: string
             ],
             self::InactiveMembers => [...$location, 'search' => ['nullable', 'string', 'max:100']],
             self::AlertHistory => [...$days, 'kind' => ['nullable', Rule::enum(AlertKind::class)]],
+            self::DataStatus => ['status' => ['nullable', Rule::enum(StoreDataStatus::class)]],
         };
     }
 
@@ -107,6 +111,7 @@ enum ExportTable: string
             self::MemberShare => new MemberShareExport($from, $to, $regionId, $storeId),
             self::InactiveMembers => new InactiveMembersExport($today, $regionId, $storeId, $filters['search'] ?? null),
             self::AlertHistory => new AlertHistoryExport($from, $to, isset($filters['kind']) ? AlertKind::from($filters['kind']) : null),
+            self::DataStatus => new DataStatusExport($referenceTime, isset($filters['status']) ? StoreDataStatus::from($filters['status']) : null),
         };
     }
 }

@@ -69,6 +69,8 @@
             $hasAverage = $shownHours->contains(fn ($row) => $row->weekdayAverage !== null);
 
             $comparisonRows = $this->regionId() === null ? $figures['regions'] : $figures['stores'];
+            $alertsTo = $summary->period->today;
+            $alertsFrom = App\Monitoring\Rules\BusinessDay::addDays($alertsTo, 1 - App\Livewire\Monitoring\Summary::LATEST_ALERT_DAYS);
         @endphp
 
         @if ($summary->lateStoreCount > 0)
@@ -165,20 +167,49 @@
                 </div>
             </x-nb.card>
 
-            <x-nb.card title="Produk terlaris hari ini" :meta="$place">
-                <x-nb.bar-list
-                    label="Produk terlaris hari ini"
-                    :items="collect($figures['products'])->map(fn ($row) => [
-                        'label' => $row->name,
-                        'value' => $row->figures->netSales,
-                        'display' => Format::rupiahShort($row->figures->netSales),
-                    ])->all()"
-                    category-label="Produk"
-                    value-label="Penjualan"
-                    format="rupiahShort"
-                    empty="Belum ada penjualan hari ini"
-                />
-            </x-nb.card>
+            <div class="flex min-w-0 flex-col gap-3">
+                <x-nb.card title="Produk terlaris hari ini" :meta="$place">
+                    <x-nb.bar-list
+                        label="Produk terlaris hari ini"
+                        :items="collect($figures['products'])->map(fn ($row) => [
+                            'label' => $row->name,
+                            'value' => $row->figures->netSales,
+                            'display' => Format::rupiahShort($row->figures->netSales),
+                        ])->all()"
+                        category-label="Produk"
+                        value-label="Penjualan"
+                        format="rupiahShort"
+                        empty="Belum ada penjualan hari ini"
+                    />
+                </x-nb.card>
+
+                <x-nb.card title="Alert terbaru" :meta="Format::integer(App\Livewire\Monitoring\Summary::LATEST_ALERT_DAYS).' hari terakhir, semua toko'">
+                    @if (Route::has('alerts.index'))
+                        <x-slot:actions>
+                            <a href="{{ route('alerts.index', ['from' => $alertsFrom, 'to' => $alertsTo]) }}" wire:navigate class="rounded-sm text-body font-semibold text-content-brand hover:text-surface-brand-hover focus-ring">Semua alert</a>
+                        </x-slot:actions>
+                    @endif
+
+                    @if ($figures['alerts'] === [])
+                        <x-nb.empty-state icon="bell" title="Belum ada alert" description="Stok habis, penjualan turun dan data telat muncul di sini." />
+                    @else
+                        <ul class="-mt-2 flex flex-col">
+                            @foreach ($figures['alerts'] as $alert)
+                                <li wire:key="latest-alert-{{ $alert->alertId }}" @class(['flex flex-col gap-1.5 py-2.5', 'border-b border-stroke-primary' => ! $loop->last])>
+                                    <div class="flex items-center justify-between gap-2">
+                                        <x-nb.badge :tone="$alert->kind->tone()">{{ $alert->kind->label() }}</x-nb.badge>
+                                        <x-nb.meta>
+                                            <time datetime="{{ $alert->occurredAt->format(DATE_ATOM) }}">{{ App\Monitoring\Rules\BusinessDay::of($alert->occurredAt) === $alertsTo ? Format::time($alert->occurredAt) : Format::date($alert->occurredAt).', '.Format::time($alert->occurredAt) }}</time>
+                                        </x-nb.meta>
+                                    </div>
+                                    <span class="font-medium text-content-primary">{{ $alert->headline() }}, {{ $alert->storeName }}</span>
+                                    <x-nb.meta>{{ $alert->recipients === '' ? 'Tidak ada penerima' : 'Email ke '.$alert->recipients }}</x-nb.meta>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </x-nb.card>
+            </div>
         </div>
 
         <x-nb.card :title="$this->regionId() === null ? 'Toko hari ini' : 'Toko di '.$this->selectedRegion->name">

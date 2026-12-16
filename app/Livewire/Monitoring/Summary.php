@@ -3,6 +3,8 @@
 namespace App\Livewire\Monitoring;
 
 use App\Livewire\Concerns\FiltersByLocation;
+use App\Monitoring\Reads\AlertHistory;
+use App\Monitoring\Reads\AlertHistoryRow;
 use App\Monitoring\Reads\HourlySalesRow;
 use App\Monitoring\Reads\ProductSalesRow;
 use App\Monitoring\Reads\RegionSalesRow;
@@ -24,8 +26,9 @@ use Livewire\Component;
 /**
  * Ringkasan (design screen 00), the post-login home: today's KPI tiles with the last 7 days,
  * Net Sales per hour against the weekday average, the comparison by Region (or by Store once
- * a Region is chosen) with the Late markers, and the best-selling products. Every figure comes
- * from the #24 sales reads at the current time; this page only formats them.
+ * a Region is chosen) with the Late markers, the best-selling products and the latest Alerts
+ * of every Store (AlertHistory). Every figure comes from the #24 sales reads at the current
+ * time; this page only formats them.
  */
 class Summary extends Component
 {
@@ -33,6 +36,12 @@ class Summary extends Component
 
     /** Days before today in the KPI tiles' sparklines. */
     private const int SPARKLINE_PAST_DAYS = 6;
+
+    /** Alerts in the "Alert terbaru" card. */
+    private const int LATEST_ALERTS = 5;
+
+    /** Business Days, today included, the "Alert terbaru" card looks back over. */
+    public const int LATEST_ALERT_DAYS = 7;
 
     public function mount(): void
     {
@@ -78,6 +87,7 @@ class Summary extends Component
      *     regions: list<RegionSalesRow>,
      *     stores: list<StoreSalesRow>,
      *     products: list<ProductSalesRow>,
+     *     alerts: list<AlertHistoryRow>,
      * }|array{summary: SalesSummaryData}
      */
     private function figures(CarbonImmutable $referenceTime): array
@@ -105,6 +115,9 @@ class Summary extends Component
             'regions' => $this->regionId() === null ? app(SalesByRegion::class)->handle($today) : [],
             'stores' => app(SalesByStore::class)->handle($today, $this->regionId()),
             'products' => app(SalesByProduct::class)->handle($today, $this->regionId(), $this->storeId(), limit: 5),
+            'alerts' => app(AlertHistory::class)
+                ->paginate(BusinessDay::addDays($today->today, 1 - self::LATEST_ALERT_DAYS), $today->today, perPage: self::LATEST_ALERTS)
+                ->items(),
         ];
     }
 }

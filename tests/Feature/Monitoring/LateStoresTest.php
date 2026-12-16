@@ -70,6 +70,7 @@ it('opens one Late Period for a Store that stopped responding, emailing each BI 
         $mail->assertSeeInText('6 kali');
         $mail->assertSeeInText('Sistem toko tidak merespons');
         $mail->assertSeeInText($store->region->name);
+        $mail->assertSeeInText(route('data-status.index'));
         $mail->assertSeeInText('Alert ini tidak dikirim ulang sampai data toko masuk lagi.');
         $mail->assertSeeInHtml('Data telat');
 

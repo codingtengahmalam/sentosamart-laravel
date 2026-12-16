@@ -1,5 +1,7 @@
 <?php
 
+use App\Enums\AlertKind;
+use App\Enums\Role;
 use App\Enums\SaleLineType;
 use App\Enums\StoreStatus;
 use App\Models\Product;
@@ -11,7 +13,9 @@ use App\Monitoring\Actions\ForceOutOfStock;
 use App\Monitoring\Actions\PullMembers;
 use App\Monitoring\Actions\PullSales;
 use App\Monitoring\Actions\PullStock;
+use App\Monitoring\Actions\RaiseAlert;
 use App\Monitoring\Actions\SeedDemoData;
+use App\Monitoring\Actions\StopResponding;
 use App\Monitoring\Rules\BusinessDay;
 use App\Monitoring\Simulator\Simulator;
 use App\Monitoring\StoreSystem\DailyNetSalesData;
@@ -254,4 +258,28 @@ function givenPulledMembers(): void
     foreach (Store::query()->active()->orderBy('code')->get() as $store) {
         app(PullMembers::class)->handle($store, $now);
     }
+}
+
+/**
+ * The pulled stock of givenPulledStock() (a Stockout Alert, a Late Store and its Late Store
+ * Alert), plus a Sales Drop Alert to the Regional Manager, a Sales Drop Alert with no
+ * recipients, a Store whose last stock Pull failed and a new, Not Connected Store, so the
+ * Alert and Status data toko pages have every kind of row.
+ */
+function givenAlertsAndStoreStatuses(): void
+{
+    givenPulledStock();
+    $now = CarbonImmutable::now();
+    $manager = User::query()->where('role', Role::RegionalManager)->firstOrFail();
+    $managedStore = Store::query()->active()->where('region_id', $manager->assigned_region_id)->orderBy('code')->firstOrFail();
+    $otherStore = Store::query()->active()->where('region_id', '!=', $manager->assigned_region_id)->orderBy('code')->firstOrFail();
+    $details = ['netSales' => 1_000_000, 'baselineAverage' => 1_500_000, 'changePercent' => -33.3, 'baselineDays' => 4];
+
+    app(RaiseAlert::class)->handle(AlertKind::SalesDrop, 'sales-drop:test-managed', $managedStore, $now->subHour(), collect([$manager]), $details);
+    app(RaiseAlert::class)->handle(AlertKind::SalesDrop, 'sales-drop:test-unmanaged', $otherStore, $now->subMinutes(30), collect(), $details);
+
+    app(StopResponding::class)->handle($managedStore);
+    app(PullStock::class)->handle($managedStore, $now);
+
+    Store::factory()->for($managedStore->region)->create(['name' => 'Sentosa Mart Baru']);
 }

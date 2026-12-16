@@ -5,6 +5,8 @@ use App\Livewire\Admin\Control;
 use App\Livewire\Admin\Home as AdminHome;
 use App\Livewire\Admin\Locations as AdminLocations;
 use App\Livewire\Admin\Users as AdminUsers;
+use App\Livewire\Monitoring\Alerts;
+use App\Livewire\Monitoring\DataStatus;
 use App\Livewire\Monitoring\Members;
 use App\Livewire\Monitoring\Sales;
 use App\Livewire\Monitoring\Stock;
@@ -26,6 +28,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::livewire('member', Members::class)
         ->middleware('can:view-monitoring')
         ->name('members.index');
+    Route::livewire('alert', Alerts::class)
+        ->middleware('can:view-monitoring')
+        ->name('alerts.index');
+    Route::livewire('status-data', DataStatus::class)
+        ->middleware('can:view-monitoring')
+        ->name('data-status.index');
 
     Route::get('ekspor/{table}', ExportController::class)
         ->middleware('can:export')

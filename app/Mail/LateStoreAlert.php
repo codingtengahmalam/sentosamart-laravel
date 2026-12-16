@@ -55,8 +55,7 @@ class LateStoreAlert extends Mailable
                     'Penyebab' => $details['cause'] ?? 'Belum ada tarikan baru',
                     'Wilayah' => $store->region->name,
                 ],
-                // TODO: route() to the Status data toko page once it exists; until then its address is configured.
-                'dataStatusPageUrl' => config('monitoring.links.data_status_page'),
+                'dataStatusPageUrl' => route('data-status.index'),
             ],
         );
     }

@@ -24,4 +24,16 @@ enum AlertKind: string
             self::LateStore => 'Data telat',
         };
     }
+
+    /**
+     * The badge tone of the Alert's kind, on the Alert page and Ringkasan.
+     */
+    public function tone(): string
+    {
+        return match ($this) {
+            self::Stockout => 'negative',
+            self::SalesDrop => 'info',
+            self::LateStore => 'warning',
+        };
+    }
 }

@@ -3,18 +3,22 @@
 use App\Enums\AlertKind;
 use App\Enums\ExportFormat;
 use App\Enums\SaleLineType;
+use App\Enums\StoreDataStatus;
 use App\Models\Alert;
 use App\Models\Region;
 use App\Models\Store;
 use App\Models\User;
+use App\Monitoring\Actions\CheckLateStores;
 use App\Monitoring\Actions\ClearOutOfStock;
 use App\Monitoring\Actions\ForceOutOfStock;
 use App\Monitoring\Actions\PullMembers;
 use App\Monitoring\Actions\PullSales;
 use App\Monitoring\Actions\PullStock;
 use App\Monitoring\Actions\RaiseAlert;
+use App\Monitoring\Actions\StopResponding;
 use App\Monitoring\Exports\AlertHistoryExport;
 use App\Monitoring\Exports\CsvWriter;
+use App\Monitoring\Exports\DataStatusExport;
 use App\Monitoring\Exports\ExpiringSoonExport;
 use App\Monitoring\Exports\ExportAvailability;
 use App\Monitoring\Exports\InactiveMembersExport;
@@ -27,6 +31,7 @@ use App\Monitoring\Exports\StockLevelsExport;
 use App\Monitoring\Exports\StockoutsPerMonthExport;
 use App\Monitoring\Exports\TableExport;
 use App\Monitoring\Reads\AlertHistory;
+use App\Monitoring\Reads\DataStatus;
 use App\Monitoring\Reads\ExpiringSoon;
 use App\Monitoring\Reads\InactiveMembers;
 use App\Monitoring\Reads\MembersByHomeStore;
@@ -235,6 +240,29 @@ describe('Alert history', function () {
             ->and(collect($rows)->map(fn ($row): array => [$row->occurredAt->format('Y-m-d H:i'), $row->recipients])->all())
             ->toBe([['2026-12-15 23:59', 'Rina'], ['2026-12-14 10:00', 'Rina']]);
         expect(($this->rowsOf)(new AlertHistoryExport('2026-12-14', '2026-12-14')))->toHaveCount(2);
+    });
+});
+
+describe('Status data toko', function () {
+    it('writes every Store or those of a status, with their last Pulls and last error', function () {
+        User::factory()->biLead()->create();
+        app(PullSales::class)->handle(demoStore('JKT-01'), wib('2026-12-15 10:00'));
+        app(PullStock::class)->handle(demoStore('JKT-01'), wib('2026-12-15 10:00'));
+        app(PullMembers::class)->handle(demoStore('JKT-01'), wib('2026-12-15 10:00'));
+        app(StopResponding::class)->handle(demoStore('JKT-01'));
+        app(PullSales::class)->handle(demoStore('JKT-01'), wib('2026-12-15 11:00'));
+        app(CheckLateStores::class)->handle(wib('2026-12-15 12:30'));
+        $at = wib('2026-12-15 12:45');
+
+        expect(($this->rowsOf)(new DataStatusExport($at)))->toEqual(app(DataStatus::class)->handle($at))->toHaveCount(9);
+
+        $sheet = ($this->xlsx)(new DataStatusExport($at, StoreDataStatus::Late))->getActiveSheet();
+
+        expect($sheet->rangeToArray('A1:J1')[0])->toBe(['Toko', 'Kode toko', 'Wilayah', 'Status', 'Penjualan terakhir', 'Stok terakhir', 'Member terakhir', 'Telat sejak', 'Gagal terakhir', 'Error terakhir'])
+            ->and($sheet->getHighestRow())->toBe(2)
+            ->and([$sheet->getCell('B2')->getValue(), $sheet->getCell('D2')->getValue(), $sheet->getCell('J2')->getValue()])
+            ->toBe(['JKT-01', 'Telat', 'Sistem toko tidak merespons']);
+        expect((new DataStatusExport($at, StoreDataStatus::Late))->fileName(ExportFormat::Csv))->toBe('status-data-toko-telat-2026-12-15.csv');
     });
 });
 

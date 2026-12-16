@@ -180,3 +180,17 @@ describe('phone', function () {
         ['12345', '12345'],
     ]);
 });
+
+describe('duration', function () {
+    it('writes days, hours and minutes, leaving out the zero parts and seconds', function (int $seconds, string $expected) {
+        expect(Format::duration($seconds))->toBe($expected);
+    })->with([
+        [2 * 3600 + 53 * 60 + 59, '2 jam 53 menit'],
+        [3 * 3600, '3 jam'],
+        [45 * 60, '45 menit'],
+        [30, 'kurang dari 1 menit'],
+        [-60, 'kurang dari 1 menit'],
+        [26 * 3600 + 5 * 60, '1 hari 2 jam'],
+        [3 * 86_400, '3 hari'],
+    ]);
+});

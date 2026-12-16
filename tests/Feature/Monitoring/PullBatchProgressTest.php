@@ -66,7 +66,7 @@ it('shows a Store skipped or locked by the worker, and only that batch\'s Pulls'
     $lock = Cache::lock(PullFromStoreSystem::lockKey(demoStore('JKT-01'), PullKind::Sales), 900);
     $lock->get();
 
-    $this->artisan('queue:work', ['--stop-when-empty' => true])->assertSuccessful();
+    $this->artisan('queue:work', ['--stop-when-empty' => true, '--memory' => 512])->assertSuccessful();
     $progress = app(PullBatchProgress::class)->handle($run->batch->id);
     $rows = collect($progress->rows)->keyBy('store.code');
 

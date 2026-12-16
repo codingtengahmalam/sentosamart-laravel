@@ -144,6 +144,30 @@ final class Format
     }
 
     /**
+     * A length of time, to the minute: "2 jam 53 menit", "45 menit"; from a day on, days and
+     * hours: "1 hari 2 jam". Under a minute: "kurang dari 1 menit".
+     */
+    public static function duration(int $seconds): string
+    {
+        $minutes = intdiv(max(0, $seconds), 60);
+
+        if ($minutes === 0) {
+            return 'kurang dari 1 menit';
+        }
+
+        $days = intdiv($minutes, 1440);
+        $hours = intdiv($minutes % 1440, 60);
+        $parts = $days > 0
+            ? [[$days, 'hari'], [$hours, 'jam']]
+            : [[$hours, 'jam'], [$minutes % 60, 'menit']];
+
+        return collect($parts)
+            ->filter(fn (array $part): bool => $part[0] > 0)
+            ->map(fn (array $part): string => self::number($part[0]).' '.$part[1])
+            ->implode(' ');
+    }
+
+    /**
      * A phone number's digits in groups of four: "0857 2210 6684". Fewer than 8 digits stay as given.
      */
     public static function phone(string $phone): string

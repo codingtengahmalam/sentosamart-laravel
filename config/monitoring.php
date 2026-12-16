@@ -70,22 +70,6 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Links in emails
-    |--------------------------------------------------------------------------
-    |
-    | Where Alert emails send their reader. The Status data toko page doesn't
-    | exist yet, so its address is configured here (the Penjualan and Stok
-    | links use their routes, `sales.index` and `stock.index`).
-    | TODO: use route() for this page once its ticket adds the route.
-    |
-    */
-
-    'links' => [
-        'data_status_page' => env('MONITORING_DATA_STATUS_PAGE_URL') ?: rtrim((string) env('APP_URL', 'http://localhost'), '/').'/status-data',
-    ],
-
-    /*
-    |--------------------------------------------------------------------------
     | Exports
     |--------------------------------------------------------------------------
     |
