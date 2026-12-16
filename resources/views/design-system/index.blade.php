@@ -9,6 +9,7 @@
         'buttons' => 'Tombol',
         'formatting' => 'Format',
         'icons' => 'Ikon dan logo',
+        'forms' => 'Formulir',
     ];
 @endphp
 
@@ -16,6 +17,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         @include('partials.head', ['title' => 'Nabita Design System'])
+        @livewireStyles
     </head>
     <body class="min-h-screen bg-surface-secondary">
         <div class="mx-auto flex max-w-7xl flex-col gap-8 px-6 py-8">
@@ -37,6 +39,7 @@
             @endforeach
         </div>
 
+        @livewireScripts
         @fluxScripts
     </body>
 </html>

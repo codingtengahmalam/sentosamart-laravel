@@ -161,6 +161,19 @@
     }
 }
 
+/*
+ * Focus state of a Nabita input shell (nb-input): focus-colored border plus an inset
+ * 1px ring separated by a 1px surface gap.
+ */
+@utility focus-within-ring {
+    &:focus-within {
+        border-color: var(--color-stroke-focus);
+        box-shadow:
+            inset 0 0 0 2px var(--color-surface-primary),
+            inset 0 0 0 3px var(--color-stroke-focus);
+    }
+}
+
 @layer base {
     *,
     ::after,
