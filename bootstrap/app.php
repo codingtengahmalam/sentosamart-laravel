@@ -14,6 +14,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // In production the app is reachable only through the reverse proxy that
+        // terminates HTTPS (docs/deploy.md), so its X-Forwarded-* headers are trusted.
+        $middleware->trustProxies(at: '*');
+
         $middleware->web(append: [
             EnsureUserIsActive::class,
         ]);

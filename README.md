@@ -63,6 +63,10 @@ An Admin runs the same Actions from **Kontrol demo** (`/kontrol`): the sales, st
 - **Demo mode** accepts a Reference Time (WIB, default now); **live mode** always uses the current time and refuses a chosen one.
 - With `SIMULATOR_ENABLED=true` the page also sets and clears the simulator scenarios: a product out of stock, a sales drop on the Reference Time's Business Day, a Store that stops responding, or a reset of every scenario of one Store.
 
+## Deploying
+
+Production runs on one host with docker compose: the app, a queue worker and the scheduler from one image built from this repository, PostgreSQL 17 and Gotenberg (`compose.production.yaml`, settings in `deploy.env`). See [docs/deploy.md](docs/deploy.md).
+
 ## Tests
 
 The tests run on PostgreSQL, in the `sentosamart_testing` database, with the host and credentials from `.env`. Every test starts from a clean database.

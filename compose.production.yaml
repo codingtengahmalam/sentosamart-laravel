@@ -1,0 +1,121 @@
+# Production: the app, its queue worker and its scheduler (one image built from
+# this repository), PostgreSQL 17 and Gotenberg on one host (ADR 0005: live mode
+# runs the scheduler and a worker). Settings come from deploy.env; see
+# docs/deploy.md.
+#
+#   docker compose -f compose.production.yaml --env-file deploy.env up -d --build
+name: sentosamart-prod
+
+# The Laravel services share the image, the settings and these fixed values,
+# which wire them to the other containers.
+x-laravel: &laravel
+  build:
+    context: .
+    args:
+      PHP_IMAGE: ${PHP_IMAGE:-serversideup/php:8.3-fpm-nginx}
+      NODE_IMAGE: ${NODE_IMAGE:-node:22-bookworm-slim}
+  image: sentosamart-laravel:${IMAGE_TAG:-latest}
+  restart: unless-stopped
+  env_file: deploy.env
+  environment: &laravel-environment
+    APP_ENV: production
+    LOG_CHANNEL: stderr
+    DB_CONNECTION: pgsql
+    DB_HOST: postgres
+    DB_PORT: "5432"
+    DB_DATABASE: ${DB_DATABASE:-sentosamart}
+    DB_USERNAME: ${DB_USERNAME:-sentosamart}
+    QUEUE_CONNECTION: database
+    # A job may run up to the worker's --timeout (600 s); the database queue
+    # hands it to another worker only after this many seconds.
+    DB_QUEUE_RETRY_AFTER: "660"
+    LARAVEL_PDF_DRIVER: gotenberg
+    GOTENBERG_URL: http://gotenberg:3000
+    # The seeded demo Stores pull from the simulator the app serves itself,
+    # reached by the worker inside the compose network.
+    INTERNAL_BASE_URL: http://app:8080
+
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-sentosamart}
+      POSTGRES_USER: ${DB_USERNAME:-sentosamart}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in deploy.env and pass --env-file deploy.env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # Renders the PDF Reports. The Report's CSS and fonts are inlined, so
+  # Chromium needs no network access back to the app.
+  gotenberg:
+    image: gotenberg/gotenberg:8
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "--silent", "--fail", "http://localhost:3000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # nginx + PHP-FPM on port 8080. On every start it waits for PostgreSQL, runs
+  # the migrations, then caches config, routes, views and events.
+  app:
+    <<: *laravel
+    environment:
+      <<: *laravel-environment
+      AUTORUN_ENABLED: "true"
+      AUTORUN_LARAVEL_MIGRATION_TIMEOUT: "60"
+    ports:
+      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      gotenberg:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "--silent", "--fail", "http://localhost:8080/up"]
+      interval: 10s
+      timeout: 5s
+      start_period: 120s
+      retries: 6
+
+  # Runs the queued jobs: the Pull batches, the Report Deliveries.
+  worker:
+    <<: *laravel
+    command: ["php", "/var/www/html/artisan", "queue:work", "--tries=3", "--timeout=600", "--max-time=3600"]
+    # SIGTERM lets the running job finish before the worker exits.
+    stop_signal: SIGTERM
+    stop_grace_period: 2m
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "healthcheck-queue"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+  # Runs routes/console.php every minute. Only live mode (MONITORING_MODE=live)
+  # schedules anything; demo mode leaves it idle.
+  scheduler:
+    <<: *laravel
+    command: ["php", "/var/www/html/artisan", "schedule:work"]
+    stop_signal: SIGTERM
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "healthcheck-schedule"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+volumes:
+  pgdata: {}

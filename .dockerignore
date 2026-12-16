@@ -1,0 +1,48 @@
+# Build context of the production image: the application sources only.
+# Dependencies and assets are installed and built inside the image.
+.git
+.github
+.env
+.env.*
+!.env.example
+deploy.env
+node_modules
+vendor
+public/build
+public/hot
+public/storage
+public/fonts-manifest.dev.json
+tests
+phpunit.xml
+.phpunit.cache
+.phpunit.result.cache
+
+# Local caches and logs; the folders themselves stay (their .gitignore files).
+bootstrap/cache/*.php
+storage/logs/*
+storage/framework/cache/data/*
+storage/framework/cache/laravel-excel
+storage/framework/cache/locks/*
+storage/framework/sessions/*
+storage/framework/testing/*
+storage/framework/views/*
+storage/pail
+storage/*.key
+!storage/**/.gitignore
+
+# Editor and agent files, docs and the compose files.
+.agents
+.claude
+.codex
+.cursor
+.idea
+.vscode
+.mcp.json
+AGENTS.md
+CLAUDE.md
+boost.json
+opencode.json
+docs
+compose*.yaml
+Dockerfile
+.dockerignore
