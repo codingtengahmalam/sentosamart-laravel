@@ -7,7 +7,8 @@
 
 @php
     /**
-     * Inline Tabler icons (MIT), 24×24, stroke 1.8, currentColor. Paths match docs/design/nabita.
+     * Inline Tabler icons (MIT), 24×24, stroke 1.8, currentColor. Paths match docs/design/nabita;
+     * menu, x, settings and logout are added from Tabler for the app shell (the design draws no icon for them).
      *
      * @var array<string, string> $icons
      */
@@ -27,6 +28,10 @@
         'bell' => '<path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3H4a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/>',
         'search' => '<circle cx="10" cy="10" r="7"/><path d="M21 21l-6-6"/>',
         'check' => '<path d="M5 12l5 5L20 7"/>',
+        'menu' => '<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>',
+        'x' => '<path d="M18 6L6 18"/><path d="M6 6l12 12"/>',
+        'settings' => '<path d="M10.33 4.32c.43-1.76 2.92-1.76 3.35 0a1.72 1.72 0 0 0 2.57 1.07c1.54-.94 3.31.83 2.37 2.37a1.72 1.72 0 0 0 1.07 2.57c1.76.43 1.76 2.92 0 3.35a1.72 1.72 0 0 0-1.07 2.57c.94 1.54-.83 3.31-2.37 2.37a1.72 1.72 0 0 0-2.57 1.07c-.43 1.76-2.92 1.76-3.35 0a1.72 1.72 0 0 0-2.57-1.07c-1.54.94-3.31-.83-2.37-2.37a1.72 1.72 0 0 0-1.07-2.57c-1.76-.43-1.76-2.92 0-3.35a1.72 1.72 0 0 0 1.07-2.57c-.94-1.54.83-3.31 2.37-2.37 1 .61 2.3.07 2.57-1.07z"/><circle cx="12" cy="12" r="3"/>',
+        'logout' => '<path d="M14 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-2"/><path d="M9 12h12l-3-3"/><path d="M18 15l3-3"/>',
     ];
 
     if (! array_key_exists($name, $icons)) {

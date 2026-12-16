@@ -5,7 +5,7 @@
     $icons = [
         'home', 'chart-line', 'building-store', 'tag', 'user', 'chevron-down',
         'alert-triangle', 'file', 'file-x', 'lock', 'alert-circle', 'database',
-        'bell', 'search', 'check',
+        'bell', 'search', 'check', 'menu', 'x', 'settings', 'logout',
     ];
 @endphp
 
