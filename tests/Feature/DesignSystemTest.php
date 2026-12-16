@@ -1,0 +1,36 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+
+/**
+ * Re-register the web routes as if the application booted in the given environment.
+ */
+function bootWebRoutesIn(string $environment): void
+{
+    app()['env'] = $environment;
+
+    Route::middleware('web')->group(base_path('routes/web.php'));
+
+    Route::getRoutes()->refreshNameLookups();
+    Route::getRoutes()->refreshActionLookups();
+}
+
+test('the design system showcase is available in the local environment', function () {
+    bootWebRoutesIn('local');
+
+    $this->get('/design-system')
+        ->assertOk()
+        ->assertSee('Nabita Design System')
+        ->assertSee('Fondasi')
+        ->assertSee('Tombol');
+});
+
+test('the design system showcase is not available in the testing environment', function () {
+    $this->get('/design-system')->assertNotFound();
+});
+
+test('the design system showcase is not available in production', function () {
+    bootWebRoutesIn('production');
+
+    $this->get('/design-system')->assertNotFound();
+});

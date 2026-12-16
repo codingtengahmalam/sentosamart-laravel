@@ -9,3 +9,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 require __DIR__.'/settings.php';
+
+if (app()->environment('local')) {
+    require __DIR__.'/design-system.php';
+}

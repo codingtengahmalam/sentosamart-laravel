@@ -6,44 +6,173 @@
 @source '../../vendor/livewire/flux-pro/stubs/**/*.blade.php';
 @source '../../vendor/livewire/flux/stubs/**/*.blade.php';
 
+/*
+ * Light-only (ADR 0001). The `dark:` variant is bound to a `.dark` class that the
+ * app never sets, so Flux's built-in `dark:` styles can never follow the OS preference.
+ */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * Nabita Design System tokens (docs/design/nabita/tokens.css), mapped to Tailwind
+ * theme tokens as described in docs/specs/nabita/00-spec.md.
+ */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
-    --color-zinc-50: #fafafa;
-    --color-zinc-100: #f5f5f5;
+    /* Brand palette */
+    --color-brand-50: #f0f7f8;
+    --color-brand-100: #e4f1f3;
+    --color-brand-200: #b6dae1;
+    --color-brand-300: #82bfcb;
+    --color-brand-400: #3f93a4;
+    --color-brand-500: #1a7486;
+    --color-brand-600: #0f5c6b;
+    --color-brand-700: #0c4855;
+    --color-brand-800: #0a3740;
+    --color-brand-900: #072529;
+
+    /* Neutral palette */
+    --color-neutral-25: #ffffff;
+    --color-neutral-50: #f8f8f7;
+    --color-neutral-100: #f2f2f2;
+    --color-neutral-200: #e5e5e5;
+    --color-neutral-300: #d4d4d4;
+    --color-neutral-400: #a3a3a3;
+    --color-neutral-500: #737373;
+    --color-neutral-600: #525252;
+    --color-neutral-700: #404040;
+    --color-neutral-800: #1f1f1f;
+    --color-neutral-900: #141414;
+    --color-neutral-1000: #050505;
+
+    /* Zinc mirrors neutral so leftover Flux parts match Nabita. */
+    --color-zinc-50: #f8f8f7;
+    --color-zinc-100: #f2f2f2;
     --color-zinc-200: #e5e5e5;
     --color-zinc-300: #d4d4d4;
     --color-zinc-400: #a3a3a3;
     --color-zinc-500: #737373;
     --color-zinc-600: #525252;
     --color-zinc-700: #404040;
-    --color-zinc-800: #262626;
-    --color-zinc-900: #171717;
-    --color-zinc-950: #0a0a0a;
+    --color-zinc-800: #1f1f1f;
+    --color-zinc-900: #141414;
+    --color-zinc-950: #050505;
 
-    --color-accent: var(--color-neutral-800);
-    --color-accent-content: var(--color-neutral-800);
-    --color-accent-foreground: var(--color-white);
+    /* Surfaces (Nabita `bg-*`, renamed to avoid `bg-bg-*`) */
+    --color-surface-primary: #ffffff;
+    --color-surface-secondary: #f8f8f7;
+    --color-surface-tertiary: #f2f2f2;
+    --color-surface-overlay: #1f1f1f7a;
+    --color-surface-brand: #0f5c6b;
+    --color-surface-brand-hover: #1a7486;
+    --color-surface-brand-subtle: #e4f1f3;
+
+    /* Content */
+    --color-content-primary: #1f1f1f;
+    --color-content-secondary: #525252;
+    --color-content-tertiary: #6b6b6b;
+    --color-content-brand: #0f5c6b;
+    --color-content-on-brand: #ffffff;
+
+    /* Strokes */
+    --color-stroke-primary: #e5e5e5;
+    --color-stroke-secondary: #a3a3a3;
+    --color-stroke-focus: #1f1f1f;
+
+    /* Status */
+    --color-positive-bg: #edfded;
+    --color-positive-fg: #1b561a;
+    --color-positive-solid: #288034;
+    --color-warning-bg: #fff9eb;
+    --color-warning-fg: #855f00;
+    --color-warning-solid: #eebb04;
+    --color-negative-bg: #fdeded;
+    --color-negative-fg: #b00909;
+    --color-negative-solid: #f02d2d;
+    --color-info-bg: #ecf3fe;
+    --color-info-fg: #0049b8;
+
+    /* Flux accent points to the brand. */
+    --color-accent: var(--color-surface-brand);
+    --color-accent-content: var(--color-content-brand);
+    --color-accent-foreground: var(--color-content-on-brand);
+
+    /* Type scale */
+    --text-display-lg: 36px;
+    --text-display-lg--line-height: 40px;
+    --text-display-lg--font-weight: 700;
+    --text-display-md: 30px;
+    --text-display-md--line-height: 36px;
+    --text-display-md--font-weight: 700;
+    --text-heading-xl: 24px;
+    --text-heading-xl--line-height: 32px;
+    --text-heading-xl--font-weight: 700;
+    --text-heading-md: 16px;
+    --text-heading-md--line-height: 24px;
+    --text-heading-md--font-weight: 600;
+    --text-heading-sm: 14px;
+    --text-heading-sm--line-height: 20px;
+    --text-heading-sm--font-weight: 600;
+    --text-body-lg: 16px;
+    --text-body-lg--line-height: 24px;
+    --text-body-lg--font-weight: 400;
+    --text-body: 14px;
+    --text-body--line-height: 20px;
+    --text-body--font-weight: 400;
+    --text-body-sm: 13px;
+    --text-body-sm--line-height: 18px;
+    --text-body-sm--font-weight: 400;
+    --text-caption: 12px;
+    --text-caption--line-height: 16px;
+    --text-caption--font-weight: 400;
+    --text-label: 14px;
+    --text-label--line-height: 20px;
+    --text-label--font-weight: 500;
+    --text-button: 14px;
+    --text-button--line-height: 20px;
+    --text-button--font-weight: 600;
+
+    /* Radius */
+    --radius-sm: 2px;
+    --radius-base: 4px;
+    --radius-md: 6px;
+    --radius-button: 7px;
+    --radius-lg: 8px;
+    --radius-xl: 12px;
+
+    /* Shadow */
+    --shadow-sm: 0 1px 2px 0 #0000000d;
+    --shadow-md: 0 4px 6px -1px #0000001a, 0 2px 4px -2px #0000001a;
+    --shadow-lg: 0 10px 15px -3px #0000001a, 0 4px 6px -4px #0000001a;
+    --shadow-xl: 0 20px 25px -5px #0000001a, 0 8px 10px -6px #0000001a;
 }
 
-@layer theme {
-    .dark {
-        --color-accent: var(--color-white);
-        --color-accent-content: var(--color-white);
-        --color-accent-foreground: var(--color-neutral-800);
+/*
+ * Nabita focus ring: 2px `stroke-focus` with a 2px surface offset, shown on keyboard focus.
+ */
+@utility focus-ring {
+    &:focus-visible {
+        outline: 2px solid var(--color-stroke-focus);
+        outline-offset: 2px;
     }
 }
 
 @layer base {
-
     *,
     ::after,
     ::before,
     ::backdrop,
     ::file-selector-button {
-        border-color: var(--color-gray-200, currentColor);
+        border-color: var(--color-stroke-primary, currentColor);
+    }
+
+    html {
+        color-scheme: light;
+    }
+
+    body {
+        @apply bg-surface-primary text-body text-content-primary antialiased;
     }
 }
 
@@ -60,7 +189,3 @@ textarea:focus[data-flux-control],
 select:focus[data-flux-control] {
     @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
 }
-
-/* \[:where(&)\]:size-4 {
-    @apply size-4;
-} */
