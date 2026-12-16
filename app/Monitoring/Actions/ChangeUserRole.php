@@ -17,23 +17,26 @@ class ChangeUserRole
 {
     use RoleAssignmentValidationRules;
 
+    /**
+     * @param  Role|string  $role  A Role or its value, as a form sent it; any other value is a validation error on `role`.
+     */
     public function handle(
         User $admin,
         User $user,
-        Role $role,
+        Role|string $role,
         ?int $assignedRegionId = null,
         ?int $assignedStoreId = null,
     ): User {
         Gate::forUser($admin)->authorize('changeRole', $user);
 
         $input = Validator::make([
-            'role' => $role->value,
+            'role' => $role instanceof Role ? $role->value : $role,
             'assigned_region_id' => $assignedRegionId,
             'assigned_store_id' => $assignedStoreId,
         ], $this->roleAssignmentRules(), $this->roleAssignmentMessages())->validate();
 
         $user->forceFill([
-            'role' => $role,
+            'role' => Role::from($input['role']),
             'assigned_region_id' => $input['assigned_region_id'],
             'assigned_store_id' => $input['assigned_store_id'],
         ])->save();

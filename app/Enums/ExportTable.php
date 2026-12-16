@@ -8,6 +8,7 @@ use App\Monitoring\Exports\ExpiringSoonExport;
 use App\Monitoring\Exports\InactiveMembersExport;
 use App\Monitoring\Exports\MembersByHomeStoreExport;
 use App\Monitoring\Exports\MemberShareExport;
+use App\Monitoring\Exports\ReportDeliveryHistoryExport;
 use App\Monitoring\Exports\SalesByProductExport;
 use App\Monitoring\Exports\SalesByRegionExport;
 use App\Monitoring\Exports\SalesByStoreExport;
@@ -29,7 +30,8 @@ use Illuminate\Validation\Rule;
  * - `from_month`, `to_month`: months (Y-m), the current one when left out, and `per`
  *   (`toko` or `wilayah`) for Stockouts per month;
  * - `search` for the Inactive Member list, `kind` (an AlertKind value) for the Alerts;
- * - `status` (a StoreDataStatus value) for Status data toko, as of now.
+ * - `status` (a StoreDataStatus value) for Status data toko, as of now;
+ * - none for the Report Delivery history, which only the BI Lead may download (ability()).
  */
 enum ExportTable: string
 {
@@ -44,6 +46,19 @@ enum ExportTable: string
     case InactiveMembers = 'member-tidak-aktif';
     case AlertHistory = 'alert';
     case DataStatus = 'status-data-toko';
+    case ReportDeliveries = 'riwayat-pengiriman';
+
+    /**
+     * The ability a user needs to download the table besides `export`, as its screen needs:
+     * `view-report-deliveries` for the Report Delivery history, none for the others.
+     */
+    public function ability(): ?string
+    {
+        return match ($this) {
+            self::ReportDeliveries => 'view-report-deliveries',
+            default => null,
+        };
+    }
 
     /**
      * Validation rules of the table's filters.
@@ -74,6 +89,7 @@ enum ExportTable: string
             self::InactiveMembers => [...$location, 'search' => ['nullable', 'string', 'max:100']],
             self::AlertHistory => [...$days, 'kind' => ['nullable', Rule::enum(AlertKind::class)]],
             self::DataStatus => ['status' => ['nullable', Rule::enum(StoreDataStatus::class)]],
+            self::ReportDeliveries => [],
         };
     }
 
@@ -112,6 +128,7 @@ enum ExportTable: string
             self::InactiveMembers => new InactiveMembersExport($today, $regionId, $storeId, $filters['search'] ?? null),
             self::AlertHistory => new AlertHistoryExport($from, $to, isset($filters['kind']) ? AlertKind::from($filters['kind']) : null),
             self::DataStatus => new DataStatusExport($referenceTime, isset($filters['status']) ? StoreDataStatus::from($filters['status']) : null),
+            self::ReportDeliveries => new ReportDeliveryHistoryExport($referenceTime),
         };
     }
 }

@@ -38,14 +38,9 @@ class PullMembers extends PullFromStoreSystem
         return PullKind::Members;
     }
 
-    protected function skipReason(Store $store, CarbonImmutable $referenceTime): ?string
+    protected function earlierReferenceTimeSkipReason(): ?string
     {
-        $lastPull = $store->lastSuccessfulPullAt(PullKind::Members);
-
-        return parent::skipReason($store, $referenceTime)
-            ?? ($lastPull !== null && $referenceTime->lessThan($lastPull)
-                ? 'Waktu acuan lebih awal dari tarikan member terakhir toko ini'
-                : null);
+        return 'Waktu acuan lebih awal dari tarikan member terakhir toko ini';
     }
 
     protected function pull(Store $store, StoreSystem $storeSystem, CarbonImmutable $referenceTime): int

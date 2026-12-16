@@ -9,10 +9,18 @@ use Illuminate\Validation\Rule;
 
 /**
  * The query string of a table download: `format` (xlsx or csv) and the table's filters
- * (ExportTable::rules()). Who may download is checked by the route (`can:export`).
+ * (ExportTable::rules()). Who may download is checked by the route (`can:export`) and, for a
+ * table whose screen needs more, by the table's own ability (ExportTable::ability()).
  */
 class DownloadExportRequest extends FormRequest
 {
+    public function authorize(): bool
+    {
+        $ability = $this->table()->ability();
+
+        return $ability === null || ($this->user()?->can($ability) ?? false);
+    }
+
     /**
      * @return array<string, array<int, mixed>>
      */

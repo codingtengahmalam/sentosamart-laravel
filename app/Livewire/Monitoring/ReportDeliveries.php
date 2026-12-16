@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Monitoring;
 
+use App\Livewire\Concerns\OffersExports;
 use App\Models\ReportDelivery;
 use App\Monitoring\Reads\ReportDeliveryHistory;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -13,11 +14,12 @@ use Livewire\WithPagination;
 /**
  * Riwayat pengiriman (design screen 05): every Report Delivery, newest run first and
  * paginated, with its period, Coverage, recipients, status, attempts and error, so the BI
- * Lead can check every Scheduled Report went out. Rows come from Reads\ReportDeliveryHistory.
+ * Lead can check every Scheduled Report went out, and download it as Excel or CSV. Rows come
+ * from Reads\ReportDeliveryHistory.
  */
 class ReportDeliveries extends Component
 {
-    use WithPagination;
+    use OffersExports, WithPagination;
 
     /** Deliveries per page. */
     public const int PER_PAGE = 25;

@@ -54,14 +54,9 @@ class PullStock extends PullFromStoreSystem
         return PullKind::Stock;
     }
 
-    protected function skipReason(Store $store, CarbonImmutable $referenceTime): ?string
+    protected function earlierReferenceTimeSkipReason(): ?string
     {
-        $lastPull = $store->lastSuccessfulPullAt(PullKind::Stock);
-
-        return parent::skipReason($store, $referenceTime)
-            ?? ($lastPull !== null && $referenceTime->lessThan($lastPull)
-                ? 'Waktu acuan lebih awal dari tarikan stok terakhir toko ini'
-                : null);
+        return 'Waktu acuan lebih awal dari tarikan stok terakhir toko ini';
     }
 
     protected function pull(Store $store, StoreSystem $storeSystem, CarbonImmutable $referenceTime): int

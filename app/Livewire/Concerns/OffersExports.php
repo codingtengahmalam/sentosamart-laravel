@@ -25,7 +25,7 @@ trait OffersExports
     {
         $user = Auth::user();
 
-        if (! $user instanceof User || ! $user->can('export')) {
+        if (! $user instanceof User || ! $user->can('export') || ($table->ability() !== null && ! $user->can($table->ability()))) {
             return [];
         }
 

@@ -22,11 +22,14 @@ class CreateUser
 {
     use ProfileValidationRules, RoleAssignmentValidationRules;
 
+    /**
+     * @param  Role|string  $role  A Role or its value, as a form sent it; any other value is a validation error on `role`.
+     */
     public function handle(
         User $admin,
         string $name,
         string $email,
-        Role $role,
+        Role|string $role,
         ?int $assignedRegionId = null,
         ?int $assignedStoreId = null,
     ): User {
@@ -35,13 +38,15 @@ class CreateUser
         $input = Validator::make([
             'name' => trim($name),
             'email' => Str::lower(trim($email)),
-            'role' => $role->value,
+            'role' => $role instanceof Role ? $role->value : $role,
             'assigned_region_id' => $assignedRegionId,
             'assigned_store_id' => $assignedStoreId,
         ], [
             ...$this->profileRules(),
             ...$this->roleAssignmentRules(),
         ], $this->roleAssignmentMessages())->validate();
+
+        $role = Role::from($input['role']);
 
         return DB::transaction(function () use ($input, $role): User {
             $user = new User([

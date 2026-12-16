@@ -167,6 +167,13 @@ dc logs --since 1h gotenberg   # PDF requests
   ```
 
 - **Status data toko** shows each Store's last successful Pull; in live mode none should be older than about 15 minutes. **Kontrol demo** says "Menunggu worker" while a batch waits for a worker that is not running.
+- **Resending a Failed Report Delivery.** A Scheduled Report gets one Report Delivery per period, so a period whose delivery ended Failed (**Laporan → Riwayat pengiriman**) is never sent again by later runs. To resend it, fix the cause, delete that delivery, then run the due reports again on its due day (the date in its **Jadwal** column). The Scheduled Report must still exist and be active; the delivery is rebuilt with its current name, Coverage and active recipients, and the worker sends it; the periods already delivered that day are not sent twice.
+
+  ```bash
+  dc exec app php artisan tinker --execute 'App\Models\ReportDelivery::query()->where("status", "failed")->findOrFail(123)->delete();'
+  dc exec app php artisan monitoring:run send-due-reports                          # live mode: only while it is still the due day
+  dc exec app php artisan monitoring:run send-due-reports --at="2026-12-15 07:00"  # demo mode: any due day
+  ```
 
 ## Backing up the database
 

@@ -91,6 +91,19 @@ test('an invalid role and assignment combination is refused and nothing is creat
     'an admin with an assigned region' => [Role::Admin, true, false, 'assigned_region_id'],
 ]);
 
+test('a role that does not exist is refused on the role field and nothing is created or sent', function () {
+    Mail::fake();
+    $admin = User::factory()->admin()->create();
+
+    expect(fn () => app(CreateUser::class)->handle($admin, 'Rina Anggraini', 'delivered+rina@resend.dev', 'superuser'))
+        ->toThrow(function (ValidationException $exception): void {
+            expect($exception->errors())->toHaveKey('role');
+        });
+
+    expect(User::query()->where('email', 'delivered+rina@resend.dev')->exists())->toBeFalse();
+    Mail::assertNothingSent();
+});
+
 test('a regional manager whose assigned region does not exist is refused', function () {
     Mail::fake();
     $admin = User::factory()->admin()->create();

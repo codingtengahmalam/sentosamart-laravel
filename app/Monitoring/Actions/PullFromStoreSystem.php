@@ -64,12 +64,32 @@ abstract class PullFromStoreSystem
 
     /**
      * Why this Store is not pulled at this Reference Time, or null to pull it. Decided inside
-     * the lock on a fresh copy of the Store. A Deactivated Store is never pulled; a kind may
+     * the lock on a fresh copy of the Store. A Deactivated Store is never pulled; a kind that
+     * opts in (earlierReferenceTimeSkipReason()) skips a Reference Time before the Store's last
+     * successful Pull of the kind, so an older picture never overwrites a newer one; a kind may
      * add its own reasons.
      */
     protected function skipReason(Store $store, CarbonImmutable $referenceTime): ?string
     {
-        return $store->status === StoreStatus::Deactivated ? 'Toko nonaktif tidak ditarik datanya' : null;
+        if ($store->status === StoreStatus::Deactivated) {
+            return 'Toko nonaktif tidak ditarik datanya';
+        }
+
+        $earlierReason = $this->earlierReferenceTimeSkipReason();
+        $lastPull = $store->lastSuccessfulPullAt($this->kind());
+
+        return $earlierReason !== null && $lastPull !== null && $referenceTime->lessThan($lastPull)
+            ? $earlierReason
+            : null;
+    }
+
+    /**
+     * The opt-in to skip a Pull at a Reference Time before the Store's last successful Pull
+     * of the kind: the skip reason, or null (the default) to pull it anyway.
+     */
+    protected function earlierReferenceTimeSkipReason(): ?string
+    {
+        return null;
     }
 
     /**

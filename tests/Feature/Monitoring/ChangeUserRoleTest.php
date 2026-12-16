@@ -49,6 +49,18 @@ test('an invalid role and assignment combination is refused and the user is unch
         ->assigned_store_id->toBeNull();
 });
 
+test('a role that does not exist is refused on the role field and the user is unchanged', function () {
+    $admin = User::factory()->admin()->create();
+    $user = User::factory()->biAnalyst()->create();
+
+    expect(fn () => app(ChangeUserRole::class)->handle($admin, $user, 'superuser'))
+        ->toThrow(function (ValidationException $exception): void {
+            expect($exception->errors())->toHaveKey('role');
+        });
+
+    expect($user->fresh()->role)->toBe(Role::BiAnalyst);
+});
+
 test('an admin cannot change their own role', function () {
     $admin = User::factory()->admin()->create();
 

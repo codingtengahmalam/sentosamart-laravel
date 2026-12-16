@@ -108,13 +108,13 @@ class Users extends Component
 
     public function createUser(CreateUser $createUser): void
     {
-        $role = Role::tryFrom($this->newUser['role']) ?? Role::BiAnalyst;
+        $role = Role::tryFrom($this->newUser['role']);
 
         $user = $this->withErrorsOn('newUser', fn (): User => $createUser->handle(
             Auth::user(),
             $this->newUser['name'],
             $this->newUser['email'],
-            $role,
+            $this->newUser['role'],
             $role === Role::RegionalManager ? $this->toId($this->newUser['assigned_region_id']) : null,
             $role === Role::StoreManager ? $this->toId($this->newUser['assigned_store_id']) : null,
         ));
@@ -144,12 +144,12 @@ class Users extends Component
     public function saveAssignment(ChangeUserRole $changeUserRole): void
     {
         $user = $this->selectedUserOrFail();
-        $role = Role::tryFrom($this->assignment['role']) ?? $user->role;
+        $role = Role::tryFrom($this->assignment['role']);
 
         $this->withErrorsOn('assignment', fn (): User => $changeUserRole->handle(
             Auth::user(),
             $user,
-            $role,
+            $this->assignment['role'],
             $role === Role::RegionalManager ? $this->toId($this->assignment['assigned_region_id']) : null,
             $role === Role::StoreManager ? $this->toId($this->assignment['assigned_store_id']) : null,
         ));

@@ -1,4 +1,5 @@
 @php
+    use App\Enums\ExportTable;
     use App\Enums\ReportCoverageKind;
     use App\Enums\ReportDeliveryStatus;
     use App\Monitoring\Rules\BusinessDay;
@@ -16,11 +17,12 @@
 
 <div class="flex flex-col gap-4">
     <x-nb.page-header title="Riwayat pengiriman" meta="Setiap laporan terjadwal yang terkirim, gagal atau masih dalam antrean, terbaru di atas">
-        @can('manage-scheduled-reports')
-            <x-slot:actions>
+        <x-slot:actions>
+            <x-monitoring.export-buttons :links="$this->exportLinks(ExportTable::ReportDeliveries, [])" />
+            @can('manage-scheduled-reports')
                 <x-nb.button variant="secondary" :href="route('scheduled-reports.index')" wire:navigate>Jadwal laporan</x-nb.button>
-            </x-slot:actions>
-        @endcan
+            @endcan
+        </x-slot:actions>
     </x-nb.page-header>
 
     <div wire:loading.class="opacity-60" wire:target="previousPage,nextPage" class="flex flex-col gap-3 transition-opacity">

@@ -2,11 +2,14 @@
 
 use App\Enums\PullKind;
 use App\Enums\SaleLineType;
+use App\Models\LatePeriod;
 use App\Models\Region;
+use App\Models\Stockout;
 use App\Models\Store;
 use App\Models\User;
 use App\Monitoring\Actions\CheckLateStores;
 use App\Monitoring\Actions\DeactivateStore;
+use App\Monitoring\Actions\ForceOutOfStock;
 use App\Monitoring\Actions\PullFromStoreSystem;
 use App\Monitoring\Actions\PullMembers;
 use App\Monitoring\Actions\PullSales;
@@ -245,6 +248,30 @@ it('lists every Store with a Late Period overlapping the range, Deactivated ones
     expect(($this->build)(ReportCoverage::allStores())->lateNowCount)->toBe(3);
     expect(($this->build)(ReportCoverage::store(demoStore('JKT-02')))->lateNowCount)->toBe(1);
     expect(($this->build)(ReportCoverage::store(demoStore('JKT-02')), '2026-12-08', '2026-12-13')->lateNowCount)->toBe(0);
+});
+
+it('no longer lists a Late Store after it is deactivated: its Late Period and open Stockouts close at the deactivation', function () {
+    config(['monitoring.pulls.sales_history_days' => 1]);
+    $product = productOnShelf('JKT-01', wib('2026-12-10 08:00'));
+    foreach (PullKind::cases() as $kind) {
+        PullFromStoreSystem::for($kind)->handle(demoStore('JKT-01'), wib('2026-12-10 08:00'));
+    }
+    app(ForceOutOfStock::class)->handle(demoStore('JKT-01'), $product);
+    app(PullStock::class)->handle(demoStore('JKT-01'), wib('2026-12-10 09:00'));
+    app(CheckLateStores::class)->handle(wib('2026-12-10 11:00'));
+    expect(LatePeriod::query()->open()->count())->toBe(1)
+        ->and(Stockout::query()->open()->count())->toBe(1);
+
+    app(DeactivateStore::class)->handle(User::factory()->admin()->create(), demoStore('JKT-01'), wib('2026-12-11 09:00'));
+
+    expect(LatePeriod::query()->sole()->ended_at)->toEqual(wib('2026-12-11 09:00'))
+        ->and(Stockout::query()->sole()->ended_at)->toEqual(wib('2026-12-11 09:00'))
+        ->and(Stockout::query()->open()->count())->toBe(0);
+    expect(($this->build)(ReportCoverage::allStores(), '2026-12-12', '2026-12-14')->lateStores)->toBe([]);
+    expect(array_map(
+        fn (ReportLateStoreRow $store): string => $store->code,
+        ($this->build)(ReportCoverage::allStores(), '2026-12-08', '2026-12-14')->lateStores,
+    ))->toBe(['JKT-01']);
 });
 
 it('refuses a range longer than 3 months, in the wrong order, after today or of dates that do not exist', function (string $from, string $to, string $message) {

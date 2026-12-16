@@ -2,10 +2,12 @@
 
 use App\Enums\AlertKind;
 use App\Enums\ExportFormat;
+use App\Enums\ReportCoverageKind;
 use App\Enums\SaleLineType;
 use App\Enums\StoreDataStatus;
 use App\Models\Alert;
 use App\Models\Region;
+use App\Models\ReportDelivery;
 use App\Models\Store;
 use App\Models\User;
 use App\Monitoring\Actions\CheckLateStores;
@@ -24,6 +26,7 @@ use App\Monitoring\Exports\ExportAvailability;
 use App\Monitoring\Exports\InactiveMembersExport;
 use App\Monitoring\Exports\MembersByHomeStoreExport;
 use App\Monitoring\Exports\MemberShareExport;
+use App\Monitoring\Exports\ReportDeliveryHistoryExport;
 use App\Monitoring\Exports\SalesByProductExport;
 use App\Monitoring\Exports\SalesByRegionExport;
 use App\Monitoring\Exports\SalesByStoreExport;
@@ -36,6 +39,7 @@ use App\Monitoring\Reads\ExpiringSoon;
 use App\Monitoring\Reads\InactiveMembers;
 use App\Monitoring\Reads\MembersByHomeStore;
 use App\Monitoring\Reads\MemberShare;
+use App\Monitoring\Reads\ReportDeliveryHistory;
 use App\Monitoring\Reads\SalesByProduct;
 use App\Monitoring\Reads\SalesByRegion;
 use App\Monitoring\Reads\SalesByStore;
@@ -263,6 +267,35 @@ describe('Status data toko', function () {
             ->and([$sheet->getCell('B2')->getValue(), $sheet->getCell('D2')->getValue(), $sheet->getCell('J2')->getValue()])
             ->toBe(['JKT-01', 'Telat', 'Sistem toko tidak merespons']);
         expect((new DataStatusExport($at, StoreDataStatus::Late))->fileName(ExportFormat::Csv))->toBe('status-data-toko-telat-2026-12-15.csv');
+    });
+});
+
+describe('Report Delivery history', function () {
+    it('writes every Report Delivery, newest run first, with its period, Coverage, recipients, status and error', function () {
+        ReportDelivery::factory()->create(['report_name' => 'Harian semua toko']);
+        ReportDelivery::factory()->failed('Layanan email tidak tersedia')->create([
+            'report_name' => 'Harian Jabodetabek',
+            'coverage_kind' => ReportCoverageKind::Region,
+            'region_id' => $this->jabodetabek->id,
+            'period_from' => '2026-12-14',
+            'period_to' => '2026-12-14',
+            'reference_time' => wib('2026-12-15 07:00'),
+        ]);
+        $export = new ReportDeliveryHistoryExport($this->referenceTime);
+
+        expect(collect(($this->rowsOf)($export))->pluck('id')->all())
+            ->toBe(collect(app(ReportDeliveryHistory::class)->paginate(25)->items())->pluck('id')->all())
+            ->toHaveCount(2);
+
+        $sheet = ($this->xlsx)($export)->getActiveSheet();
+
+        expect($sheet->rangeToArray('A1:K1')[0])->toBe(['Jadwal', 'Waktu kirim', 'Laporan', 'Frekuensi', 'Dari', 'Sampai', 'Cakupan', 'Penerima', 'Status', 'Percobaan', 'Keterangan'])
+            ->and($sheet->getHighestRow())->toBe(3)
+            ->and([$sheet->getCell('C2')->getValue(), $sheet->getCell('G2')->getValue(), $sheet->getCell('H2')->getValue(), $sheet->getCell('I2')->getValue(), $sheet->getCell('J2')->getValue(), $sheet->getCell('K2')->getValue()])
+            ->toBe(['Harian Jabodetabek', 'Jabodetabek', 'Dewi Lestari', 'Gagal', 4, 'Layanan email tidak tersedia'])
+            ->and([$sheet->getCell('C3')->getValue(), $sheet->getCell('G3')->getValue(), $sheet->getCell('I3')->getValue()])
+            ->toBe(['Harian semua toko', 'Semua toko', 'Terkirim']);
+        expect($export->fileName(ExportFormat::Csv))->toBe('riwayat-pengiriman-2026-12-15.csv');
     });
 });
 
