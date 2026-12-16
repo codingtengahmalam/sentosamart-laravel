@@ -6,7 +6,7 @@
 
 ## What to build
 
-The sign-in experience moves to Nabita and Indonesian. Login, register, forgot password, reset password, confirm password and the two-factor challenge use `x-nb.*` components and the Sentosa Mart logo. The layouts and behavior stay the same as the starter kit's, so only the look and the language change.
+The sign-in experience moves to Nabita and Indonesian. Login, forgot password, reset password, confirm password and the two-factor challenge use `x-nb.*` components and the Sentosa Mart logo. The layouts and behavior stay the same as the starter kit's, so only the look and the language change. The register page is not restyled: public registration is being turned off by the monitoring work (ADR 0002 in this repo), which removes that page.
 
 - The auth layouts use Nabita surfaces and the logo.
 - Forms use field, input, button, checkbox and alert.

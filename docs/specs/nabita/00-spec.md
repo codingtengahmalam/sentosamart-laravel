@@ -102,7 +102,7 @@ The 18 module screens are **not** part of this spec. They become separate ticket
 
 ### Restyled starter-kit pages
 
-55. As a user signing in, I want the login, register, forgot-password, reset-password, confirm-password and two-factor pages in Nabita style and Indonesian, so that the first screen I see matches the app.
+55. As a user signing in, I want the login, forgot-password, reset-password, confirm-password and two-factor pages in Nabita style and Indonesian, so that the first screen I see matches the app.
 56. As a user, I want the profile and security settings pages in Nabita style and Indonesian, so that settings feel part of the same product.
 57. As a user, I want everything that worked before (login, registration, 2FA, passkeys, profile updates, account deletion) to keep working the same way, so that the restyle doesn't break my account.
 
@@ -235,7 +235,7 @@ The 18 module screens are **not** part of this spec. They become separate ticket
   - the starter-kit header layout, the custom Flux icon overrides and the placeholder pattern
 
   Each is removed only after confirming nothing references it.
-- **Restyled**: login, register, forgot-password, reset-password, confirm-password, two-factor challenge, profile, security (including passkeys and 2FA), delete-user, and the settings layout and its navigation. Layouts and behavior stay the same; only the visuals change to `x-nb.*` and the copy is translated to Indonesian.
+- **Restyled**: login, forgot-password, reset-password, confirm-password, two-factor challenge, profile, security (including passkeys and 2FA), delete-user, and the settings layout and its navigation. Layouts and behavior stay the same; only the visuals change to `x-nb.*` and the copy is translated to Indonesian.
 
 ### Documentation
 
