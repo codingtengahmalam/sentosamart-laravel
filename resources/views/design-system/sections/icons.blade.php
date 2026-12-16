@@ -6,7 +6,7 @@
         'home', 'chart-line', 'building-store', 'tag', 'user', 'chevron-down',
         'alert-triangle', 'file', 'file-x', 'lock', 'alert-circle', 'database',
         'bell', 'search', 'check', 'menu', 'x', 'settings', 'logout',
-        'eye', 'eye-off', 'fingerprint',
+        'eye', 'eye-off', 'fingerprint', 'key', 'trash', 'plus', 'copy', 'refresh',
     ];
 @endphp
 

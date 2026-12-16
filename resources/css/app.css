@@ -248,6 +248,14 @@ select:focus[data-flux-control] {
 }
 
 /*
+ * Flux's modal wrapper generates no box: the dialog renders in the top layer, so the wrapper
+ * must not take a slot (and a gap) when a modal sits inside a flex or grid column.
+ */
+ui-modal[data-flux-modal] {
+    display: contents;
+}
+
+/*
  * Hide Alpine-controlled elements until Alpine has initialised them.
  */
 [x-cloak] {
