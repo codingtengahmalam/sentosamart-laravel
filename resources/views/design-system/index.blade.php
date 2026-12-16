@@ -11,6 +11,7 @@
         'icons' => 'Ikon dan logo',
         'forms' => 'Formulir',
         'display' => 'Tampilan dan state',
+        'navigation' => 'Navigasi dan dialog',
     ];
 @endphp
 

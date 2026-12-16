@@ -28,7 +28,8 @@ test('the design system showcase is available in the local environment', functio
         ->assertSee('23.45 WIB')
         ->assertSee('Ikon dan logo')
         ->assertSee('Formulir')
-        ->assertSee('Tampilan dan state');
+        ->assertSee('Tampilan dan state')
+        ->assertSee('Navigasi dan dialog');
 });
 
 test('the design system showcase is not available in the testing environment', function () {

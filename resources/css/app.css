@@ -205,3 +205,27 @@ textarea:focus[data-flux-control],
 select:focus[data-flux-control] {
     @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
 }
+
+/*
+ * Flux dropdown/menu restyled with Nabita tokens (ADR 0001: Flux only for behavior).
+ * Unlayered on purpose so these win over Flux's own utility classes.
+ */
+[data-flux-menu] {
+    @apply min-w-48 rounded-lg border border-stroke-primary bg-surface-primary p-1 shadow-lg;
+}
+
+[data-flux-menu-item] {
+    @apply gap-2 rounded-md px-3 py-2 text-body font-medium text-content-primary;
+}
+
+[data-flux-menu-item][data-active] {
+    @apply bg-surface-tertiary text-content-primary;
+}
+
+[data-flux-menu-item]:focus-visible {
+    @apply outline-2 -outline-offset-2 outline-stroke-focus;
+}
+
+[data-flux-menu] [data-flux-menu-separator] {
+    @apply -mx-1 my-1 h-px bg-stroke-primary;
+}
