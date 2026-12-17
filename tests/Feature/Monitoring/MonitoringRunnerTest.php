@@ -4,7 +4,7 @@ use App\Enums\PullKind;
 use App\Enums\PullOutcome;
 use App\Models\Pull;
 use App\Models\Store;
-use App\Monitoring\MonitoringRunner;
+use App\Services\MonitoringRunner;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 

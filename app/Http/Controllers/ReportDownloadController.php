@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\DownloadReportRequest;
-use App\Monitoring\Reports\RenderReportPdf;
+use App\Services\Reports\RenderReportPdf;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelPdf\PdfBuilder;
 

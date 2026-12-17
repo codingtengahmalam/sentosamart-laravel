@@ -1,7 +1,7 @@
 <?php
 
 use App\Models\User;
-use App\Monitoring\Actions\EnableUser;
+use App\Services\Actions\EnableUser;
 use Illuminate\Auth\Access\AuthorizationException;
 
 test('an admin gives a disabled user their access back', function () {

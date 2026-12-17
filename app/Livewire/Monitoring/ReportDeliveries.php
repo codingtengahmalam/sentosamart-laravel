@@ -4,7 +4,7 @@ namespace App\Livewire\Monitoring;
 
 use App\Livewire\Concerns\OffersExports;
 use App\Models\ReportDelivery;
-use App\Monitoring\Reads\ReportDeliveryHistory;
+use App\Services\Reads\ReportDeliveryHistory;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\QueryException;

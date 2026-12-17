@@ -1,8 +1,8 @@
 <?php
 
-use App\Monitoring\Simulator\Simulator;
-use App\Monitoring\StoreSystem\HttpStoreSystem;
-use App\Monitoring\StoreSystem\StoreSystemException;
+use App\Services\Simulator\Simulator;
+use App\Services\StoreSystem\HttpStoreSystem;
+use App\Services\StoreSystem\StoreSystemException;
 use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Support\Facades\Http;
 

@@ -3,7 +3,7 @@
 use App\Models\Region;
 use App\Models\Store;
 use App\Models\User;
-use App\Monitoring\Reads\AdminOverview;
+use App\Services\Reads\AdminOverview;
 
 test('the connected percentage counts not connected stores against it and leaves deactivated stores out', function () {
     Store::factory()->count(3)->connected()->create();

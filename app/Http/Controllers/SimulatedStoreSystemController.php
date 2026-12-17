@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Monitoring\Simulator\Simulator;
-use App\Monitoring\StoreSystem\DailyNetSalesData;
-use App\Monitoring\StoreSystem\MemberData;
-use App\Monitoring\StoreSystem\SaleLineData;
-use App\Monitoring\StoreSystem\StockBatchData;
-use App\Monitoring\StoreSystem\StoreSystem;
-use App\Monitoring\StoreSystem\StoreSystemException;
+use App\Services\Simulator\Simulator;
+use App\Services\StoreSystem\DailyNetSalesData;
+use App\Services\StoreSystem\MemberData;
+use App\Services\StoreSystem\SaleLineData;
+use App\Services\StoreSystem\StockBatchData;
+use App\Services\StoreSystem\StoreSystem;
+use App\Services\StoreSystem\StoreSystemException;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Http\JsonResponse;
@@ -17,7 +17,7 @@ use InvalidArgumentException;
 use Throwable;
 
 /**
- * Serves the Store System contract (see App\Monitoring\StoreSystem\StoreSystem) of every
+ * Serves the Store System contract (see App\Services\StoreSystem\StoreSystem) of every
  * simulated Store at /api/sim/stores/{storeCode}/..., checking the Bearer access token.
  */
 class SimulatedStoreSystemController extends Controller

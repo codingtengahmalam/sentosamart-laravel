@@ -3,11 +3,11 @@
 use App\Models\Region;
 use App\Models\Store;
 use App\Models\User;
-use App\Monitoring\Actions\AddStore;
-use App\Monitoring\Actions\UpdateStore;
-use App\Monitoring\Reads\AdminOverview;
-use App\Monitoring\Reads\RegionList;
-use App\Monitoring\Reads\StoreList;
+use App\Services\Actions\AddStore;
+use App\Services\Actions\UpdateStore;
+use App\Services\Reads\AdminOverview;
+use App\Services\Reads\RegionList;
+use App\Services\Reads\StoreList;
 
 test('every region is listed by name with its number of stores', function () {
     $jawaTimur = Region::factory()->create(['name' => 'Jawa Timur']);

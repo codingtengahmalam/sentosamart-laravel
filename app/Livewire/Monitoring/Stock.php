@@ -3,15 +3,15 @@
 namespace App\Livewire\Monitoring;
 
 use App\Livewire\Concerns\FiltersByLocation;
-use App\Monitoring\Reads\ExpiringBatchRow;
-use App\Monitoring\Reads\ExpiringSoon;
-use App\Monitoring\Reads\LateStores;
-use App\Monitoring\Reads\StockLevels;
-use App\Monitoring\Reads\StockoutsPerMonth;
-use App\Monitoring\Reads\StockoutsPerMonthData;
-use App\Monitoring\Reads\StoreStockLevels;
-use App\Monitoring\Rules\BusinessDay;
-use App\Monitoring\Rules\LateStore;
+use App\Services\Reads\ExpiringBatchRow;
+use App\Services\Reads\ExpiringSoon;
+use App\Services\Reads\LateStores;
+use App\Services\Reads\StockLevels;
+use App\Services\Reads\StockoutsPerMonth;
+use App\Services\Reads\StockoutsPerMonthData;
+use App\Services\Reads\StoreStockLevels;
+use App\Services\Rules\BusinessDay;
+use App\Services\Rules\LateStore;
 use App\Support\Format;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;

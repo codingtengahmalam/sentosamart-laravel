@@ -1,7 +1,7 @@
 <?php
 
-use App\Monitoring\Reads\ReportCoverage;
-use App\Monitoring\Reports\RenderReportPdf;
+use App\Services\Reads\ReportCoverage;
+use App\Services\Reports\RenderReportPdf;
 use Illuminate\Support\Facades\Http;
 
 /*

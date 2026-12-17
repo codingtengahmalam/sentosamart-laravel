@@ -1,8 +1,8 @@
 @php
     use App\Enums\ExportTable;
     use App\Livewire\Monitoring\Stock;
-    use App\Monitoring\Reads\ExpiringSoon;
-    use App\Monitoring\Rules\BusinessDay;
+    use App\Services\Reads\ExpiringSoon;
+    use App\Services\Rules\BusinessDay;
     use App\Support\Format;
     use Illuminate\Support\Facades\Route;
 

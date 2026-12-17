@@ -3,8 +3,8 @@
 namespace App\Jobs;
 
 use App\Models\ReportDelivery;
-use App\Monitoring\Actions\FailReportDelivery;
-use App\Monitoring\Actions\SendReportDelivery;
+use App\Services\Actions\FailReportDelivery;
+use App\Services\Actions\SendReportDelivery;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;

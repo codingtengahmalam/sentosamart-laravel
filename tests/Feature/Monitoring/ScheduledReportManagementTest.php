@@ -8,9 +8,9 @@ use App\Models\Region;
 use App\Models\ReportDelivery;
 use App\Models\ScheduledReport;
 use App\Models\User;
-use App\Monitoring\Actions\CreateScheduledReport;
-use App\Monitoring\Actions\DeleteScheduledReport;
-use App\Monitoring\Actions\UpdateScheduledReport;
+use App\Services\Actions\CreateScheduledReport;
+use App\Services\Actions\DeleteScheduledReport;
+use App\Services\Actions\UpdateScheduledReport;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Validation\ValidationException;
 

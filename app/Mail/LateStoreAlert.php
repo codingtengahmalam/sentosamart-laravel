@@ -5,7 +5,7 @@ namespace App\Mail;
 use App\Enums\AlertKind;
 use App\Models\Alert;
 use App\Models\User;
-use App\Monitoring\Rules\BusinessDay;
+use App\Services\Rules\BusinessDay;
 use App\Support\Format;
 use Carbon\CarbonImmutable;
 use Illuminate\Bus\Queueable;

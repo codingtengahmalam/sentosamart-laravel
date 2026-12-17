@@ -3,7 +3,7 @@
 use App\Enums\Role;
 use App\Enums\StoreDataStatus;
 use App\Models\User;
-use App\Monitoring\Reads\DataStatus;
+use App\Services\Reads\DataStatus;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Exceptions;
 

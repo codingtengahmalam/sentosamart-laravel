@@ -5,11 +5,11 @@ use App\Enums\StoreStatus;
 use App\Models\Region;
 use App\Models\Store;
 use App\Models\User;
-use App\Monitoring\Actions\AddStore;
-use App\Monitoring\Actions\ChangeStoreRegion;
-use App\Monitoring\Actions\DeactivateStore;
-use App\Monitoring\Actions\PullSales;
-use App\Monitoring\Actions\UpdateStore;
+use App\Services\Actions\AddStore;
+use App\Services\Actions\ChangeStoreRegion;
+use App\Services\Actions\DeactivateStore;
+use App\Services\Actions\PullSales;
+use App\Services\Actions\UpdateStore;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 

@@ -3,8 +3,8 @@
 namespace App\Livewire\Admin;
 
 use App\Enums\MonitoringMode;
-use App\Monitoring\Reads\AdminOverview;
-use App\Monitoring\Reads\AdminOverviewData;
+use App\Services\Reads\AdminOverview;
+use App\Services\Reads\AdminOverviewData;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Component;

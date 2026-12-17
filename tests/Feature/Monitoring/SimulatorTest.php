@@ -1,10 +1,10 @@
 <?php
 
 use App\Enums\SaleLineType;
-use App\Monitoring\Actions\ResetSimulatorScenarios;
-use App\Monitoring\Actions\SeedDemoData;
-use App\Monitoring\Simulator\Simulator;
-use App\Monitoring\StoreSystem\SaleLineData;
+use App\Services\Actions\ResetSimulatorScenarios;
+use App\Services\Demo\DemoCatalog;
+use App\Services\Simulator\Simulator;
+use App\Services\StoreSystem\SaleLineData;
 
 beforeEach(function () {
     givenDemoStores();
@@ -35,7 +35,7 @@ it('sells about 200 transactions a day of about 3 lines from about 150 Carried P
 });
 
 it('has about 2,000 Members across the demo Stores, each sent by their Home Store', function () {
-    $members = collect(SeedDemoData::storeCodes())
+    $members = collect(DemoCatalog::storeCodes())
         ->flatMap(fn (string $code): array => simulatedStoreSystem($code)->members(null, wib('2026-12-31 23:59')));
 
     expect($members->count())->toBeGreaterThan(1800)->toBeLessThan(2200);

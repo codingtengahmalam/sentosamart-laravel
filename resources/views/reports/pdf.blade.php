@@ -1,16 +1,16 @@
 {{--
-    The PDF Report (design screen 10, A4), printed by Gotenberg (App\Monitoring\Reports\RenderReportPdf).
+    The PDF Report (design screen 10, A4), printed by Gotenberg (App\Services\Reports\RenderReportPdf).
     Renders only from `report` (ReportData): no queries here. `stylesheet` is the inlined app CSS
     (ReportStylesheet), since Gotenberg's Chromium cannot reach the app. The page footer with the
     page numbers is reports/pdf-footer.
 --}}
 @php
     use App\Enums\ReportCoverageKind;
-    use App\Monitoring\Reads\ExpiringSoon;
-    use App\Monitoring\Rules\BusinessDay;
+    use App\Services\Reads\ExpiringSoon;
+    use App\Services\Rules\BusinessDay;
     use App\Support\Format;
 
-    /** @var \App\Monitoring\Reads\ReportData $report */
+    /** @var \App\Services\Reads\ReportData $report */
     $period = Format::dateRange(BusinessDay::start($report->from), BusinessDay::start($report->to));
     $previousPeriod = Format::dateRange(BusinessDay::start($report->previousFrom), BusinessDay::start($report->previousTo), long: false);
     $madeAt = Format::date($report->generatedAt).', '.Format::time($report->generatedAt).($report->generatedBy !== null ? ', '.$report->generatedBy : '');

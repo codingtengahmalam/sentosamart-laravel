@@ -9,11 +9,11 @@ use App\Models\Alert;
 use App\Models\Region;
 use App\Models\Stockout;
 use App\Models\User;
-use App\Monitoring\Actions\ClearOutOfStock;
-use App\Monitoring\Actions\ForceOutOfStock;
-use App\Monitoring\Actions\PullStock;
-use App\Monitoring\Reads\StockLevels;
-use App\Monitoring\StoreSystem\StockBatchData;
+use App\Services\Actions\ClearOutOfStock;
+use App\Services\Actions\ForceOutOfStock;
+use App\Services\Actions\PullStock;
+use App\Services\Reads\StockLevels;
+use App\Services\StoreSystem\StockBatchData;
 use Illuminate\Support\Facades\Mail;
 
 beforeEach(function () {

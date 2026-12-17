@@ -8,23 +8,23 @@ use App\Models\Product;
 use App\Models\Region;
 use App\Models\Store;
 use App\Models\User;
-use App\Monitoring\Actions\CheckLateStores;
-use App\Monitoring\Actions\ForceOutOfStock;
-use App\Monitoring\Actions\PullMembers;
-use App\Monitoring\Actions\PullSales;
-use App\Monitoring\Actions\PullStock;
-use App\Monitoring\Actions\RaiseAlert;
-use App\Monitoring\Actions\SeedDemoData;
-use App\Monitoring\Actions\StopResponding;
-use App\Monitoring\Rules\BusinessDay;
-use App\Monitoring\Simulator\Simulator;
-use App\Monitoring\StoreSystem\DailyNetSalesData;
-use App\Monitoring\StoreSystem\MemberData;
-use App\Monitoring\StoreSystem\SaleLineData;
-use App\Monitoring\StoreSystem\StockBatchData;
-use App\Monitoring\StoreSystem\StoreSystem;
-use App\Monitoring\StoreSystem\StoreSystemResolver;
+use App\Services\Actions\CheckLateStores;
+use App\Services\Actions\ForceOutOfStock;
+use App\Services\Actions\PullMembers;
+use App\Services\Actions\PullSales;
+use App\Services\Actions\PullStock;
+use App\Services\Actions\RaiseAlert;
+use App\Services\Actions\StopResponding;
+use App\Services\Rules\BusinessDay;
+use App\Services\Simulator\Simulator;
+use App\Services\StoreSystem\DailyNetSalesData;
+use App\Services\StoreSystem\MemberData;
+use App\Services\StoreSystem\SaleLineData;
+use App\Services\StoreSystem\StockBatchData;
+use App\Services\StoreSystem\StoreSystem;
+use App\Services\StoreSystem\StoreSystemResolver;
 use Carbon\CarbonImmutable;
+use Database\Seeders\DemoDataSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Tests\Support\ScriptedStoreSystems;
@@ -76,10 +76,7 @@ expect()->extend('toBeOne', function () {
  */
 function givenDemoStores(): void
 {
-    app(SeedDemoData::class)->handle(
-        (string) config('monitoring.simulator.base_url'),
-        (string) config('monitoring.simulator.access_token'),
-    );
+    app(DemoDataSeeder::class)->run();
 }
 
 /**

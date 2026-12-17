@@ -4,8 +4,8 @@ namespace App\Providers;
 
 use App\Enums\Role;
 use App\Models\User;
-use App\Monitoring\Simulator\Simulator;
-use App\Monitoring\Simulator\SimulatorScenarios;
+use App\Services\Simulator\Simulator;
+use App\Services\Simulator\SimulatorScenarios;
 use App\Support\Database\PostgresConnection;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Connection;

@@ -4,7 +4,7 @@
 ])
 
 @php
-    use App\Monitoring\Rules\BusinessDay;
+    use App\Services\Rules\BusinessDay;
     use App\Support\Format;
 
     $oldest = $summary->oldestLastSalesPullAt;

@@ -1,8 +1,8 @@
 @php
     use App\Enums\ExportTable;
     use App\Livewire\Monitoring\Members;
-    use App\Monitoring\Rules\BusinessDay;
-    use App\Monitoring\Rules\MemberActivity;
+    use App\Services\Rules\BusinessDay;
+    use App\Services\Rules\MemberActivity;
     use App\Support\Format;
     use Illuminate\Support\Facades\Route;
 

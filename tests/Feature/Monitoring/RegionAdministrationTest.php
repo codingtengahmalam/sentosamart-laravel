@@ -2,8 +2,8 @@
 
 use App\Models\Region;
 use App\Models\User;
-use App\Monitoring\Actions\CreateRegion;
-use App\Monitoring\Actions\RenameRegion;
+use App\Services\Actions\CreateRegion;
+use App\Services\Actions\RenameRegion;
 use Illuminate\Validation\ValidationException;
 
 test('an admin creates a region and renames it', function () {

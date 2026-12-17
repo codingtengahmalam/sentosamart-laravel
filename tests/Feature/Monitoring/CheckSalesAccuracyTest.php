@@ -1,8 +1,8 @@
 <?php
 
 use App\Models\Store;
-use App\Monitoring\Actions\CheckSalesAccuracy;
-use App\Monitoring\Actions\PullSales;
+use App\Services\Actions\CheckSalesAccuracy;
+use App\Services\Actions\PullSales;
 
 it('matches every Store\'s own daily Net Sales total to at least 99.5% for every Business Day', function () {
     config(['monitoring.pulls.sales_history_days' => 7]);

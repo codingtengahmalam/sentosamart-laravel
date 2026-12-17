@@ -2,7 +2,7 @@
 
 namespace App\Http\Middleware;
 
-use App\Monitoring\Actions\RecordUserVisit;
+use App\Services\Actions\RecordUserVisit;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;

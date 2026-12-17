@@ -7,12 +7,12 @@ use App\Mail\SalesDropAlert;
 use App\Models\Alert;
 use App\Models\SalesDropEvaluation;
 use App\Models\User;
-use App\Monitoring\Actions\CheckLateStores;
-use App\Monitoring\Actions\ClearSalesDrop;
-use App\Monitoring\Actions\PullFromStoreSystem;
-use App\Monitoring\Actions\PullSales;
-use App\Monitoring\Actions\SetSalesDrop;
-use App\Monitoring\Rules\BusinessDay;
+use App\Services\Actions\CheckLateStores;
+use App\Services\Actions\ClearSalesDrop;
+use App\Services\Actions\PullFromStoreSystem;
+use App\Services\Actions\PullSales;
+use App\Services\Actions\SetSalesDrop;
+use App\Services\Rules\BusinessDay;
 use Illuminate\Support\Facades\Mail;
 
 /*

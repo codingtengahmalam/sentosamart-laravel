@@ -3,7 +3,7 @@
 use App\Enums\PullKind;
 use App\Enums\PullOutcome;
 use App\Jobs\PullStoreData;
-use App\Monitoring\Actions\PullFromStoreSystem;
+use App\Services\Actions\PullFromStoreSystem;
 use Illuminate\Support\Facades\Cache;
 
 beforeEach(function () {

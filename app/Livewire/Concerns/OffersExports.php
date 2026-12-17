@@ -4,7 +4,7 @@ namespace App\Livewire\Concerns;
 
 use App\Enums\ExportTable;
 use App\Models\User;
-use App\Monitoring\Exports\ExportAvailability;
+use App\Services\Exports\ExportAvailability;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Auth;
 

@@ -1,7 +1,7 @@
 <?php
 
 use App\Models\User;
-use App\Monitoring\Actions\RecordUserVisit;
+use App\Services\Actions\RecordUserVisit;
 use Carbon\CarbonImmutable;
 
 test('a first visit is recorded', function () {

@@ -3,7 +3,7 @@
 use App\Enums\Role;
 use App\Mail\UserInvitation;
 use App\Models\User;
-use App\Monitoring\Actions\ResendInvitation;
+use App\Services\Actions\ResendInvitation;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;

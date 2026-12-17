@@ -1,7 +1,7 @@
 <?php
 
 use App\Models\User;
-use App\Monitoring\Actions\DisableUser;
+use App\Services\Actions\DisableUser;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
 

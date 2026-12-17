@@ -2,7 +2,7 @@
     use App\Enums\ExportTable;
     use App\Enums\ReportCoverageKind;
     use App\Enums\ReportDeliveryStatus;
-    use App\Monitoring\Rules\BusinessDay;
+    use App\Services\Rules\BusinessDay;
     use App\Support\Format;
 
     $at = fn ($moment): string => Format::date($moment).', '.Format::time($moment);

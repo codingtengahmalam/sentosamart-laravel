@@ -1,20 +1,20 @@
 <?php
 
 use App\Models\Store;
-use App\Monitoring\Actions\PullSales;
-use App\Monitoring\Actions\PullStock;
-use App\Monitoring\Reads\HourlySalesRow;
-use App\Monitoring\Reads\ProductSalesRow;
-use App\Monitoring\Reads\RegionSalesRow;
-use App\Monitoring\Reads\SalesByHour;
-use App\Monitoring\Reads\SalesByProduct;
-use App\Monitoring\Reads\SalesByRegion;
-use App\Monitoring\Reads\SalesByStore;
-use App\Monitoring\Reads\SalesPeriod;
-use App\Monitoring\Reads\SalesSummary;
-use App\Monitoring\Reads\StockLevelRow;
-use App\Monitoring\Reads\StockLevels;
-use App\Monitoring\Reads\StoreSalesRow;
+use App\Services\Actions\PullSales;
+use App\Services\Actions\PullStock;
+use App\Services\Reads\HourlySalesRow;
+use App\Services\Reads\ProductSalesRow;
+use App\Services\Reads\RegionSalesRow;
+use App\Services\Reads\SalesByHour;
+use App\Services\Reads\SalesByProduct;
+use App\Services\Reads\SalesByRegion;
+use App\Services\Reads\SalesByStore;
+use App\Services\Reads\SalesPeriod;
+use App\Services\Reads\SalesSummary;
+use App\Services\Reads\StockLevelRow;
+use App\Services\Reads\StockLevels;
+use App\Services\Reads\StoreSalesRow;
 
 /*
 | Every demo Store pulled at Tuesday 15 December 2026, 14.30 WIB with a week of simulated

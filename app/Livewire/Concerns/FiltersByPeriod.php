@@ -2,8 +2,8 @@
 
 namespace App\Livewire\Concerns;
 
-use App\Monitoring\Reads\SalesPeriod;
-use App\Monitoring\Rules\BusinessDay;
+use App\Services\Reads\SalesPeriod;
+use App\Services\Rules\BusinessDay;
 use Carbon\CarbonImmutable;
 use Livewire\Attributes\Url;
 

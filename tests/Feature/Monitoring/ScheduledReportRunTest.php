@@ -6,7 +6,7 @@ use App\Mail\ScheduledReportMail;
 use App\Models\ReportDelivery;
 use App\Models\ScheduledReport;
 use App\Models\User;
-use App\Monitoring\Actions\RunDueScheduledReports;
+use App\Services\Actions\RunDueScheduledReports;
 use Illuminate\Support\Facades\Mail;
 use Spatie\LaravelPdf\Facades\Pdf;
 

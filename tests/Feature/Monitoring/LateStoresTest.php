@@ -7,12 +7,12 @@ use App\Models\Alert;
 use App\Models\LatePeriod;
 use App\Models\Store;
 use App\Models\User;
-use App\Monitoring\Actions\CheckLateStores;
-use App\Monitoring\Actions\PullFromStoreSystem;
-use App\Monitoring\Actions\PullSales;
-use App\Monitoring\Actions\StartResponding;
-use App\Monitoring\Actions\StopResponding;
-use App\Monitoring\Reads\LateStores;
+use App\Services\Actions\CheckLateStores;
+use App\Services\Actions\PullFromStoreSystem;
+use App\Services\Actions\PullSales;
+use App\Services\Actions\StartResponding;
+use App\Services\Actions\StopResponding;
+use App\Services\Reads\LateStores;
 use Illuminate\Support\Facades\Mail;
 
 beforeEach(function () {

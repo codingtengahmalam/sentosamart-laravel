@@ -5,7 +5,7 @@ use App\Mail\UserInvitation;
 use App\Models\Region;
 use App\Models\Store;
 use App\Models\User;
-use App\Monitoring\Actions\CreateUser;
+use App\Services\Actions\CreateUser;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;

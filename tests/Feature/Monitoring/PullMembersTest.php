@@ -3,10 +3,10 @@
 use App\Enums\PullKind;
 use App\Enums\PullOutcome;
 use App\Enums\StoreStatus;
-use App\Monitoring\Actions\PullMembers;
-use App\Monitoring\Reads\InactiveMemberRow;
-use App\Monitoring\Reads\InactiveMembers;
-use App\Monitoring\Reads\MembersByHomeStore;
+use App\Services\Actions\PullMembers;
+use App\Services\Reads\InactiveMemberRow;
+use App\Services\Reads\InactiveMembers;
+use App\Services\Reads\MembersByHomeStore;
 
 beforeEach(function () {
     givenDemoStores();

@@ -2,8 +2,8 @@
 
 use App\Console\Commands\RunMonitoringAction;
 use App\Enums\MonitoringMode;
-use App\Monitoring\Rules\BusinessDay;
-use App\Monitoring\Rules\ReportSchedule;
+use App\Services\Rules\BusinessDay;
+use App\Services\Rules\ReportSchedule;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;

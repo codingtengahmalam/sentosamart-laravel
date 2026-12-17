@@ -3,7 +3,7 @@
 namespace App\Mail;
 
 use App\Models\ReportDelivery;
-use App\Monitoring\Reads\ReportData;
+use App\Services\Reads\ReportData;
 use App\Support\Format;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Attachment;

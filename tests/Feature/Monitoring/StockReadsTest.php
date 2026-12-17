@@ -1,16 +1,16 @@
 <?php
 
 use App\Models\Region;
-use App\Monitoring\Actions\ClearOutOfStock;
-use App\Monitoring\Actions\ForceOutOfStock;
-use App\Monitoring\Actions\PullStock;
-use App\Monitoring\Reads\ExpiringBatchRow;
-use App\Monitoring\Reads\ExpiringSoon;
-use App\Monitoring\Reads\StockLevels;
-use App\Monitoring\Reads\StockoutCountRow;
-use App\Monitoring\Reads\StockoutsPerMonth;
-use App\Monitoring\Rules\BusinessDay;
-use App\Monitoring\StoreSystem\StockBatchData;
+use App\Services\Actions\ClearOutOfStock;
+use App\Services\Actions\ForceOutOfStock;
+use App\Services\Actions\PullStock;
+use App\Services\Reads\ExpiringBatchRow;
+use App\Services\Reads\ExpiringSoon;
+use App\Services\Reads\StockLevels;
+use App\Services\Reads\StockoutCountRow;
+use App\Services\Reads\StockoutsPerMonth;
+use App\Services\Rules\BusinessDay;
+use App\Services\StoreSystem\StockBatchData;
 use Illuminate\Support\Facades\Mail;
 
 beforeEach(function () {

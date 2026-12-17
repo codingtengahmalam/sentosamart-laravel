@@ -5,7 +5,7 @@ namespace App\Http\Requests;
 use App\Enums\ReportCoverageKind;
 use App\Models\Region;
 use App\Models\Store;
-use App\Monitoring\Reads\ReportCoverage;
+use App\Services\Reads\ReportCoverage;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 

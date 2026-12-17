@@ -5,7 +5,7 @@ use App\Enums\PullOutcome;
 use App\Enums\StoreStatus;
 use App\Jobs\PullStoreData;
 use App\Models\Pull;
-use App\Monitoring\Actions\DispatchPullBatch;
+use App\Services\Actions\DispatchPullBatch;
 use Illuminate\Bus\PendingBatch;
 use Illuminate\Support\Facades\Bus;
 

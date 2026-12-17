@@ -2,8 +2,8 @@
 
 use App\Enums\Role;
 use App\Models\User;
-use App\Monitoring\MonitoringRunner;
-use App\Monitoring\Simulator\Simulator;
+use App\Services\MonitoringRunner;
+use App\Services\Simulator\Simulator;
 
 /*
 | Kontrol demo is the Admin's alone (ADR 0005): every other Role gets the Akses ditolak page.

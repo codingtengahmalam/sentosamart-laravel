@@ -3,12 +3,12 @@
 namespace App\Console\Commands;
 
 use App\Models\Store;
-use App\Monitoring\Actions\DueReportResult;
-use App\Monitoring\Actions\LateCheckResult;
-use App\Monitoring\Actions\PullResult;
-use App\Monitoring\MonitoringRun;
-use App\Monitoring\MonitoringRunner;
-use App\Monitoring\Rules\BusinessDay;
+use App\Services\Actions\DueReportResult;
+use App\Services\Actions\LateCheckResult;
+use App\Services\Actions\PullResult;
+use App\Services\MonitoringRun;
+use App\Services\MonitoringRunner;
+use App\Services\Rules\BusinessDay;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;

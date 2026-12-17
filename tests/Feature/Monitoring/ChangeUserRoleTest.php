@@ -4,7 +4,7 @@ use App\Enums\Role;
 use App\Models\Region;
 use App\Models\Store;
 use App\Models\User;
-use App\Monitoring\Actions\ChangeUserRole;
+use App\Services\Actions\ChangeUserRole;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Validation\ValidationException;
 

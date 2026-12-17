@@ -3,7 +3,7 @@
 use App\Enums\Role;
 use App\Models\Region;
 use App\Models\User;
-use App\Monitoring\Rules\DefaultMonitoringFilter;
+use App\Services\Rules\DefaultMonitoringFilter;
 
 /*
 | A user's assignment picks what Ringkasan and Penjualan show first, but never hides other

@@ -59,18 +59,18 @@
         @php
             $comparison = $summary->comparison;
             $days = collect($figures['days']);
-            $dayLabels = $days->keys()->map(fn (string $day): string => Format::date(App\Monitoring\Rules\BusinessDay::start($day)))->all();
+            $dayLabels = $days->keys()->map(fn (string $day): string => Format::date(App\Services\Rules\BusinessDay::start($day)))->all();
 
             $hours = collect($figures['hours']);
             $firstHour = $hours->first(fn ($row) => $row->netSales !== 0 || ($row->weekdayAverage ?? 0) !== 0)?->hour ?? 0;
-            $currentHour = intdiv(App\Monitoring\Rules\BusinessDay::secondsIntoDay($referenceTime), 3600);
+            $currentHour = intdiv(App\Services\Rules\BusinessDay::secondsIntoDay($referenceTime), 3600);
             $shownHours = $hours->filter(fn ($row) => $row->hour >= min($firstHour, $currentHour) && $row->hour <= $currentHour)->values();
             $shownHours = $shownHours->contains(fn ($row) => $row->netSales !== 0 || ($row->weekdayAverage ?? 0) !== 0) ? $shownHours : collect();
             $hasAverage = $shownHours->contains(fn ($row) => $row->weekdayAverage !== null);
 
             $comparisonRows = $this->regionId() === null ? $figures['regions'] : $figures['stores'];
             $alertsTo = $summary->period->today;
-            $alertsFrom = App\Monitoring\Rules\BusinessDay::addDays($alertsTo, 1 - App\Livewire\Monitoring\Summary::LATEST_ALERT_DAYS);
+            $alertsFrom = App\Services\Rules\BusinessDay::addDays($alertsTo, 1 - App\Livewire\Monitoring\Summary::LATEST_ALERT_DAYS);
         @endphp
 
         @if ($summary->lateStoreCount > 0)
@@ -199,7 +199,7 @@
                                     <div class="flex items-center justify-between gap-2">
                                         <x-nb.badge :tone="$alert->kind->tone()">{{ $alert->kind->label() }}</x-nb.badge>
                                         <x-nb.meta>
-                                            <time datetime="{{ $alert->occurredAt->format(DATE_ATOM) }}">{{ App\Monitoring\Rules\BusinessDay::of($alert->occurredAt) === $alertsTo ? Format::time($alert->occurredAt) : Format::date($alert->occurredAt).', '.Format::time($alert->occurredAt) }}</time>
+                                            <time datetime="{{ $alert->occurredAt->format(DATE_ATOM) }}">{{ App\Services\Rules\BusinessDay::of($alert->occurredAt) === $alertsTo ? Format::time($alert->occurredAt) : Format::date($alert->occurredAt).', '.Format::time($alert->occurredAt) }}</time>
                                         </x-nb.meta>
                                     </div>
                                     <span class="font-medium text-content-primary">{{ $alert->headline() }}, {{ $alert->storeName }}</span>

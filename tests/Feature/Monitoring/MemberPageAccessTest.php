@@ -2,7 +2,7 @@
 
 use App\Enums\Role;
 use App\Models\User;
-use App\Monitoring\Rules\BusinessDay;
+use App\Services\Rules\BusinessDay;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Exceptions;
 
