@@ -53,4 +53,14 @@
         </div>
         <p class="text-caption text-content-tertiary">Slot <code class="font-mono">sparkline</code> menampung sparkline dari bagian grafik.</p>
     </x-design-system.example>
+
+    <x-design-system.example label="KPI tile: tone nilai negative, warning, positive, brand">
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <x-nb.kpi-tile label="Produk stok habis" value="27" tone="negative" />
+            <x-nb.kpi-tile label="Toko data telat" value="3" tone="warning" />
+            <x-nb.kpi-tile label="Toko data lengkap" value="139" tone="positive" />
+            <x-nb.kpi-tile label="Member baru" value="1.204" tone="brand" />
+        </div>
+        <p class="text-caption text-content-tertiary">Prop <code class="font-mono">tone</code> mewarnai angka utama; tanpa tone angka memakai content-primary.</p>
+    </x-design-system.example>
 </x-design-system.section>

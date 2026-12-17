@@ -7,14 +7,14 @@ test('the root url redirects to the dashboard and guests end up on login', funct
     $this->get(route('dashboard'))->assertRedirect(route('login'));
 });
 
-test('the dashboard renders inside the shell with Beranda as the current page', function () {
+test('the dashboard renders inside the shell with Ringkasan as the current page', function () {
     $this->actingAs(User::factory()->create());
 
     $response = $this->get(route('dashboard'))->assertOk();
 
     $response->assertSee('Navigasi utama');
     $response->assertSee('Semua angka dalam Rupiah. Zona waktu WIB.');
-    expect($response->getContent())->toMatch('/<a\b[^>]*aria-current="page"[^>]*>(?:(?!<\/a>).)*Beranda/s');
+    expect($response->getContent())->toMatch('/<a\b[^>]*aria-current="page"[^>]*>(?:(?!<\/a>).)*Ringkasan/s');
 });
 
 test('the user menu offers Pengaturan and Keluar', function () {

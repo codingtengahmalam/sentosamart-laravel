@@ -141,6 +141,33 @@ describe('date', function () {
     });
 });
 
+describe('dateRange', function () {
+    it('names a range of days once per shared month and year', function (string $from, string $to, bool $long, string $expected) {
+        expect(Format::dateRange(CarbonImmutable::parse($from, 'Asia/Jakarta'), CarbonImmutable::parse($to, 'Asia/Jakarta'), $long))->toBe($expected);
+    })->with([
+        'one month' => ['2026-12-01', '2026-12-12', true, '1 sampai 12 Desember 2026'],
+        'one month, short' => ['2026-11-19', '2026-11-30', false, '19 sampai 30 Nov 2026'],
+        'two months' => ['2026-09-15', '2026-12-14', true, '15 September sampai 14 Desember 2026'],
+        'two years' => ['2026-12-20', '2027-01-05', false, '20 Des 2026 sampai 5 Jan 2027'],
+        'one day' => ['2026-12-12', '2026-12-12', true, '12 Desember 2026'],
+    ]);
+});
+
+describe('integer', function () {
+    it('formats whole counts with a dot thousands separator and the Unicode minus', function () {
+        expect(Format::integer(14))->toBe('14');
+        expect(Format::integer(12345))->toBe('12.345');
+        expect(Format::integer(-1200))->toBe('−1.200');
+    });
+});
+
+describe('weekday', function () {
+    it('names the WIB weekday', function () {
+        expect(Format::weekday(CarbonImmutable::parse('2026-12-12 10:00:00', 'Asia/Jakarta')))->toBe('Sabtu');
+        expect(Format::weekday(CarbonImmutable::parse('2026-12-14 18:30:00', 'UTC')))->toBe('Selasa');
+    });
+});
+
 describe('percent', function () {
     it('formats shares with a decimal comma', function (int|float $value, int $decimals, string $expected) {
         expect(Format::percent($value, $decimals))->toBe($expected);
@@ -152,5 +179,30 @@ describe('percent', function () {
         [-2, 1, '−2,0%'],
         [-0.04, 1, '0,0%'],
         [33.333, 0, '33%'],
+    ]);
+});
+
+describe('phone', function () {
+    it('groups the digits of a phone number by four', function (string $phone, string $expected) {
+        expect(Format::phone($phone))->toBe($expected);
+    })->with([
+        ['085722106684', '0857 2210 6684'],
+        ['0857-2210-6684', '0857 2210 6684'],
+        ['08121234567', '0812 1234 567'],
+        ['12345', '12345'],
+    ]);
+});
+
+describe('duration', function () {
+    it('writes days, hours and minutes, leaving out the zero parts and seconds', function (int $seconds, string $expected) {
+        expect(Format::duration($seconds))->toBe($expected);
+    })->with([
+        [2 * 3600 + 53 * 60 + 59, '2 jam 53 menit'],
+        [3 * 3600, '3 jam'],
+        [45 * 60, '45 menit'],
+        [30, 'kurang dari 1 menit'],
+        [-60, 'kurang dari 1 menit'],
+        [26 * 3600 + 5 * 60, '1 hari 2 jam'],
+        [3 * 86_400, '3 hari'],
     ]);
 });

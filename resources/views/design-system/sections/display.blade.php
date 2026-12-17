@@ -12,7 +12,7 @@
     ];
 @endphp
 
-<x-design-system.section id="display" title="Tampilan dan state" description="badge, alert, card, meta, table, avatar, skeleton dan empty-state, termasuk galeri state dari desain.">
+<x-design-system.section id="display" title="Tampilan dan state" description="badge, alert, card, meta, table, delta, progress, avatar, skeleton dan empty-state, termasuk galeri state dari desain.">
     <div class="grid gap-6 lg:grid-cols-2">
         <x-nb.card title="Badge" meta="Enam tone untuk status di tabel.">
             <div class="flex flex-wrap gap-2">
@@ -30,6 +30,26 @@
                 <x-nb.avatar name="Dewi Lestari" />
                 <x-nb.avatar name="Bambang Setiawan" :size="40" />
                 <x-nb.avatar initials="RA" />
+            </div>
+        </x-nb.card>
+
+        <x-nb.card title="Delta" meta="Perubahan terhadap pembanding di sel tabel. Tanpa pembanding: tanda pisah.">
+            <div class="flex flex-wrap items-center gap-6 text-body-sm tabular-nums">
+                <x-nb.delta :value="3.1" />
+                <x-nb.delta :value="-24.0" />
+                <x-nb.delta :value="0" />
+                <x-nb.delta :value="-0.9" unit="points" />
+                <x-nb.delta :value="null" />
+            </div>
+        </x-nb.card>
+
+        <x-nb.card title="Progress" meta="role=progressbar dengan aria-valuenow, nilai 0 sampai 100.">
+            <div class="flex flex-col gap-4">
+                <div class="flex flex-col gap-2">
+                    <span class="text-body font-semibold text-content-primary">58 dari 142 toko selesai</span>
+                    <x-nb.progress :value="41" label="Progres tarikan penjualan" />
+                </div>
+                <x-nb.progress :value="100" label="Progres tarikan stok" />
             </div>
         </x-nb.card>
     </div>

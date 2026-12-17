@@ -1,0 +1,217 @@
+<?php
+
+namespace App\Livewire\Admin;
+
+use App\Enums\Role;
+use App\Livewire\Concerns\ShowsActionErrors;
+use App\Models\Region;
+use App\Models\Store;
+use App\Models\User;
+use App\Monitoring\Actions\ChangeUserRole;
+use App\Monitoring\Actions\CreateUser;
+use App\Monitoring\Actions\DisableUser;
+use App\Monitoring\Actions\EnableUser;
+use App\Monitoring\Actions\ResendInvitation;
+use App\Monitoring\Reads\UserList;
+use Carbon\CarbonImmutable;
+use Flux\Flux;
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
+use Livewire\Component;
+
+/**
+ * Pengguna (Nabita screen 08): the Admin creates users with a Role and its assignment, changes
+ * them, disables and enables them, and resends invites. Every change goes through an Action,
+ * which authorizes and validates it.
+ */
+class Users extends Component
+{
+    use ShowsActionErrors;
+
+    /**
+     * The create form, in the "Tambah pengguna" modal.
+     *
+     * @var array{name: string, email: string, role: string, assigned_region_id: int|string|null, assigned_store_id: int|string|null}
+     */
+    public array $newUser = [
+        'name' => '',
+        'email' => '',
+        'role' => 'bi_analyst',
+        'assigned_region_id' => null,
+        'assigned_store_id' => null,
+    ];
+
+    #[Locked]
+    public ?int $selectedUserId = null;
+
+    /**
+     * The selected user's Role and assignment, in the side panel.
+     *
+     * @var array{role: string, assigned_region_id: int|string|null, assigned_store_id: int|string|null}
+     */
+    public array $assignment = [
+        'role' => 'bi_analyst',
+        'assigned_region_id' => null,
+        'assigned_store_id' => null,
+    ];
+
+    public function mount(): void
+    {
+        $this->authorize('viewAny', User::class);
+    }
+
+    /**
+     * @return Collection<int, User>
+     */
+    #[Computed]
+    public function users(): Collection
+    {
+        return app(UserList::class)->handle();
+    }
+
+    #[Computed]
+    public function selectedUser(): ?User
+    {
+        return $this->selectedUserId === null ? null : $this->users->firstWhere('id', $this->selectedUserId);
+    }
+
+    /**
+     * @return Collection<int, Region>
+     */
+    #[Computed]
+    public function regions(): Collection
+    {
+        return Region::query()->orderBy('name')->get(['id', 'name']);
+    }
+
+    /**
+     * Stores a Store Manager can be assigned to: every Store that is not Deactivated.
+     *
+     * @return Collection<int, Store>
+     */
+    #[Computed]
+    public function stores(): Collection
+    {
+        return Store::query()->active()->orderBy('code')->get(['id', 'code', 'name']);
+    }
+
+    public function openCreateModal(): void
+    {
+        $this->reset('newUser');
+        $this->resetErrorBag();
+
+        Flux::modal('create-user')->show();
+    }
+
+    public function createUser(CreateUser $createUser): void
+    {
+        $role = Role::tryFrom($this->newUser['role']);
+
+        $user = $this->withErrorsOn('newUser', fn (): User => $createUser->handle(
+            Auth::user(),
+            $this->newUser['name'],
+            $this->newUser['email'],
+            $this->newUser['role'],
+            $role === Role::RegionalManager ? $this->toId($this->newUser['assigned_region_id']) : null,
+            $role === Role::StoreManager ? $this->toId($this->newUser['assigned_store_id']) : null,
+        ));
+
+        Flux::modal('create-user')->close();
+        $this->reset('newUser');
+        unset($this->users);
+        $this->selectUser($user->id);
+
+        Flux::toast(variant: 'success', text: "{$user->name} dibuat. Undangan dikirim ke {$user->email}.");
+    }
+
+    public function selectUser(int $userId): void
+    {
+        $user = User::query()->findOrFail($userId);
+
+        $this->selectedUserId = $user->id;
+        $this->assignment = [
+            'role' => $user->role->value,
+            'assigned_region_id' => $user->assigned_region_id,
+            'assigned_store_id' => $user->assigned_store_id,
+        ];
+        $this->resetErrorBag();
+        unset($this->selectedUser);
+    }
+
+    public function saveAssignment(ChangeUserRole $changeUserRole): void
+    {
+        $user = $this->selectedUserOrFail();
+        $role = Role::tryFrom($this->assignment['role']);
+
+        $this->withErrorsOn('assignment', fn (): User => $changeUserRole->handle(
+            Auth::user(),
+            $user,
+            $this->assignment['role'],
+            $role === Role::RegionalManager ? $this->toId($this->assignment['assigned_region_id']) : null,
+            $role === Role::StoreManager ? $this->toId($this->assignment['assigned_store_id']) : null,
+        ));
+
+        $this->refreshLists();
+        Flux::toast(variant: 'success', text: "Peran {$user->name} tersimpan.");
+    }
+
+    public function disable(DisableUser $disableUser): void
+    {
+        $user = $this->selectedUserOrFail();
+
+        $disableUser->handle(Auth::user(), $user, CarbonImmutable::now());
+
+        Flux::modal('confirm-disable-user')->close();
+        $this->refreshLists();
+        Flux::toast(variant: 'success', text: "Akses {$user->name} dicabut.");
+    }
+
+    public function enable(EnableUser $enableUser): void
+    {
+        $user = $this->selectedUserOrFail();
+
+        $enableUser->handle(Auth::user(), $user);
+
+        $this->refreshLists();
+        Flux::toast(variant: 'success', text: "Akses {$user->name} aktif kembali.");
+    }
+
+    public function resendInvitation(ResendInvitation $resendInvitation): void
+    {
+        $user = $this->selectedUserOrFail();
+
+        $resendInvitation->handle(Auth::user(), $user);
+
+        Flux::toast(variant: 'success', text: "Undangan baru dikirim ke {$user->email}.");
+    }
+
+    public function render(): View
+    {
+        return view('livewire.admin.users')
+            ->title('Pengguna')
+            ->layoutData([
+                'breadcrumbs' => [
+                    ['label' => 'Back office', 'href' => route('admin.home')],
+                    ['label' => 'Pengguna'],
+                ],
+            ]);
+    }
+
+    private function selectedUserOrFail(): User
+    {
+        return User::query()->findOrFail($this->selectedUserId);
+    }
+
+    private function refreshLists(): void
+    {
+        unset($this->users, $this->selectedUser);
+    }
+
+    private function toId(int|string|null $value): ?int
+    {
+        return $value === null || $value === '' ? null : (int) $value;
+    }
+}

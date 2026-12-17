@@ -48,6 +48,7 @@
                     :name="$user?->name ?? ''"
                     :initials="$user?->initials()"
                     :email="$user?->email"
+                    :role="$user?->role?->label()"
                 />
 
                 <main class="flex w-full max-w-310 flex-col gap-4 p-6">

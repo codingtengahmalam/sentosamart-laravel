@@ -48,10 +48,4 @@
         </x-nb.button>
     </form>
 
-    @if (Route::has('register'))
-        <p class="text-center text-body-sm text-content-secondary">
-            {{ __('Don\'t have an account?') }}
-            <a href="{{ route('register') }}" class="rounded-sm font-semibold text-content-brand underline-offset-3 hover:underline focus-ring" wire:navigate>{{ __('Sign up') }}</a>
-        </p>
-    @endif
 </x-layouts::auth>

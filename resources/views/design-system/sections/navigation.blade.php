@@ -1,4 +1,16 @@
-<x-design-system.section id="navigation" title="Navigasi dan dialog" description="tabs (role=tablist), chip (aria-pressed), breadcrumb, modal (Flux, restyle) dan dropdown (Flux, restyle). Tabs dan chip menyimpan pilihan di luar komponen: wire:model atau x-model.">
+@php
+    use Illuminate\Pagination\LengthAwarePaginator;
+
+    /**
+     * Sample paginators for the pagination example: the first of 50 pages, and a page in the middle.
+     *
+     * @var LengthAwarePaginator<int, int> $firstPage
+     */
+    $firstPage = new LengthAwarePaginator(range(1, 25), 1_234, 25, 1);
+    $middlePage = new LengthAwarePaginator(range(1, 50), 412, 50, 3);
+@endphp
+
+<x-design-system.section id="navigation" title="Navigasi dan dialog" description="tabs (role=tablist), chip (aria-pressed, atau removable), breadcrumb, pagination, modal (Flux, restyle) dan dropdown (Flux, restyle). Tabs dan chip menyimpan pilihan di luar komponen: wire:model atau x-model.">
     <div class="grid gap-6 lg:grid-cols-2">
         <x-nb.card title="Tabs" meta="Alpine x-model mengganti panel.">
             <div x-data="{ tab: 'habis' }" class="flex flex-col gap-4">
@@ -29,6 +41,18 @@
             </div>
         </x-nb.card>
 
+        <x-nb.card title="Chip removable" meta="Pilihan yang bisa dihapus, misalnya penerima laporan. Atribut wire:click atau x-on:click jatuh ke tombol ×.">
+            <ul x-data="{ recipients: ['Dewi Lestari', 'Bambang Setiawan', 'Rina Ayu'] }" class="flex flex-wrap gap-2" aria-label="Penerima terpilih">
+                <template x-for="recipient in recipients" x-bind:key="recipient">
+                    <li>
+                        <x-nb.chip removable remove-label="Hapus dari penerima" x-bind:aria-label="`Hapus ${recipient} dari penerima`" x-on:click="recipients = recipients.filter((name) => name !== recipient)">
+                            <span x-text="recipient"></span>
+                        </x-nb.chip>
+                    </li>
+                </template>
+            </ul>
+        </x-nb.card>
+
         <x-nb.card title="Breadcrumb" meta="Drill-down: setiap level kecuali yang aktif adalah tautan.">
             <x-nb.breadcrumb label="Jejak drill-down" :items="[
                 ['label' => 'Semua wilayah', 'href' => '#navigation'],
@@ -36,6 +60,11 @@
                 ['label' => 'SM Bekasi Timur'],
             ]" />
             <x-nb.breadcrumb :items="[['label' => 'Monitoring', 'href' => '#navigation'], ['label' => 'Ringkasan']]" />
+        </x-nb.card>
+
+        <x-nb.card title="Pagination" meta="Sebelumnya dan berikutnya untuk daftar Livewire (previousPage, nextPage). Tidak tampil kalau hanya satu halaman." class="lg:col-span-2">
+            <x-nb.pagination :paginator="$firstPage" label="Halaman member tidak aktif" noun="member" />
+            <x-nb.pagination :paginator="$middlePage" label="Halaman riwayat alert" noun="alert" />
         </x-nb.card>
 
         <x-nb.card title="Modal dan dropdown" meta="Modal menjebak fokus dan tertutup dengan Escape atau klik latar.">

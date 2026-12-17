@@ -136,6 +136,60 @@ final class Format
     }
 
     /**
+     * A whole count in full: "12.345".
+     */
+    public static function integer(int $value): string
+    {
+        return self::sign($value).self::number(abs($value));
+    }
+
+    /**
+     * A length of time, to the minute: "2 jam 53 menit", "45 menit"; from a day on, days and
+     * hours: "1 hari 2 jam". Under a minute: "kurang dari 1 menit".
+     */
+    public static function duration(int $seconds): string
+    {
+        $minutes = intdiv(max(0, $seconds), 60);
+
+        if ($minutes === 0) {
+            return 'kurang dari 1 menit';
+        }
+
+        $days = intdiv($minutes, 1440);
+        $hours = intdiv($minutes % 1440, 60);
+        $parts = $days > 0
+            ? [[$days, 'hari'], [$hours, 'jam']]
+            : [[$hours, 'jam'], [$minutes % 60, 'menit']];
+
+        return collect($parts)
+            ->filter(fn (array $part): bool => $part[0] > 0)
+            ->map(fn (array $part): string => self::number($part[0]).' '.$part[1])
+            ->implode(' ');
+    }
+
+    /**
+     * A phone number's digits in groups of four: "0857 2210 6684". Fewer than 8 digits stay as given.
+     */
+    public static function phone(string $phone): string
+    {
+        $digits = (string) preg_replace('/\D/', '', $phone);
+
+        if (strlen($digits) < 8) {
+            return $phone;
+        }
+
+        return implode(' ', str_split($digits, 4));
+    }
+
+    /**
+     * The WIB weekday name: "Sabtu".
+     */
+    public static function weekday(DateTimeInterface $moment): string
+    {
+        return self::DAYS[self::inJakarta($moment)->dayOfWeekIso];
+    }
+
+    /**
      * Time of day in WIB: "23.45 WIB".
      */
     public static function time(DateTimeInterface $moment): string
@@ -156,6 +210,36 @@ final class Format
         }
 
         return self::DAYS[$local->dayOfWeekIso].', '.$local->day.' '.self::MONTHS[$month].' '.$local->year;
+    }
+
+    /**
+     * A range of days in WIB, naming a shared month and year once: "1 sampai 12 Desember 2026",
+     * "15 September sampai 14 Desember 2026", "20 Des 2026 sampai 5 Jan 2027" (short), or one
+     * date when both are the same day.
+     */
+    public static function dateRange(DateTimeInterface $from, DateTimeInterface $to, bool $long = true): string
+    {
+        $start = self::inJakarta($from);
+        $end = self::inJakarta($to);
+        $months = $long ? self::MONTHS : self::MONTHS_SHORT;
+        $last = $end->day.' '.$months[$end->month - 1].' '.$end->year;
+
+        return match (true) {
+            $start->isSameDay($end) => $last,
+            $start->isSameMonth($end) => $start->day.' sampai '.$last,
+            $start->year === $end->year => $start->day.' '.$months[$start->month - 1].' sampai '.$last,
+            default => $start->day.' '.$months[$start->month - 1].' '.$start->year.' sampai '.$last,
+        };
+    }
+
+    /**
+     * Month and year in WIB: "Des 2026".
+     */
+    public static function month(DateTimeInterface $moment): string
+    {
+        $local = self::inJakarta($moment);
+
+        return self::MONTHS_SHORT[$local->month - 1].' '.$local->year;
     }
 
     /**

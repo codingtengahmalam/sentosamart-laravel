@@ -6,6 +6,7 @@
     'delta' => null,
     'unit' => 'percent',
     'comparison' => null,
+    'tone' => null,
 ])
 
 @php
@@ -18,7 +19,16 @@
 
 <div {{ $attributes->class('flex min-w-0 flex-col gap-2 rounded-lg border border-stroke-primary bg-surface-primary p-4') }}>
     <span class="text-body-sm font-medium text-content-secondary">{{ $label }}</span>
-    <span class="text-heading-xl tracking-heading text-content-primary tabular-nums">{{ $value }}</span>
+    <span @class([
+        'text-heading-xl tracking-heading tabular-nums',
+        match ($tone) {
+            'negative' => 'text-negative-fg',
+            'warning' => 'text-warning-fg',
+            'positive' => 'text-positive-fg',
+            'brand' => 'text-content-brand',
+            default => 'text-content-primary',
+        },
+    ])>{{ $value }}</span>
 
     @if ($direction)
         <span

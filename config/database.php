@@ -97,6 +97,8 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            // timestampTz values come back in WIB, the app's timezone (ADR 0004).
+            'timezone' => 'Asia/Jakarta',
         ],
 
         'sqlsrv' => [

@@ -90,13 +90,16 @@ return [
     | generating more password reset tokens. This prevents the user from
     | quickly generating a very large amount of password reset tokens.
     |
+    | A new user's invite is a password-reset link, so tokens last 3 days:
+    | long enough for someone to open their invite.
+    |
     */
 
     'passwords' => [
         'users' => [
             'provider' => 'users',
             'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
-            'expire' => 60,
+            'expire' => 3 * 24 * 60,
             'throttle' => 60,
         ],
     ],
