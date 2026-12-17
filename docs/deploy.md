@@ -10,9 +10,9 @@ The app runs as five containers from `compose.production.yaml`:
 | `postgres` | PostgreSQL 17, its data on the `pgdata` volume. |
 | `gotenberg` | Gotenberg 8, which prints the PDF Reports. |
 
-`app`, `worker` and `scheduler` run the same image, built from this repository with the compiled assets. Migrations run only in `app`. Seeding is a separate command you run once.
+`app`, `worker` and `scheduler` run the same image, with the compiled assets. GitHub Actions builds it from `Dockerfile` on every push to `main` (`.github/workflows/docker-publish.yml`) and pushes it to GHCR as `ghcr.io/codingtengahmalam/sentosamart-laravel/app`, tagged `latest` and `sha-<short sha>`. The VPS only pulls it. Migrations run only in `app`. Seeding is a separate command you run once.
 
-All commands below run from the repository folder on the VPS. To shorten them, define:
+The VPS needs two files from this repository, `compose.production.yaml` and `deploy.env` (from `deploy.env.example`), in one folder. All commands below run from that folder. To shorten them, define:
 
 ```bash
 alias dc='docker compose -f compose.production.yaml --env-file deploy.env'
@@ -24,16 +24,22 @@ alias dc='docker compose -f compose.production.yaml --env-file deploy.env'
 
 - Docker Engine with the compose plugin (`docker compose version`).
 - 2 vCPUs, 4 GB RAM (Gotenberg's Chromium takes about 1 GB) and 20 GB disk.
-- Outbound internet: the build downloads Composer and npm packages and the Inter font; the app sends email through Resend.
+- Outbound internet: it pulls the images from GHCR and Docker Hub; the app sends email through Resend.
+- Read access to the image. The repository is private, so its GHCR package is too: log in once with a GitHub personal access token (classic) that has only the `read:packages` scope:
+
+  ```bash
+  echo "<token>" | docker login ghcr.io -u <github-username> --password-stdin
+  ```
+
 - A reverse proxy for HTTPS, such as Caddy or nginx. The app listens on `127.0.0.1:8080` by default.
 
 ## First deploy
 
-1. Get the code:
+1. Make a folder on the VPS and copy `compose.production.yaml` and `deploy.env.example` from this repository into it:
 
    ```bash
-   git clone https://github.com/codingtengahmalam/sentosamart-laravel.git
-   cd sentosamart-laravel
+   mkdir -p ~/sentosamart && cd ~/sentosamart
+   # from your machine: scp compose.production.yaml deploy.env.example vps:~/sentosamart/
    ```
 
 2. Write the settings. Every variable is described in `deploy.env.example`.
@@ -52,10 +58,11 @@ alias dc='docker compose -f compose.production.yaml --env-file deploy.env'
 
    `deploy.env` is git-ignored. Never commit it.
 
-3. Build and start. The first start creates the database and applies every migration.
+3. Pull and start. The first start creates the database and applies every migration.
 
    ```bash
-   dc up -d --build
+   dc pull
+   dc up -d
    dc ps          # wait until every service is "healthy"
    dc logs app    # shows the migrations and "php artisan optimize"
    ```
@@ -98,6 +105,7 @@ dc up -d --force-recreate app worker scheduler
 | Simulator | `SIMULATOR_ENABLED`, `SIMULATOR_ACCESS_TOKEN` | Serves the simulated Store Systems at `/api/sim/stores/...` and shows the scenario panels on Kontrol demo (ADR 0002). |
 | Store Systems | `STORE_SYSTEM_DRIVER` | Keep `http`: each Store is pulled from its Store System address. |
 | Host port | `APP_BIND`, `APP_PORT` | Keep `127.0.0.1` behind the reverse proxy. |
+| Image | `IMAGE_TAG`, `IMAGE` | `latest` follows `main`. A `sha-<short sha>` tag pins one build (see [Updating](#updating)). |
 | HTTPS cookies | `SESSION_SECURE_COOKIE` | `true` behind HTTPS. Set `false` only to try the app over plain `http://`. |
 
 ### Live and demo mode
@@ -130,14 +138,20 @@ Then `sudo systemctl reload caddy`. The app trusts the proxy's `X-Forwarded-*` h
 
 ## Updating
 
+Merging into `main` builds a new image (the **Actions** tab shows the run). Once it is done:
+
 ```bash
-git pull
-dc up -d --build     # rebuilds the image; the app migrates as it starts
+dc pull              # the new latest image
+dc up -d             # recreates app, worker and scheduler; the app migrates as it starts
 dc ps                # wait until every service is "healthy"
 docker image prune -f
 ```
 
-The worker finishes its running job before it stops. The database keeps its data across rebuilds and restarts: it lives on the `sentosamart-prod_pgdata` volume. `dc down` keeps the volume; `dc down -v` deletes it and every record in it.
+When `compose.production.yaml` or `deploy.env.example` changed in that merge, copy the new compose file to the VPS and add any new setting to `deploy.env` first.
+
+To roll back, or to pin a build, set `IMAGE_TAG` in `deploy.env` to its `sha-<short sha>` tag (listed on the package's page on GitHub), then `dc pull && dc up -d`. Migrations are not rolled back: a build older than the database's last migration may not run against it.
+
+The worker finishes its running job before it stops. The database keeps its data across updates and restarts: it lives on the `sentosamart-prod_pgdata` volume. `dc down` keeps the volume; `dc down -v` deletes it and every record in it.
 
 ## Logs
 
@@ -201,4 +215,5 @@ To back up every night, add a cron line that runs the dump command from the repo
 - **Login fails right after submitting.** `SESSION_SECURE_COOKIE=true` needs HTTPS; open the app through the reverse proxy.
 - **The PDF fails.** Check `dc ps gotenberg` and `dc logs gotenberg`.
 - **The demo Stores' Pulls fail with 401 or 404.** `SIMULATOR_ENABLED` is off, or the Stores were seeded with another `SIMULATOR_ACCESS_TOKEN`; change the token per Store under **Toko dan wilayah**.
-- **Building behind a TLS-intercepting proxy.** Set `PHP_IMAGE` and `NODE_IMAGE` in `deploy.env` to images that trust the proxy's CA.
+- **`dc pull` says `denied` or `unauthorized`.** The VPS is not logged in to GHCR, or the token lacks `read:packages`; see [What the host needs](#what-the-host-needs).
+- **`dc pull` says `manifest unknown`.** No build has pushed that tag yet: check the **Actions** run on `main`, or `IMAGE_TAG` in `deploy.env`.

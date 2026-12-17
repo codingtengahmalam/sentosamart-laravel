@@ -65,7 +65,7 @@ An Admin runs the same Actions from **Kontrol demo** (`/control`): the sales, st
 
 ## Deploying
 
-Production runs on one host with docker compose: the app, a queue worker and the scheduler from one image built from this repository, PostgreSQL 17 and Gotenberg (`compose.production.yaml`, settings in `deploy.env`). See [docs/deploy.md](docs/deploy.md).
+Production runs on one host with docker compose: the app, a queue worker and the scheduler from one image, PostgreSQL 17 and Gotenberg (`compose.production.yaml`, settings in `deploy.env`). GitHub Actions builds the image on every push to `main` and pushes it to GHCR; the host pulls it. See [docs/deploy.md](docs/deploy.md).
 
 ## Tests
 

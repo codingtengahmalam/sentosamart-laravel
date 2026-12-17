@@ -1,20 +1,18 @@
-# Production: the app, its queue worker and its scheduler (one image built from
-# this repository), PostgreSQL 17 and Gotenberg on one host (ADR 0005: live mode
-# runs the scheduler and a worker). Settings come from deploy.env; see
-# docs/deploy.md.
+# Production: the app, its queue worker and its scheduler (one image, built by
+# GitHub Actions on every push to main and pulled from GHCR), PostgreSQL 17 and
+# Gotenberg on one host (ADR 0005: live mode runs the scheduler and a worker).
+# Settings come from deploy.env; see docs/deploy.md. HTTPS is up to a reverse
+# proxy in front of the app's port.
 #
-#   docker compose -f compose.production.yaml --env-file deploy.env up -d --build
+#   docker compose -f compose.production.yaml --env-file deploy.env pull
+#   docker compose -f compose.production.yaml --env-file deploy.env up -d
 name: sentosamart-prod
 
 # The Laravel services share the image, the settings and these fixed values,
 # which wire them to the other containers.
 x-laravel: &laravel
-  build:
-    context: .
-    args:
-      PHP_IMAGE: ${PHP_IMAGE:-serversideup/php:8.3-fpm-nginx}
-      NODE_IMAGE: ${NODE_IMAGE:-node:22-bookworm-slim}
-  image: sentosamart-laravel:${IMAGE_TAG:-latest}
+  # .github/workflows/docker-publish.yml pushes latest and sha-<short sha>.
+  image: ${IMAGE:-ghcr.io/codingtengahmalam/sentosamart-laravel/app}:${IMAGE_TAG:-latest}
   restart: unless-stopped
   env_file: deploy.env
   environment: &laravel-environment

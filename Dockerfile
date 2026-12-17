@@ -1,8 +1,10 @@
 # Production image of the Sentosa Mart monitoring app: one image for the web
 # app (nginx + PHP-FPM), the queue worker and the scheduler
-# (compose.production.yaml, docs/deploy.md).
+# (compose.production.yaml, docs/deploy.md). GitHub Actions builds it on every
+# push to main and pushes it to GHCR (.github/workflows/docker-publish.yml).
+# To build it by hand:
 #
-#   docker compose -f compose.production.yaml --env-file deploy.env build
+#   docker build -t ghcr.io/codingtengahmalam/sentosamart-laravel/app:latest .
 #
 # PHP_IMAGE and NODE_IMAGE can point at a mirror or at a base that trusts your
 # network's CA.
