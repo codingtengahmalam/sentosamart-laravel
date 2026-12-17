@@ -35,8 +35,8 @@ beforeEach(function () {
 
 dataset('scheduled report pages', [
     'jadwal laporan' => ['scheduled-reports.index', []],
-    'jadwal baru' => ['scheduled-reports.index', ['jadwal' => 'baru']],
-    'ubah jadwal' => ['scheduled-reports.index', ['jadwal' => 'first']],
+    'jadwal baru' => ['scheduled-reports.index', ['schedule' => 'new']],
+    'ubah jadwal' => ['scheduled-reports.index', ['schedule' => 'first']],
     'riwayat pengiriman' => ['report-deliveries.index', []],
     'riwayat pengiriman, halaman 2' => ['report-deliveries.index', ['page' => 2]],
 ]);

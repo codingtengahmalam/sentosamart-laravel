@@ -93,7 +93,7 @@
                 @php($scheduledReports = $this->scheduledReports)
                 <x-nb.card title="Laporan terjadwal">
                     <x-slot:actions>
-                        <x-nb.button variant="secondary" size="sm" :href="route('scheduled-reports.index', ['jadwal' => 'baru'])" wire:navigate>
+                        <x-nb.button variant="secondary" size="sm" :href="route('scheduled-reports.index', ['schedule' => 'new'])" wire:navigate>
                             <x-nb.icon name="plus" :size="14" />
                             Jadwal baru
                         </x-nb.button>
@@ -117,7 +117,7 @@
                                 @php($nextRun = $scheduled->nextRunAt($now))
                                 <x-nb.table.tr wire:key="scheduled-{{ $scheduled->id }}">
                                     <x-nb.table.th scope="row">
-                                        <a href="{{ route('scheduled-reports.index', ['jadwal' => $scheduled->id]) }}" wire:navigate class="rounded-sm font-semibold text-content-primary hover:text-content-brand focus-ring">{{ $scheduled->name }}</a>
+                                        <a href="{{ route('scheduled-reports.index', ['schedule' => $scheduled->id]) }}" wire:navigate class="rounded-sm font-semibold text-content-primary hover:text-content-brand focus-ring">{{ $scheduled->name }}</a>
                                     </x-nb.table.th>
                                     <x-nb.table.td class="whitespace-nowrap">{{ $scheduled->frequency->scheduleLabel() }}</x-nb.table.td>
                                     <x-nb.table.td>{{ $scheduled->coverage()->label() }}</x-nb.table.td>

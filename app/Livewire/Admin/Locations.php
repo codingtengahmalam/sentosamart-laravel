@@ -33,8 +33,8 @@ class Locations extends Component
 {
     use ShowsActionErrors;
 
-    #[Url(except: 'toko')]
-    public string $tab = 'toko';
+    #[Url(except: 'stores')]
+    public string $tab = 'stores';
 
     #[Locked]
     public ?int $editingRegionId = null;
@@ -68,8 +68,8 @@ class Locations extends Component
     {
         $this->authorize('manage-locations');
 
-        if (! in_array($this->tab, ['toko', 'wilayah'], true)) {
-            $this->tab = 'toko';
+        if (! in_array($this->tab, ['stores', 'regions'], true)) {
+            $this->tab = 'stores';
         }
     }
 

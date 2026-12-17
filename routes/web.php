@@ -23,49 +23,49 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::livewire('dashboard', Summary::class)
         ->middleware('can:view-monitoring')
         ->name('dashboard');
-    Route::livewire('penjualan', Sales::class)
+    Route::livewire('sales', Sales::class)
         ->middleware('can:view-monitoring')
         ->name('sales.index');
-    Route::livewire('stok', Stock::class)
+    Route::livewire('stock', Stock::class)
         ->middleware('can:view-monitoring')
         ->name('stock.index');
-    Route::livewire('member', Members::class)
+    Route::livewire('members', Members::class)
         ->middleware('can:view-monitoring')
         ->name('members.index');
-    Route::livewire('alert', Alerts::class)
+    Route::livewire('alerts', Alerts::class)
         ->middleware('can:view-monitoring')
         ->name('alerts.index');
-    Route::livewire('status-data', DataStatus::class)
+    Route::livewire('data-status', DataStatus::class)
         ->middleware('can:view-monitoring')
         ->name('data-status.index');
 
-    Route::livewire('laporan', Reports::class)
+    Route::livewire('reports', Reports::class)
         ->middleware('can:download-reports')
         ->name('reports.index');
-    Route::get('laporan/unduh', ReportDownloadController::class)
+    Route::get('reports/download', ReportDownloadController::class)
         ->middleware('can:download-reports')
         ->name('reports.download');
-    Route::livewire('laporan/jadwal', ScheduledReports::class)
+    Route::livewire('reports/scheduled', ScheduledReports::class)
         ->middleware('can:manage-scheduled-reports')
         ->name('scheduled-reports.index');
-    Route::livewire('laporan/riwayat', ReportDeliveries::class)
+    Route::livewire('reports/deliveries', ReportDeliveries::class)
         ->middleware('can:view-report-deliveries')
         ->name('report-deliveries.index');
 
-    Route::get('ekspor/{table}', ExportController::class)
+    Route::get('exports/{table}', ExportController::class)
         ->middleware('can:export')
         ->name('exports.download');
 
     Route::livewire('admin', AdminHome::class)
         ->middleware('can:view-admin-home')
         ->name('admin.home');
-    Route::livewire('admin/pengguna', AdminUsers::class)
+    Route::livewire('admin/users', AdminUsers::class)
         ->middleware('can:manage-users')
         ->name('admin.users');
-    Route::livewire('admin/toko-dan-wilayah', AdminLocations::class)
+    Route::livewire('admin/locations', AdminLocations::class)
         ->middleware('can:manage-locations')
         ->name('admin.locations');
-    Route::livewire('kontrol', Control::class)
+    Route::livewire('control', Control::class)
         ->middleware('can:use-control-page')
         ->name('control.index');
 });

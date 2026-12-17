@@ -34,12 +34,12 @@ class Stock extends Component
     /** The tabs, by their name in the URL. */
     public const array TABS = [
         'level' => 'Level stok',
-        'kedaluwarsa' => 'Kedaluwarsa dalam 7 hari',
-        'per-bulan' => 'Kejadian stockout per bulan',
+        'expiring-soon' => 'Kedaluwarsa dalam 7 hari',
+        'per-month' => 'Kejadian stockout per bulan',
     ];
 
     /** The rows of the Stockouts per month table, by their `per` filter value. */
-    public const array PER = ['wilayah' => 'Per wilayah', 'toko' => 'Per toko'];
+    public const array PER = ['region' => 'Per wilayah', 'store' => 'Per toko'];
 
     /** Months shown by default in the Stockouts per month tab, the current one included. */
     private const int DEFAULT_MONTHS = 4;
@@ -58,8 +58,8 @@ class Stock extends Component
     #[Url(as: 'to_month', history: true, except: '')]
     public string $toMonth = '';
 
-    #[Url(history: true, except: 'wilayah')]
-    public string $per = 'wilayah';
+    #[Url(history: true, except: 'region')]
+    public string $per = 'region';
 
     public function mount(): void
     {
@@ -70,7 +70,7 @@ class Stock extends Component
         }
 
         if (! array_key_exists($this->per, self::PER)) {
-            $this->per = 'wilayah';
+            $this->per = 'region';
         }
 
         $months = array_keys($this->selectableMonths());
@@ -102,7 +102,7 @@ class Stock extends Component
             'tab' => $this->tab === 'level' ? '' : $this->tab,
             'from_month' => $this->fromMonth,
             'to_month' => $this->toMonth,
-            'per' => $this->per === 'wilayah' ? '' : $this->per,
+            'per' => $this->per === 'region' ? '' : $this->per,
         ], fn (string $value): bool => $value !== '');
     }
 
@@ -140,7 +140,7 @@ class Stock extends Component
     public function updatedPer(): void
     {
         if (! array_key_exists($this->per, self::PER)) {
-            $this->per = 'wilayah';
+            $this->per = 'region';
         }
     }
 
@@ -239,7 +239,7 @@ class Stock extends Component
         $levels = app(StockLevels::class)->handle($this->regionId(), $this->storeId());
         $expiring = app(ExpiringSoon::class)->handle($today, $this->regionId(), $this->storeId());
         $recentStockouts = app(StockoutsPerMonth::class)->handle(self::addMonths($currentMonth, -1), $currentMonth, $this->regionId(), $this->storeId());
-        $perMonth = $this->tab === 'per-bulan'
+        $perMonth = $this->tab === 'per-month'
             ? app(StockoutsPerMonth::class)->handle($fromMonth, $toMonth, $this->regionId(), $this->storeId())
             : null;
 

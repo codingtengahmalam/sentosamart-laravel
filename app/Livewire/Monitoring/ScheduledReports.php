@@ -31,17 +31,17 @@ use Livewire\Component;
  * "Jadwal laporan baru" form to create or change one: name, frequency, Report Coverage,
  * recipients among the active users, and whether it is active. Every change goes through an
  * Action (Create/Update/DeleteScheduledReport), which authorizes and validates it. The form
- * lives in the URL (`?jadwal=baru` or `?jadwal={id}`), so it can be linked from Laporan. The
+ * lives in the URL (`?schedule=new` or `?schedule={id}`), so it can be linked from Laporan. The
  * list and the form share one page, so the breadcrumb stays on "Jadwal laporan".
  */
 class ScheduledReports extends Component
 {
     use ShowsActionErrors;
 
-    public const string NEW = 'baru';
+    public const string NEW = 'new';
 
-    /** '' for the list, "baru" for a new Scheduled Report, or the id of the one being changed. */
-    #[Url(as: 'jadwal', history: true, except: '')]
+    /** '' for the list, "new" for a new Scheduled Report, or the id of the one being changed. */
+    #[Url(as: 'schedule', history: true, except: '')]
     public string $editing = '';
 
     /**
@@ -239,7 +239,7 @@ class ScheduledReports extends Component
     }
 
     /**
-     * Opens the form the URL asks for: an empty one for "baru", the Scheduled Report's for its
+     * Opens the form the URL asks for: an empty one for "new", the Scheduled Report's for its
      * id, or the list for anything else.
      */
     private function openFromUrl(): void

@@ -28,25 +28,25 @@ use Illuminate\Validation\Rule;
  * - `from`, `to`: Business Days (Y-m-d), both included; today when left out (sales, Member
  *   Share, Alerts);
  * - `from_month`, `to_month`: months (Y-m), the current one when left out, and `per`
- *   (`toko` or `wilayah`) for Stockouts per month;
+ *   (`store` or `region`) for Stockouts per month;
  * - `search` for the Inactive Member list, `kind` (an AlertKind value) for the Alerts;
  * - `status` (a StoreDataStatus value) for Status data toko, as of now;
  * - none for the Report Delivery history, which only the BI Lead may download (ability()).
  */
 enum ExportTable: string
 {
-    case SalesByRegion = 'penjualan-per-wilayah';
-    case SalesByStore = 'penjualan-per-toko';
-    case SalesByProduct = 'penjualan-per-produk';
-    case StockLevels = 'level-stok';
-    case ExpiringSoon = 'kedaluwarsa';
-    case StockoutsPerMonth = 'stockout-per-bulan';
-    case MembersByHomeStore = 'member-per-toko';
-    case MemberShare = 'porsi-member';
-    case InactiveMembers = 'member-tidak-aktif';
-    case AlertHistory = 'alert';
-    case DataStatus = 'status-data-toko';
-    case ReportDeliveries = 'riwayat-pengiriman';
+    case SalesByRegion = 'sales-by-region';
+    case SalesByStore = 'sales-by-store';
+    case SalesByProduct = 'sales-by-product';
+    case StockLevels = 'stock-levels';
+    case ExpiringSoon = 'expiring-soon';
+    case StockoutsPerMonth = 'stockouts-per-month';
+    case MembersByHomeStore = 'members-by-home-store';
+    case MemberShare = 'member-share';
+    case InactiveMembers = 'inactive-members';
+    case AlertHistory = 'alert-history';
+    case DataStatus = 'data-status';
+    case ReportDeliveries = 'report-deliveries';
 
     /**
      * The ability a user needs to download the table besides `export`, as its screen needs:
@@ -84,7 +84,7 @@ enum ExportTable: string
                 ...$location,
                 'from_month' => ['nullable', 'date_format:Y-m'],
                 'to_month' => ['nullable', 'date_format:Y-m', 'after_or_equal:from_month'],
-                'per' => ['nullable', Rule::in(['toko', 'wilayah'])],
+                'per' => ['nullable', Rule::in(['store', 'region'])],
             ],
             self::InactiveMembers => [...$location, 'search' => ['nullable', 'string', 'max:100']],
             self::AlertHistory => [...$days, 'kind' => ['nullable', Rule::enum(AlertKind::class)]],
@@ -121,7 +121,7 @@ enum ExportTable: string
                 $filters['to_month'] ?? $filters['from_month'] ?? $month,
                 $regionId,
                 $storeId,
-                perRegion: ($filters['per'] ?? 'toko') === 'wilayah',
+                perRegion: ($filters['per'] ?? 'store') === 'region',
             ),
             self::MembersByHomeStore => new MembersByHomeStoreExport($today, $regionId, $storeId),
             self::MemberShare => new MemberShareExport($from, $to, $regionId, $storeId),

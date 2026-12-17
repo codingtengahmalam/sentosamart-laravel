@@ -37,7 +37,7 @@
         @endcan
 
         @can('manage-locations')
-            <x-nb.action-tile tone="info" :value="Format::integer($overview->regionCount)" :href="route('admin.locations', ['tab' => 'wilayah'])" link="Kelola wilayah">
+            <x-nb.action-tile tone="info" :value="Format::integer($overview->regionCount)" :href="route('admin.locations', ['tab' => 'regions'])" link="Kelola wilayah">
                 Wilayah · buat dan ganti nama wilayah
             </x-nb.action-tile>
 

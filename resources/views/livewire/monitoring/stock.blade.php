@@ -111,13 +111,13 @@
                 <x-nb.tabs wire:model.live="tab" :value="$tab" aria-label="Tampilan stok">
                     @foreach (Stock::TABS as $name => $label)
                         <x-nb.tabs.tab :name="$name" :id="'tab-'.$name" aria-controls="panel-stock">
-                            {{ $label }}{{ $name === 'kedaluwarsa' ? ' ('.Format::integer($overview['expiringBatches']).')' : '' }}
+                            {{ $label }}{{ $name === 'expiring-soon' ? ' ('.Format::integer($overview['expiringBatches']).')' : '' }}
                         </x-nb.tabs.tab>
                     @endforeach
                 </x-nb.tabs>
 
                 <div id="panel-stock" role="tabpanel" aria-labelledby="tab-{{ $tab }}" class="flex flex-col gap-4">
-                    @if ($tab === 'kedaluwarsa')
+                    @if ($tab === 'expiring-soon')
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <x-nb.meta>Batch dengan stok yang kedaluwarsa {{ Format::date(BusinessDay::start($today)) }} sampai {{ Format::date(BusinessDay::start(BusinessDay::addDays($today, ExpiringSoon::DAYS))) }}{{ $place ? ' · '.$place : '' }}</x-nb.meta>
                             <x-monitoring.export-buttons :links="$this->exportLinks(ExportTable::ExpiringSoon, $location)" />
@@ -158,10 +158,10 @@
                                 @endforeach
                             </x-nb.table>
                         @endif
-                    @elseif ($tab === 'per-bulan')
+                    @elseif ($tab === 'per-month')
                         @php
                             $perMonth = $figures['perMonth'];
-                            $rows = $per === 'toko' ? $perMonth->stores : $perMonth->regions;
+                            $rows = $per === 'store' ? $perMonth->stores : $perMonth->regions;
                         @endphp
 
                         <div class="flex flex-wrap items-end justify-between gap-3">
@@ -192,7 +192,7 @@
                         <x-nb.table :min-width="160 + 96 * (count($perMonth->months) + 1)" :caption="'Kejadian stockout '.strtolower(Stock::PER[$per])">
                             <x-slot:head>
                                 <tr>
-                                    <x-nb.table.th>{{ $per === 'toko' ? 'Toko' : 'Wilayah' }}</x-nb.table.th>
+                                    <x-nb.table.th>{{ $per === 'store' ? 'Toko' : 'Wilayah' }}</x-nb.table.th>
                                     @foreach ($perMonth->months as $month)
                                         <x-nb.table.th numeric>{{ Stock::monthLabel($month) }}{{ $month === $currentMonth ? ' (berjalan)' : '' }}</x-nb.table.th>
                                     @endforeach

@@ -31,8 +31,8 @@ test('an active pattern matches child routes', function () {
 test('items whose visibility rule fails are not rendered', function () {
     $html = renderSidebar([
         ['label' => 'Beranda', 'route' => 'dashboard'],
-        ['label' => 'Pengguna', 'href' => '/pengguna', 'visible' => fn ($user): bool => false],
-        ['label' => 'Katalog produk', 'href' => '/katalog', 'visible' => fn ($user): bool => true],
+        ['label' => 'Pengguna', 'href' => '/users', 'visible' => fn ($user): bool => false],
+        ['label' => 'Katalog produk', 'href' => '/catalog', 'visible' => fn ($user): bool => true],
     ]);
 
     expect($html)->toContain('Katalog produk')->not->toContain('Pengguna');
@@ -50,9 +50,9 @@ test('items for routes that do not exist are not rendered', function () {
 test('count pills render next to their item', function () {
     $html = renderSidebar([
         ['label' => 'Monitoring', 'icon' => 'chart-line', 'children' => [
-            ['label' => 'Stok', 'href' => '/stok', 'count' => 27],
-            ['label' => 'Alert', 'href' => '/alert', 'count' => 7],
-            ['label' => 'Laporan', 'href' => '/laporan'],
+            ['label' => 'Stok', 'href' => '/stock', 'count' => 27],
+            ['label' => 'Alert', 'href' => '/alerts', 'count' => 7],
+            ['label' => 'Laporan', 'href' => '/reports'],
         ]],
     ]);
 
@@ -74,7 +74,7 @@ test('a group with the current page starts expanded', function () {
 test('a collapsed group renders its toggle as collapsed', function () {
     $html = renderSidebar([
         ['label' => 'Monitoring', 'open' => false, 'children' => [
-            ['label' => 'Stok', 'href' => '/stok'],
+            ['label' => 'Stok', 'href' => '/stock'],
         ]],
     ]);
 

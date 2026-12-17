@@ -50,7 +50,7 @@ When the app is served by a single-process server, `STORE_SYSTEM_DRIVER=simulato
 
 ### Kontrol demo
 
-An Admin runs the same Actions from **Kontrol demo** (`/kontrol`): the sales, stock and Member Pulls and the late-store check. The page and `monitoring:run` share one path (`App\Services\MonitoringRunner`), so both record the same results.
+An Admin runs the same Actions from **Kontrol demo** (`/control`): the sales, stock and Member Pulls and the late-store check. The page and `monitoring:run` share one path (`App\Services\MonitoringRunner`), so both record the same results.
 
 - **One Store** runs at once and shows its result.
 - **Every Store** dispatches a job batch of one Pull per Store; the page polls the batch and shows each Store's result (berhasil, gagal with the error, dilewati, terkunci). Jobs only run with a queue worker, so keep one running while you demo:

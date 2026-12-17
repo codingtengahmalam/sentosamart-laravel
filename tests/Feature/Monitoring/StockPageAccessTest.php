@@ -21,14 +21,14 @@ test('every role can open every tab of Stok at every location', function (Role $
     $month = substr(BusinessDay::of(CarbonImmutable::now()), 0, 7);
     $this->actingAs(User::factory()->withRole($role)->create());
 
-    foreach (['level', 'kedaluwarsa', 'per-bulan'] as $tab) {
+    foreach (['level', 'expiring-soon', 'per-month'] as $tab) {
         $this->get(route('stock.index', ['tab' => $tab]))->assertOk();
         $this->get(route('stock.index', ['tab' => $tab, 'region' => '']))->assertOk();
         $this->get(route('stock.index', ['tab' => $tab, 'region' => $store->region_id]))->assertOk();
         $this->get(route('stock.index', ['tab' => $tab, 'region' => $store->region_id, 'store' => $store->id]))->assertOk();
     }
 
-    $this->get(route('stock.index', ['tab' => 'per-bulan', 'per' => 'toko', 'from_month' => $month, 'to_month' => $month]))->assertOk();
+    $this->get(route('stock.index', ['tab' => 'per-month', 'per' => 'store', 'from_month' => $month, 'to_month' => $month]))->assertOk();
 
     Exceptions::assertNothingReported();
 })->with('every role');

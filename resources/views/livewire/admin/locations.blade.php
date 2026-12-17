@@ -17,7 +17,7 @@
 <div class="flex flex-col gap-4">
     <x-nb.page-header title="Toko dan wilayah" meta="Wilayah, toko dan koneksi ke sistem toko">
         <x-slot:actions>
-            @if ($tab === 'wilayah')
+            @if ($tab === 'regions')
                 <x-nb.button wire:click="openRegionForm" data-test="create-region-button">
                     <x-nb.icon name="plus" :size="16" />
                     Tambah wilayah
@@ -32,12 +32,12 @@
     </x-nb.page-header>
 
     <x-nb.tabs wire:model.live="tab" :value="$tab" aria-label="Toko dan wilayah">
-        <x-nb.tabs.tab name="toko" id="tab-toko" aria-controls="panel-locations">Toko ({{ Format::integer($stores->count()) }})</x-nb.tabs.tab>
-        <x-nb.tabs.tab name="wilayah" id="tab-wilayah" aria-controls="panel-locations">Wilayah ({{ Format::integer($regions->count()) }})</x-nb.tabs.tab>
+        <x-nb.tabs.tab name="stores" id="tab-stores" aria-controls="panel-locations">Toko ({{ Format::integer($stores->count()) }})</x-nb.tabs.tab>
+        <x-nb.tabs.tab name="regions" id="tab-regions" aria-controls="panel-locations">Wilayah ({{ Format::integer($regions->count()) }})</x-nb.tabs.tab>
     </x-nb.tabs>
 
     <div id="panel-locations" role="tabpanel" aria-labelledby="tab-{{ $tab }}">
-        @if ($tab === 'wilayah')
+        @if ($tab === 'regions')
             @if ($regions->isEmpty())
                 <x-nb.card>
                     <x-nb.empty-state icon="building-store" title="Belum ada wilayah" description="Buat wilayah dulu, lalu tambahkan toko ke dalamnya." />
