@@ -74,6 +74,14 @@ describe('bar list', function () {
         $view->assertSee('<caption>Penjualan per toko</caption>', false);
     });
 
+    test('an item\'s meta line renders under its label and in the text alternative', function () {
+        $view = $this->blade('<x-nb.bar-list label="Wilayah" :items="[[\'label\' => \'Jabodetabek\', \'meta\' => \'48 toko\', \'value\' => 80], [\'label\' => \'Jawa Barat\', \'value\' => 40]]" />');
+
+        $view->assertSeeInOrder(['Jabodetabek', '48 toko', 'Jawa Barat'])
+            ->assertSee('<th scope="row">Jabodetabek, 48 toko</th>', false)
+            ->assertSee('<th scope="row">Jawa Barat</th>', false);
+    });
+
     test('all-zero and empty data render without errors', function () {
         $this->blade('<x-nb.bar-list label="Kategori" :items="[[\'label\' => \'A\', \'value\' => 0]]" />')
             ->assertSee('width: 0%', false);

@@ -69,6 +69,7 @@
             $hasAverage = $shownHours->contains(fn ($row) => $row->weekdayAverage !== null);
 
             $comparisonRows = $this->regionId() === null ? $figures['regions'] : $figures['stores'];
+            $hasComparisonMarker = collect($comparisonRows)->contains(fn ($row) => $row->comparison !== null);
             $alertsTo = $summary->period->today;
             $alertsFrom = App\Services\Rules\BusinessDay::addDays($alertsTo, 1 - App\Livewire\Monitoring\Summary::LATEST_ALERT_DAYS);
         @endphp
@@ -142,18 +143,30 @@
         <div class="grid items-start gap-3 xl:grid-cols-[3fr_2fr]">
             <x-nb.card :title="$this->regionId() === null ? 'Penjualan per wilayah' : 'Penjualan per toko di '.$this->selectedRegion->name">
                 <x-slot:actions>
-                    <x-nb.legend :items="[['label' => 'Hari ini', 'swatch' => 'brand'], ['label' => 'Rata-rata '.$weekday, 'swatch' => 'average']]" />
+                    <x-nb.legend :items="array_values(array_filter([
+                        ['label' => 'Hari ini', 'swatch' => 'brand'],
+                        $hasComparisonMarker ? ['label' => 'Rata-rata '.$weekday, 'swatch' => 'average'] : null,
+                    ]))" />
                 </x-slot:actions>
 
                 <x-nb.bar-list
                     :label="$this->regionId() === null ? 'Penjualan per wilayah hari ini' : 'Penjualan per toko hari ini'"
-                    :items="collect($comparisonRows)->map(fn ($row) => [
-                        'label' => $row->name,
-                        'value' => $row->figures->netSales,
-                        'display' => Format::rupiahShort($row->figures->netSales),
-                        'marker' => $row->comparison?->baselineNetSales(),
-                        'delta' => $row->comparison?->netSalesChangePercent(),
-                    ])->all()"
+                    :items="collect($comparisonRows)->map(fn ($row) => $this->regionId() === null
+                        ? [
+                            'label' => $row->name,
+                            'meta' => Format::integer($row->storeCount).' toko'.($row->netSalesPerStore() === null ? '' : ' · '.Format::rupiahShort($row->netSalesPerStore()).' per toko'),
+                            'value' => $row->figures->netSales,
+                            'display' => Format::rupiahShort($row->figures->netSales),
+                            'marker' => $row->comparison?->baselineNetSales(),
+                            'delta' => $row->comparison?->netSalesChangePercent(),
+                        ]
+                        : [
+                            'label' => $row->name,
+                            'value' => $row->figures->netSales,
+                            'display' => Format::rupiahShort($row->figures->netSales),
+                            'marker' => $row->comparison?->baselineNetSales(),
+                            'delta' => $row->isLate ? null : $row->comparison?->netSalesChangePercent(),
+                        ])->all()"
                     :category-label="$this->regionId() === null ? 'Wilayah' : 'Toko'"
                     value-label="Penjualan"
                     :marker-label="'Rata-rata '.$weekday"

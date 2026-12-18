@@ -1,6 +1,6 @@
 @blaze
 
-{{-- items: list of [label, value: number, display?: string, marker?: number (dashed), delta?: number]. max: scale maximum, defaults to the largest value or marker. --}}
+{{-- items: list of [label, meta?: string (a caption line under the label), value: number, display?: string, marker?: number (dashed), delta?: number]. max: scale maximum, defaults to the largest value or marker. --}}
 @props([
     'label',
     'items' => [],
@@ -34,7 +34,14 @@
                     $display = $item['display'] ?? $formatValue($item['value']);
                     $direction = isset($item['delta']) ? Format::deltaDirection($item['delta']) : null;
                 @endphp
-                <span class="truncate text-content-primary" title="{{ $item['label'] }}: {{ $display }}">{{ $item['label'] }}</span>
+                @if (isset($item['meta']))
+                    <span class="flex min-w-0 flex-col" title="{{ $item['label'] }}: {{ $display }}">
+                        <span class="truncate text-content-primary">{{ $item['label'] }}</span>
+                        <x-nb.meta class="truncate">{{ $item['meta'] }}</x-nb.meta>
+                    </span>
+                @else
+                    <span class="truncate text-content-primary" title="{{ $item['label'] }}: {{ $display }}">{{ $item['label'] }}</span>
+                @endif
                 <div class="relative h-3 rounded-full bg-surface-tertiary">
                     <div data-chart-bar class="h-3 rounded-r-base bg-surface-brand" style="width: {{ Chart::percent($item['value'], $scale) }}%"></div>
                     @if (isset($item['marker']))
@@ -77,7 +84,7 @@
                 <tbody>
                     @foreach ($items as $item)
                         <tr>
-                            <th scope="row">{{ $item['label'] }}</th>
+                            <th scope="row">{{ $item['label'] }}{{ isset($item['meta']) ? ', '.$item['meta'] : '' }}</th>
                             <td>{{ $item['display'] ?? $formatValue($item['value']) }}</td>
                             @if ($hasMarkers)
                                 <td>{{ isset($item['marker']) ? $formatValue($item['marker']) : '' }}</td>

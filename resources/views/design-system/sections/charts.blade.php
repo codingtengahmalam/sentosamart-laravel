@@ -87,6 +87,20 @@
             />
         </x-nb.card>
 
+        <x-nb.card title="Penjualan per wilayah" meta="Dengan baris meta per item" class="lg:col-span-3">
+            <x-nb.bar-list
+                label="Penjualan per wilayah hari ini dibanding rata-rata Sabtu"
+                :items="[
+                    ['label' => 'Jabodetabek', 'meta' => '48 toko · Rp40,4 jt per toko', 'value' => 1_940_000_000, 'marker' => 1_851_000_000, 'delta' => 4.8],
+                    ['label' => 'Jawa Barat', 'meta' => '31 toko · Rp31,6 jt per toko', 'value' => 980_000_000, 'marker' => 958_000_000, 'delta' => 2.2],
+                    ['label' => 'Jawa Tengah dan DIY', 'meta' => '24 toko · Rp29,6 jt per toko', 'value' => 710_000_000, 'marker' => 758_000_000, 'delta' => -6.3],
+                ]"
+                :format="$rupiah"
+                category-label="Wilayah"
+                marker-label="Rata-rata Sabtu"
+            />
+        </x-nb.card>
+
         <x-nb.card title="Porsi penjualan member, hari ini" class="lg:col-span-2">
             <x-slot:actions>
                 <x-nb.legend :items="[
