@@ -34,21 +34,6 @@ x-laravel: &laravel
     INTERNAL_BASE_URL: http://app:8080
 
 services:
-  postgres:
-    image: postgres:17
-    restart: unless-stopped
-    environment:
-      POSTGRES_DB: ${DB_DATABASE:-sentosamart}
-      POSTGRES_USER: ${DB_USERNAME:-sentosamart}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in deploy.env and pass --env-file deploy.env}
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
-      interval: 5s
-      timeout: 5s
-      retries: 30
-
   # Renders the PDF Reports. The Report's CSS and fonts are inlined, so
   # Chromium needs no network access back to the app.
   gotenberg:
