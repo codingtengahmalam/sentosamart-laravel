@@ -172,7 +172,7 @@
                             </flux:table.columns>
 
                             <flux:table.rows>
-                                @foreach ($figures['products'] as $row)
+                                @foreach ($productPage = $this->paginateRows($figures['products'], 'productsPage') as $row)
                                     <flux:table.row wire:key="product-{{ $row->productId }}">
                                         <flux:table.cell header>
                                             {{ $row->name }}
@@ -195,6 +195,8 @@
                                 @endforeach
                             </flux:table.rows>
                         </flux:table>
+
+                        <x-nb.pagination :paginator="$productPage" label="Halaman produk" noun="produk" />
                     @endif
                 @elseif ($this->regionId() !== null)
                     <flux:table :min-width="720" :caption="'Toko di '.$this->selectedRegion->name">
@@ -208,7 +210,7 @@
                         </flux:table.columns>
 
                         <flux:table.rows>
-                            @foreach ($figures['chart'] as $row)
+                            @foreach ($storePage = $this->paginateRows($figures['chart'], 'storesPage') as $row)
                                 <flux:table.row wire:key="store-{{ $row->storeId }}">
                                     <flux:table.cell header>
                                         {{ $row->name }}
@@ -232,6 +234,8 @@
                             @endforeach
                         </flux:table.rows>
                     </flux:table>
+
+                    <x-nb.pagination :paginator="$storePage" label="Halaman toko" noun="toko" />
                 @else
                     <flux:table :min-width="720" caption="Penjualan per wilayah">
                         <flux:table.columns>
@@ -244,7 +248,7 @@
                         </flux:table.columns>
 
                         <flux:table.rows>
-                            @foreach ($figures['chart'] as $row)
+                            @foreach ($regionPage = $this->paginateRows($figures['chart'], 'regionsPage') as $row)
                                 <flux:table.row wire:key="region-{{ $row->regionId }}">
                                     <flux:table.cell header>
                                         {{ $row->name }}
@@ -263,6 +267,8 @@
                             @endforeach
                         </flux:table.rows>
                     </flux:table>
+
+                    <x-nb.pagination :paginator="$regionPage" label="Halaman wilayah" noun="wilayah" />
                 @endif
             </x-nb.card>
         @endif

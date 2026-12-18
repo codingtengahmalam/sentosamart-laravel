@@ -4,6 +4,7 @@ namespace App\Livewire\Monitoring;
 
 use App\Enums\ReportCoverageKind;
 use App\Enums\ReportFrequency;
+use App\Livewire\Concerns\PaginatesRows;
 use App\Livewire\Concerns\ShowsActionErrors;
 use App\Models\Region;
 use App\Models\ScheduledReport;
@@ -36,7 +37,7 @@ use Livewire\Component;
  */
 class ScheduledReports extends Component
 {
-    use ShowsActionErrors;
+    use PaginatesRows, ShowsActionErrors;
 
     public const string NEW = 'new';
 

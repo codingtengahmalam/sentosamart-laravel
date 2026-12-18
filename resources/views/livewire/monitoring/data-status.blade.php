@@ -103,7 +103,7 @@
                         </flux:table.columns>
 
                         <flux:table.rows>
-                            @foreach ($shown as $row)
+                            @foreach ($storePage = $this->paginateRows($shown, 'storesPage') as $row)
                                 <flux:table.row wire:key="data-status-{{ $row->storeId }}">
                                     <flux:table.cell header>
                                         {{ $row->storeName }}
@@ -149,6 +149,8 @@
                             @endforeach
                         </flux:table.rows>
                     </flux:table>
+
+                    <x-nb.pagination :paginator="$storePage" label="Halaman tarikan terakhir per toko" noun="toko" />
                 @endif
             </div>
         </x-nb.card>

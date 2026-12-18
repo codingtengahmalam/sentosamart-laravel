@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Concerns\PaginatesRows;
 use App\Livewire\Concerns\ShowsActionErrors;
 use App\Models\Region;
 use App\Models\Store;
@@ -17,6 +18,7 @@ use Carbon\CarbonImmutable;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Computed;
@@ -31,7 +33,7 @@ use Livewire\Component;
  */
 class Locations extends Component
 {
-    use ShowsActionErrors;
+    use PaginatesRows, ShowsActionErrors;
 
     #[Url(except: 'stores')]
     public string $tab = 'stores';
@@ -91,6 +93,28 @@ class Locations extends Component
         return app(StoreList::class)->handle();
     }
 
+    /**
+     * The page of the Regions tab's table.
+     *
+     * @return LengthAwarePaginator<int, Region>
+     */
+    #[Computed]
+    public function regionPage(): LengthAwarePaginator
+    {
+        return $this->paginateRows($this->regions, 'regionsPage');
+    }
+
+    /**
+     * The page of the Stores tab's table.
+     *
+     * @return LengthAwarePaginator<int, Store>
+     */
+    #[Computed]
+    public function storePage(): LengthAwarePaginator
+    {
+        return $this->paginateRows($this->stores, 'storesPage');
+    }
+
     #[Computed]
     public function editingStore(): ?Store
     {
@@ -124,7 +148,7 @@ class Locations extends Component
 
         Flux::modal('region-form')->close();
         $this->reset('editingRegionId', 'regionForm');
-        unset($this->regions, $this->stores);
+        unset($this->regions, $this->stores, $this->regionPage, $this->storePage);
 
         Flux::toast(variant: 'success', text: $created ? "Wilayah {$region->name} dibuat." : "Wilayah diganti menjadi {$region->name}.");
     }
@@ -186,7 +210,7 @@ class Locations extends Component
 
         Flux::modal('store-form')->close();
         $this->reset('editingStoreId', 'storeForm');
-        unset($this->stores, $this->regions, $this->editingStore);
+        unset($this->stores, $this->regions, $this->regionPage, $this->storePage, $this->editingStore);
 
         Flux::toast(variant: 'success', text: $message);
     }
@@ -205,7 +229,7 @@ class Locations extends Component
 
         Flux::modal('confirm-deactivate-store')->close();
         $this->reset('deactivatingStoreId');
-        unset($this->stores, $this->deactivatingStore);
+        unset($this->stores, $this->storePage, $this->deactivatingStore);
 
         Flux::toast(variant: 'success', text: "{$store->name} dinonaktifkan.");
     }

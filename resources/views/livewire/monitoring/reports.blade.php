@@ -112,7 +112,7 @@
                             </flux:table.columns>
 
                             <flux:table.rows>
-                                @foreach ($scheduledReports as $scheduled)
+                                @foreach ($scheduledPage = $this->paginateRows($scheduledReports, 'scheduledPage') as $scheduled)
                                     @php($nextRun = $scheduled->nextRunAt($now))
                                     <flux:table.row wire:key="scheduled-{{ $scheduled->id }}">
                                         <flux:table.cell header>
@@ -126,6 +126,8 @@
                                 @endforeach
                             </flux:table.rows>
                         </flux:table>
+
+                        <x-nb.pagination :paginator="$scheduledPage" label="Halaman laporan terjadwal" noun="laporan" />
                     @endif
                 </x-nb.card>
             @endif

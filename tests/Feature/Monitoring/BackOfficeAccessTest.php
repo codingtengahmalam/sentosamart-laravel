@@ -51,6 +51,14 @@ test('a disabled admin is logged out instead of reaching the back office', funct
     $this->assertGuest();
 })->with('back-office pages');
 
+test('the sidebar files Toko dan wilayah under the Master data group', function () {
+    $this->actingAs(User::factory()->admin()->create());
+
+    $this->get(route('dashboard'))
+        ->assertOk()
+        ->assertSeeInOrder(['Master data', 'id="nav-master-data"', 'href="'.route('admin.locations').'"'], false);
+});
+
 test('the sidebar shows each role only the menu items it may use', function (Role $role, array $expected) {
     $menu = [
         'dashboard' => 'Ringkasan',

@@ -3,13 +3,13 @@
 namespace App\Livewire\Monitoring;
 
 use App\Livewire\Concerns\OffersExports;
+use App\Livewire\Concerns\PaginatesRows;
 use App\Models\ReportDelivery;
 use App\Services\Reads\ReportDeliveryHistory;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\QueryException;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 /**
  * Riwayat pengiriman (design screen 05): every Report Delivery, newest run first and
@@ -19,10 +19,7 @@ use Livewire\WithPagination;
  */
 class ReportDeliveries extends Component
 {
-    use OffersExports, WithPagination;
-
-    /** Deliveries per page. */
-    public const int PER_PAGE = 25;
+    use OffersExports, PaginatesRows;
 
     public function mount(): void
     {
@@ -56,6 +53,6 @@ class ReportDeliveries extends Component
     {
         $page = filter_var($this->getPage(), FILTER_VALIDATE_INT);
 
-        return app(ReportDeliveryHistory::class)->paginate(self::PER_PAGE, $page === false || $page < 1 ? 1 : $page);
+        return app(ReportDeliveryHistory::class)->paginate($this->rowsPerPage(), $page === false || $page < 1 ? 1 : $page);
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Enums\Role;
+use App\Livewire\Concerns\PaginatesRows;
 use App\Livewire\Concerns\ShowsActionErrors;
 use App\Models\Region;
 use App\Models\Store;
@@ -17,6 +18,7 @@ use Carbon\CarbonImmutable;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
@@ -29,7 +31,7 @@ use Livewire\Component;
  */
 class Users extends Component
 {
-    use ShowsActionErrors;
+    use PaginatesRows, ShowsActionErrors;
 
     /**
      * The create form, in the "Tambah pengguna" modal.
@@ -70,6 +72,17 @@ class Users extends Component
     public function users(): Collection
     {
         return app(UserList::class)->handle();
+    }
+
+    /**
+     * The page of the users table.
+     *
+     * @return LengthAwarePaginator<int, User>
+     */
+    #[Computed]
+    public function userPage(): LengthAwarePaginator
+    {
+        return $this->paginateRows($this->users, 'usersPage');
     }
 
     #[Computed]
@@ -121,7 +134,7 @@ class Users extends Component
 
         Flux::modal('create-user')->close();
         $this->reset('newUser');
-        unset($this->users);
+        unset($this->users, $this->userPage);
 
         Flux::toast(variant: 'success', text: "{$user->name} dibuat. Undangan dikirim ke {$user->email}.");
     }
@@ -209,7 +222,7 @@ class Users extends Component
 
     private function refreshLists(): void
     {
-        unset($this->users, $this->selectedUser);
+        unset($this->users, $this->userPage, $this->selectedUser);
     }
 
     private function toId(int|string|null $value): ?int

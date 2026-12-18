@@ -137,7 +137,7 @@
                                 </flux:table.columns>
 
                                 <flux:table.rows>
-                                    @foreach ($figures['expiring'] as $row)
+                                    @foreach ($expiringPage = $this->paginateRows($figures['expiring'], 'batchesPage') as $row)
                                         <flux:table.row wire:key="batch-{{ $row->storeId }}-{{ $row->productId }}-{{ $row->batchNo }}-{{ $loop->index }}">
                                             <flux:table.cell header>
                                                 {{ $row->productName }}
@@ -157,6 +157,8 @@
                                     @endforeach
                                 </flux:table.rows>
                             </flux:table>
+
+                            <x-nb.pagination :paginator="$expiringPage" label="Halaman batch kedaluwarsa" noun="batch" />
                         @endif
                     @elseif ($tab === 'per-month')
                         @php
@@ -199,7 +201,7 @@
                             </flux:table.columns>
 
                             <flux:table.rows>
-                                @foreach ($rows as $row)
+                                @foreach ($stockoutPage = $this->paginateRows($rows, 'stockoutsPage') as $row)
                                     <flux:table.row wire:key="stockouts-{{ $per }}-{{ $row->id }}">
                                         <flux:table.cell header>
                                             {{ $row->name }}
@@ -225,6 +227,8 @@
                                 @endif
                             </flux:table.rows>
                         </flux:table>
+
+                        <x-nb.pagination :paginator="$stockoutPage" :label="'Halaman kejadian stockout '.strtolower(Stock::PER[$per])" :noun="$per === 'store' ? 'toko' : 'wilayah'" />
 
                         <x-nb.meta>Dihitung di bulan stockout dimulai (WIB), {{ Stock::monthLabel($perMonth->months[0]) }} sampai {{ Stock::monthLabel($perMonth->months[array_key_last($perMonth->months)]) }}.</x-nb.meta>
                     @elseif ($this->storeId() !== null)
@@ -256,7 +260,7 @@
                                 </flux:table.columns>
 
                                 <flux:table.rows>
-                                    @foreach ($levels->rows as $row)
+                                    @foreach ($productPage = $this->paginateRows($levels->rows, 'productsPage') as $row)
                                         <flux:table.row wire:key="level-{{ $row->productId }}">
                                             <flux:table.cell header>
                                                 {{ $row->productName }}
@@ -285,6 +289,8 @@
 
                                 <x-slot:footer>{{ Format::integer(count($levels->rows)) }} produk dijual di toko ini</x-slot:footer>
                             </flux:table>
+
+                            <x-nb.pagination :paginator="$productPage" label="Halaman level stok per produk" noun="produk" />
                         @endif
                     @else
                         <div class="flex flex-wrap items-start justify-between gap-3">
@@ -306,7 +312,7 @@
                             </flux:table.columns>
 
                             <flux:table.rows>
-                                @foreach ($figures['levels'] as $levels)
+                                @foreach ($storePage = $this->paginateRows($figures['levels'], 'storesPage') as $levels)
                                     @php
                                         $outOfStock = collect($levels->rows)->where('outOfStock', true)->count();
                                         $isLate = in_array($levels->store->id, $figures['lateStoreIds'], true);
@@ -338,6 +344,8 @@
                                 @endforeach
                             </flux:table.rows>
                         </flux:table>
+
+                        <x-nb.pagination :paginator="$storePage" label="Halaman level stok per toko" noun="toko" />
                     @endif
                 </div>
             </x-nb.card>

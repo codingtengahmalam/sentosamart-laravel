@@ -243,7 +243,7 @@
                     </flux:table.columns>
 
                     <flux:table.rows>
-                        @foreach ($figures['stores'] as $row)
+                        @foreach ($storePage = $this->paginateRows($figures['stores'], 'storesPage') as $row)
                             <flux:table.row wire:key="store-{{ $row->storeId }}" :selected="$row->storeId === $this->storeId()">
                                 <flux:table.cell header>
                                     <a href="{{ $this->locationUrl($row->regionId, $row->storeId) }}" wire:navigate class="rounded-sm text-content-brand hover:text-surface-brand-hover focus-ring">{{ $row->name }}</a>
@@ -269,6 +269,8 @@
                         @endforeach
                     </flux:table.rows>
                 </flux:table>
+
+                <x-nb.pagination :paginator="$storePage" label="Halaman penjualan toko hari ini" noun="toko" />
             @endif
         </x-nb.card>
     @endif

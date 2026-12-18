@@ -124,7 +124,7 @@
                 </flux:table.columns>
 
                 <flux:table.rows>
-                    @foreach ($progress->rows as $row)
+                    @foreach ($batchRowPage = $this->paginateRows($progress->rows, 'batchPage') as $row)
                         @php([$tone, $label] = $outcome($row->outcome))
                         <flux:table.row wire:key="batch-row-{{ $row->store->id }}">
                             <flux:table.cell header>
@@ -140,6 +140,8 @@
                     @endforeach
                 </flux:table.rows>
             </flux:table>
+
+            <x-nb.pagination :paginator="$batchRowPage" label="Halaman hasil per toko" noun="toko" />
         </x-nb.card>
         </div>
     @elseif ($lastRun !== null)
@@ -162,7 +164,7 @@
                         </flux:table.columns>
 
                         <flux:table.rows>
-                            @foreach ($lastRun['reports'] as $report)
+                            @foreach ($dueReportPage = $this->paginateRows($lastRun['reports'], 'dueReportsPage') as $report)
                                 <flux:table.row wire:key="due-report-{{ $report['id'] }}">
                                     <flux:table.cell header>{{ $report['name'] }}</flux:table.cell>
                                     <flux:table.cell class="whitespace-nowrap">{{ Format::dateRange(BusinessDay::start($report['from']), BusinessDay::start($report['to']), long: false) }}</flux:table.cell>
@@ -174,6 +176,8 @@
                             @endforeach
                         </flux:table.rows>
                     </flux:table>
+
+                    <x-nb.pagination :paginator="$dueReportPage" label="Halaman laporan jatuh tempo" noun="laporan" />
                 @endif
             @elseif ($lastRun['action'] === 'check-late')
                 @php($late = collect($lastRun['lateChecks'])->where('late', true))
@@ -193,7 +197,7 @@
                         </flux:table.columns>
 
                         <flux:table.rows>
-                            @foreach ($lastRun['lateChecks'] as $check)
+                            @foreach ($lateCheckPage = $this->paginateRows($lastRun['lateChecks'], 'lateChecksPage') as $check)
                                 <flux:table.row wire:key="late-{{ $check['code'] }}">
                                     <flux:table.cell header>
                                         <span class="block">{{ $check['store'] }}</span>
@@ -208,6 +212,8 @@
                             @endforeach
                         </flux:table.rows>
                     </flux:table>
+
+                    <x-nb.pagination :paginator="$lateCheckPage" label="Halaman hasil cek toko telat" noun="toko" />
                 @endif
             @else
                 <flux:table caption="Hasil per toko" min-width="640">
@@ -219,7 +225,7 @@
                     </flux:table.columns>
 
                     <flux:table.rows>
-                        @foreach ($lastRun['pulls'] as $pull)
+                        @foreach ($pullPage = $this->paginateRows($lastRun['pulls'], 'pullsPage') as $pull)
                             @php([$tone, $label] = $outcome(PullOutcome::from($pull['outcome'])))
                             <flux:table.row wire:key="pull-{{ $pull['code'] }}">
                                 <flux:table.cell header>
@@ -233,6 +239,8 @@
                         @endforeach
                     </flux:table.rows>
                 </flux:table>
+
+                <x-nb.pagination :paginator="$pullPage" label="Halaman hasil tarikan per toko" noun="toko" />
             @endif
         </x-nb.card>
     @endif
@@ -312,7 +320,7 @@
                     </flux:table.columns>
 
                     <flux:table.rows>
-                        @foreach ($activeScenarios as $scenario)
+                        @foreach ($scenarioPage = $this->paginateRows($activeScenarios, 'scenariosPage') as $scenario)
                             <flux:table.row wire:key="scenario-{{ $scenario['store']->id }}">
                                 <flux:table.cell header>
                                     <span class="block">{{ $scenario['store']->name }}</span>
@@ -349,6 +357,8 @@
                         @endforeach
                     </flux:table.rows>
                 </flux:table>
+
+                <x-nb.pagination :paginator="$scenarioPage" label="Halaman skenario aktif" noun="toko" />
             @endif
         </x-nb.card>
     @endif

@@ -3,6 +3,7 @@
 namespace App\Livewire\Monitoring;
 
 use App\Livewire\Concerns\FiltersByLocation;
+use App\Livewire\Concerns\PaginatesRows;
 use App\Services\Reads\AlertHistory;
 use App\Services\Reads\AlertHistoryRow;
 use App\Services\Reads\HourlySalesRow;
@@ -32,7 +33,7 @@ use Livewire\Component;
  */
 class Summary extends Component
 {
-    use FiltersByLocation;
+    use FiltersByLocation, PaginatesRows;
 
     /** Days before today in the KPI tiles' sparklines. */
     private const int SPARKLINE_PAST_DAYS = 6;

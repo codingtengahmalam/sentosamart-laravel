@@ -42,7 +42,7 @@
         </flux:table.columns>
 
         <flux:table.rows>
-            @foreach ($users as $user)
+            @foreach ($this->userPage as $user)
                 <flux:table.row :key="$user->id" :selected="$user->id === $selectedUserId">
                     <flux:table.cell header>
                         <span class="block">{{ $user->name }}</span>
@@ -81,6 +81,8 @@
 
         <x-slot:footer>{{ Format::integer($users->count()) }} pengguna</x-slot:footer>
     </flux:table>
+
+    <x-nb.pagination :paginator="$this->userPage" label="Halaman daftar pengguna" noun="pengguna" />
 
     <x-nb.modal
         name="create-user"

@@ -5,6 +5,7 @@ namespace App\Livewire\Monitoring;
 use App\Enums\AlertKind;
 use App\Livewire\Concerns\FiltersByPeriod;
 use App\Livewire\Concerns\OffersExports;
+use App\Livewire\Concerns\PaginatesRows;
 use App\Services\Reads\AlertHistory;
 use App\Services\Reads\AlertHistoryRow;
 use App\Services\Rules\BusinessDay;
@@ -14,7 +15,6 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\QueryException;
 use Livewire\Attributes\Url;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 /**
  * Alert (design screen 06): the Alert history of a period, every Stockout, Sales Drop and
@@ -29,11 +29,7 @@ class Alerts extends Component
         choosePreset as private choosePeriodPreset;
         applyDates as private applyPeriodDates;
     }
-    use OffersExports;
-    use WithPagination;
-
-    /** Alerts per page. */
-    public const int PER_PAGE = 25;
+    use OffersExports, PaginatesRows;
 
     /** An AlertKind value, or '' for every kind. */
     #[Url(history: true, except: '')]
@@ -113,7 +109,7 @@ class Alerts extends Component
     {
         $period = $this->period();
 
-        return app(AlertHistory::class)->paginate($period->from, $period->to, $this->selectedKind(), self::PER_PAGE, $this->currentPage());
+        return app(AlertHistory::class)->paginate($period->from, $period->to, $this->selectedKind(), $this->rowsPerPage(), $this->currentPage());
     }
 
     private function keepValidKind(): void

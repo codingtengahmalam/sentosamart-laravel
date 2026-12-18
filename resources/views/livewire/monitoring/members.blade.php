@@ -89,6 +89,7 @@
                 $ofTotal = fn (int $count): string => $totals->total === 0 ? '–' : Format::percent($count / $totals->total * 100);
                 $sharesByStore = collect($share->stores)->keyBy('id');
                 $storeRows = collect($figures['members']->rows)->sortBy([['active', 'desc'], ['storeName', 'asc']])->values();
+                $storePage = $this->paginateRows($storeRows, 'storesPage');
                 $shareBar = fn ($row, bool $strong = false): array => [
                     'label' => $row->name,
                     'values' => [max(0, $row->memberSales), max(0, $row->netSales - $row->memberSales)],
@@ -177,7 +178,7 @@
                             </flux:table.columns>
 
                             <flux:table.rows>
-                                @foreach ($storeRows as $row)
+                                @foreach ($storePage as $row)
                                     <flux:table.row wire:key="home-store-{{ $row->storeId }}">
                                         <flux:table.cell header>
                                             {{ $row->storeName }}
@@ -204,6 +205,8 @@
                                 @endif
                             </flux:table.rows>
                         </flux:table>
+
+                        <x-nb.pagination :paginator="$storePage" label="Halaman member per toko" noun="toko" />
                     @endif
                 </x-nb.card>
             </div>

@@ -51,7 +51,9 @@ final class Navigation
                 ['label' => 'Alert', 'route' => 'alerts.index', 'active' => 'alerts.*', 'visible' => self::can('view-monitoring')],
                 ['label' => 'Status data toko', 'route' => 'data-status.index', 'active' => 'data-status.*', 'visible' => self::can('view-monitoring')],
             ]],
-            ['label' => 'Toko dan wilayah', 'icon' => 'building-store', 'route' => 'admin.locations', 'visible' => self::can('manage-locations')],
+            ['label' => 'Master data', 'icon' => 'database', 'children' => [
+                ['label' => 'Toko dan wilayah', 'route' => 'admin.locations', 'visible' => self::can('manage-locations')],
+            ]],
             ['label' => 'Pengguna', 'icon' => 'user', 'route' => 'admin.users', 'visible' => self::can('manage-users')],
             ['label' => 'Kontrol demo', 'icon' => 'settings', 'route' => 'control.index', 'active' => 'control.*', 'visible' => self::can('use-control-page')],
         ];

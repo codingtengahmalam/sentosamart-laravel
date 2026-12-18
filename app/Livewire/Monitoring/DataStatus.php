@@ -5,6 +5,7 @@ namespace App\Livewire\Monitoring;
 use App\Enums\MonitoringMode;
 use App\Enums\StoreDataStatus;
 use App\Livewire\Concerns\OffersExports;
+use App\Livewire\Concerns\PaginatesRows;
 use App\Services\Reads\DataStatus as DataStatusRead;
 use App\Services\Reads\DataStatusRow;
 use Carbon\CarbonImmutable;
@@ -22,7 +23,7 @@ use Livewire\Component;
  */
 class DataStatus extends Component
 {
-    use OffersExports;
+    use OffersExports, PaginatesRows;
 
     /** Minutes between scheduled sales and stock Pulls in live mode (routes/console.php). */
     private const int PULL_INTERVAL_MINUTES = 15;
@@ -41,6 +42,7 @@ class DataStatus extends Component
     public function updatedStatus(): void
     {
         $this->mount();
+        $this->resetPage('storesPage');
     }
 
     public function render(): View

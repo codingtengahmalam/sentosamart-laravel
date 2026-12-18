@@ -54,7 +54,7 @@
                 </flux:table.columns>
 
                 <flux:table.rows>
-                    @foreach ($reports as $report)
+                    @foreach ($reportPage = $this->paginateRows($reports, 'reportsPage') as $report)
                         <flux:table.row wire:key="scheduled-report-{{ $report->id }}">
                             <flux:table.cell header>
                                 <span class="block">{{ $report->name }}</span>
@@ -84,6 +84,8 @@
 
                 <x-slot:footer>{{ Format::integer($reports->count()) }} laporan terjadwal</x-slot:footer>
             </flux:table>
+
+            <x-nb.pagination :paginator="$reportPage" label="Halaman laporan terjadwal" noun="laporan" />
         @endif
     @else
         @php($users = $this->activeUsers)

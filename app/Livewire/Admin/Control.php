@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Enums\MonitoringMode;
+use App\Livewire\Concerns\PaginatesRows;
 use App\Models\CarriedProduct;
 use App\Models\Product;
 use App\Models\SimulatorScenario;
@@ -41,6 +42,8 @@ use Livewire\Component;
  */
 class Control extends Component
 {
+    use PaginatesRows;
+
     /** The Actions started from this page, with their Indonesian labels. */
     public const array ACTIONS = [
         'pull-sales' => 'Tarik penjualan',

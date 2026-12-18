@@ -51,7 +51,7 @@
                     </flux:table.columns>
 
                     <flux:table.rows>
-                        @foreach ($regions as $region)
+                        @foreach ($this->regionPage as $region)
                             <flux:table.row wire:key="region-{{ $region->id }}">
                                 <flux:table.cell header>{{ $region->name }}</flux:table.cell>
                                 <flux:table.cell align="end">{{ Format::integer($region->stores_count) }}</flux:table.cell>
@@ -62,6 +62,8 @@
                         @endforeach
                     </flux:table.rows>
                 </flux:table>
+
+                <x-nb.pagination :paginator="$this->regionPage" label="Halaman daftar wilayah" noun="wilayah" />
             @endif
         @else
             @if ($stores->isEmpty())
@@ -80,7 +82,7 @@
                     </flux:table.columns>
 
                     <flux:table.rows>
-                        @foreach ($stores as $store)
+                        @foreach ($this->storePage as $store)
                             <flux:table.row wire:key="store-{{ $store->id }}">
                                 <flux:table.cell class="font-medium whitespace-nowrap">{{ $store->code }}</flux:table.cell>
                                 <flux:table.cell header>
@@ -122,6 +124,8 @@
                         Toko baru belum terhubung sampai tarikan pertama berhasil. Setelah itu wilayahnya terkunci.
                     </x-slot:footer>
                 </flux:table>
+
+                <x-nb.pagination :paginator="$this->storePage" label="Halaman daftar toko" noun="toko" />
             @endif
         @endif
     </div>

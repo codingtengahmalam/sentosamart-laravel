@@ -4,6 +4,7 @@ namespace App\Livewire\Monitoring;
 
 use App\Enums\ReportCoverageKind;
 use App\Http\Requests\DownloadReportRequest;
+use App\Livewire\Concerns\PaginatesRows;
 use App\Models\Region;
 use App\Models\ReportDelivery;
 use App\Models\ScheduledReport;
@@ -32,6 +33,8 @@ use Livewire\Component;
  */
 class Reports extends Component
 {
+    use PaginatesRows;
+
     /** Report Deliveries shown beside the form. */
     public const int RECENT_DELIVERIES = 5;
 

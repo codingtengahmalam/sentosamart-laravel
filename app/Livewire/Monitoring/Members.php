@@ -5,6 +5,7 @@ namespace App\Livewire\Monitoring;
 use App\Enums\PullKind;
 use App\Livewire\Concerns\FiltersByLocation;
 use App\Livewire\Concerns\FiltersByPeriod;
+use App\Livewire\Concerns\PaginatesRows;
 use App\Models\Store;
 use App\Services\Reads\InactiveMemberRow;
 use App\Services\Reads\InactiveMembers;
@@ -21,7 +22,6 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Url;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 /**
  * Member card (design screen 03): New, Active and Inactive Members per Home Store
@@ -33,12 +33,8 @@ use Livewire\WithPagination;
  */
 class Members extends Component
 {
-    use FiltersByLocation;
+    use FiltersByLocation, PaginatesRows;
     use FiltersByPeriod;
-    use WithPagination;
-
-    /** Inactive Members per page of the list. */
-    public const int PER_PAGE = 25;
 
     /** The longest search, as the export takes it (ExportTable). */
     private const int SEARCH_MAX_LENGTH = 100;
@@ -78,6 +74,10 @@ class Members extends Component
 
         if (in_array($property, ['region', 'store', 'search'], true)) {
             $this->resetPage();
+        }
+
+        if (in_array($property, ['region', 'store'], true)) {
+            $this->resetPage('storesPage');
         }
     }
 
@@ -139,7 +139,7 @@ class Members extends Component
                 $this->regionId(),
                 $this->storeId(),
                 $this->search,
-                self::PER_PAGE,
+                $this->rowsPerPage(),
                 $this->currentPage(),
             ),
             'latestPullAt' => $this->filterStores()

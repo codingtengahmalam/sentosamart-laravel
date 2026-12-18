@@ -4,6 +4,7 @@ namespace App\Livewire\Monitoring;
 
 use App\Livewire\Concerns\FiltersByLocation;
 use App\Livewire\Concerns\FiltersByPeriod;
+use App\Livewire\Concerns\PaginatesRows;
 use App\Services\Reads\ProductSalesRow;
 use App\Services\Reads\RegionSalesRow;
 use App\Services\Reads\SalesByProduct;
@@ -28,6 +29,7 @@ class Sales extends Component
 {
     use FiltersByLocation;
     use FiltersByPeriod;
+    use PaginatesRows;
 
     public function mount(): void
     {

@@ -62,7 +62,7 @@
             <x-nb.breadcrumb :items="[['label' => 'Monitoring', 'href' => '#navigation'], ['label' => 'Ringkasan']]" />
         </x-nb.card>
 
-        <x-nb.card title="Pagination" meta="Sebelumnya dan berikutnya untuk daftar Livewire (previousPage, nextPage). Tidak tampil kalau hanya satu halaman." class="lg:col-span-2">
+        <x-nb.card title="Pagination" meta="Jumlah baris per halaman (10, 25, 50, 100), sebelumnya dan berikutnya untuk tabel Livewire (PaginatesRows). Tidak tampil kalau semua baris muat di halaman terkecil." class="lg:col-span-2">
             <x-nb.pagination :paginator="$firstPage" label="Halaman member tidak aktif" noun="member" />
             <x-nb.pagination :paginator="$middlePage" label="Halaman riwayat alert" noun="alert" />
         </x-nb.card>

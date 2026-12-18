@@ -3,6 +3,7 @@
 namespace App\Livewire\Monitoring;
 
 use App\Livewire\Concerns\FiltersByLocation;
+use App\Livewire\Concerns\PaginatesRows;
 use App\Services\Reads\ExpiringBatchRow;
 use App\Services\Reads\ExpiringSoon;
 use App\Services\Reads\LateStores;
@@ -30,6 +31,7 @@ use Livewire\Component;
 class Stock extends Component
 {
     use FiltersByLocation;
+    use PaginatesRows;
 
     /** The tabs, by their name in the URL. */
     public const array TABS = [
@@ -142,6 +144,8 @@ class Stock extends Component
         if (! array_key_exists($this->per, self::PER)) {
             $this->per = 'region';
         }
+
+        $this->resetPage('stockoutsPage');
     }
 
     /**
