@@ -161,108 +161,108 @@
                     @if ($figures['products'] === [])
                         <x-nb.empty-state icon="tag" title="Belum ada produk terjual" :description="$this->selectedStore->name.' belum menjual apa pun pada periode ini.'" />
                     @else
-                        <x-nb.table :min-width="720" :caption="'Produk di '.$this->selectedStore->name">
-                            <x-slot:head>
-                                <tr>
-                                    <x-nb.table.th>Produk di {{ $this->selectedStore->name }}</x-nb.table.th>
-                                    <x-nb.table.th>Kategori</x-nb.table.th>
-                                    <x-nb.table.th numeric>Terjual</x-nb.table.th>
-                                    <x-nb.table.th numeric>Penjualan</x-nb.table.th>
-                                    <x-nb.table.th numeric>{{ $isToday ? 'vs rata-rata' : 'vs sebelumnya' }}</x-nb.table.th>
-                                    <x-nb.table.th numeric>Stok sekarang</x-nb.table.th>
-                                </tr>
-                            </x-slot:head>
+                        <flux:table :min-width="720" :caption="'Produk di '.$this->selectedStore->name">
+                            <flux:table.columns>
+                                <flux:table.column>Produk di {{ $this->selectedStore->name }}</flux:table.column>
+                                <flux:table.column>Kategori</flux:table.column>
+                                <flux:table.column align="end">Terjual</flux:table.column>
+                                <flux:table.column align="end">Penjualan</flux:table.column>
+                                <flux:table.column align="end">{{ $isToday ? 'vs rata-rata' : 'vs sebelumnya' }}</flux:table.column>
+                                <flux:table.column align="end">Stok sekarang</flux:table.column>
+                            </flux:table.columns>
 
-                            @foreach ($figures['products'] as $row)
-                                <x-nb.table.tr wire:key="product-{{ $row->productId }}">
-                                    <x-nb.table.th scope="row">
-                                        {{ $row->name }}
-                                        <x-nb.meta class="font-normal">{{ $row->code }}</x-nb.meta>
-                                    </x-nb.table.th>
-                                    <x-nb.table.td>{{ $row->category->value }}</x-nb.table.td>
-                                    <x-nb.table.td numeric>{{ Format::integer($row->quantity) }}</x-nb.table.td>
-                                    <x-nb.table.td numeric>{{ Format::rupiah($row->figures->netSales) }}</x-nb.table.td>
-                                    <x-nb.table.td numeric><x-nb.delta :value="$row->comparison?->netSalesChangePercent()" /></x-nb.table.td>
-                                    <x-nb.table.td numeric>
-                                        @if ($row->currentStock === null)
-                                            <span class="text-content-tertiary">–</span>
-                                        @elseif ($row->currentStock <= 0)
-                                            <span class="font-semibold text-negative-fg">{{ Format::integer($row->currentStock) }}{{ $row->outOfStockSince ? ', habis '.Format::time($row->outOfStockSince) : '' }}</span>
-                                        @else
-                                            {{ Format::integer($row->currentStock) }}
-                                        @endif
-                                    </x-nb.table.td>
-                                </x-nb.table.tr>
-                            @endforeach
-                        </x-nb.table>
+                            <flux:table.rows>
+                                @foreach ($figures['products'] as $row)
+                                    <flux:table.row wire:key="product-{{ $row->productId }}">
+                                        <flux:table.cell header>
+                                            {{ $row->name }}
+                                            <x-nb.meta class="font-normal">{{ $row->code }}</x-nb.meta>
+                                        </flux:table.cell>
+                                        <flux:table.cell>{{ $row->category->value }}</flux:table.cell>
+                                        <flux:table.cell align="end">{{ Format::integer($row->quantity) }}</flux:table.cell>
+                                        <flux:table.cell align="end">{{ Format::rupiah($row->figures->netSales) }}</flux:table.cell>
+                                        <flux:table.cell align="end"><x-nb.delta :value="$row->comparison?->netSalesChangePercent()" /></flux:table.cell>
+                                        <flux:table.cell align="end">
+                                            @if ($row->currentStock === null)
+                                                <span class="text-content-tertiary">–</span>
+                                            @elseif ($row->currentStock <= 0)
+                                                <span class="font-semibold text-negative-fg">{{ Format::integer($row->currentStock) }}{{ $row->outOfStockSince ? ', habis '.Format::time($row->outOfStockSince) : '' }}</span>
+                                            @else
+                                                {{ Format::integer($row->currentStock) }}
+                                            @endif
+                                        </flux:table.cell>
+                                    </flux:table.row>
+                                @endforeach
+                            </flux:table.rows>
+                        </flux:table>
                     @endif
                 @elseif ($this->regionId() !== null)
-                    <x-nb.table :min-width="720" :caption="'Toko di '.$this->selectedRegion->name">
-                        <x-slot:head>
-                            <tr>
-                                <x-nb.table.th>Toko di {{ $this->selectedRegion->name }}</x-nb.table.th>
-                                <x-nb.table.th numeric>Penjualan</x-nb.table.th>
-                                <x-nb.table.th numeric>Transaksi</x-nb.table.th>
-                                <x-nb.table.th numeric>{{ $isToday ? 'vs rata-rata' : 'vs sebelumnya' }}</x-nb.table.th>
-                                <x-nb.table.th>Data terakhir</x-nb.table.th>
-                                <x-nb.table.th><span class="sr-only">Telusuri</span></x-nb.table.th>
-                            </tr>
-                        </x-slot:head>
+                    <flux:table :min-width="720" :caption="'Toko di '.$this->selectedRegion->name">
+                        <flux:table.columns>
+                            <flux:table.column>Toko di {{ $this->selectedRegion->name }}</flux:table.column>
+                            <flux:table.column align="end">Penjualan</flux:table.column>
+                            <flux:table.column align="end">Transaksi</flux:table.column>
+                            <flux:table.column align="end">{{ $isToday ? 'vs rata-rata' : 'vs sebelumnya' }}</flux:table.column>
+                            <flux:table.column>Data terakhir</flux:table.column>
+                            <flux:table.column><span class="sr-only">Telusuri</span></flux:table.column>
+                        </flux:table.columns>
 
-                        @foreach ($figures['chart'] as $row)
-                            <x-nb.table.tr wire:key="store-{{ $row->storeId }}">
-                                <x-nb.table.th scope="row">
-                                    {{ $row->name }}
-                                    <x-nb.meta class="font-normal">{{ $row->code }}</x-nb.meta>
-                                </x-nb.table.th>
-                                <x-nb.table.td numeric>{{ Format::rupiah($row->figures->netSales) }}</x-nb.table.td>
-                                <x-nb.table.td numeric>{{ Format::integer($row->figures->transactions) }}</x-nb.table.td>
-                                <x-nb.table.td numeric><x-nb.delta :value="$row->comparison?->netSalesChangePercent()" /></x-nb.table.td>
-                                <x-nb.table.td>
-                                    <div class="flex flex-col items-start gap-1">
-                                        <span class="tabular-nums">{{ $row->lastSalesPullAt ? Format::time($row->lastSalesPullAt) : '–' }}</span>
-                                        @if ($row->isLate || $row->status !== App\Enums\StoreStatus::Connected)
-                                            <x-monitoring.data-badge :row="$row" />
-                                        @endif
-                                    </div>
-                                </x-nb.table.td>
-                                <x-nb.table.td>
-                                    <x-nb.button variant="tertiary" size="sm" :href="$this->locationUrl($row->regionId, $row->storeId)" wire:navigate :aria-label="'Lihat produk '.$row->name">Lihat produk ›</x-nb.button>
-                                </x-nb.table.td>
-                            </x-nb.table.tr>
-                        @endforeach
-                    </x-nb.table>
+                        <flux:table.rows>
+                            @foreach ($figures['chart'] as $row)
+                                <flux:table.row wire:key="store-{{ $row->storeId }}">
+                                    <flux:table.cell header>
+                                        {{ $row->name }}
+                                        <x-nb.meta class="font-normal">{{ $row->code }}</x-nb.meta>
+                                    </flux:table.cell>
+                                    <flux:table.cell align="end">{{ Format::rupiah($row->figures->netSales) }}</flux:table.cell>
+                                    <flux:table.cell align="end">{{ Format::integer($row->figures->transactions) }}</flux:table.cell>
+                                    <flux:table.cell align="end"><x-nb.delta :value="$row->comparison?->netSalesChangePercent()" /></flux:table.cell>
+                                    <flux:table.cell>
+                                        <div class="flex flex-col items-start gap-1">
+                                            <span class="tabular-nums">{{ $row->lastSalesPullAt ? Format::time($row->lastSalesPullAt) : '–' }}</span>
+                                            @if ($row->isLate || $row->status !== App\Enums\StoreStatus::Connected)
+                                                <x-monitoring.data-badge :row="$row" />
+                                            @endif
+                                        </div>
+                                    </flux:table.cell>
+                                    <flux:table.cell>
+                                        <x-nb.button variant="tertiary" size="sm" :href="$this->locationUrl($row->regionId, $row->storeId)" wire:navigate :aria-label="'Lihat produk '.$row->name">Lihat produk ›</x-nb.button>
+                                    </flux:table.cell>
+                                </flux:table.row>
+                            @endforeach
+                        </flux:table.rows>
+                    </flux:table>
                 @else
-                    <x-nb.table :min-width="720" caption="Penjualan per wilayah">
-                        <x-slot:head>
-                            <tr>
-                                <x-nb.table.th>Wilayah</x-nb.table.th>
-                                <x-nb.table.th numeric>Toko</x-nb.table.th>
-                                <x-nb.table.th numeric>Penjualan</x-nb.table.th>
-                                <x-nb.table.th numeric>{{ $isToday ? 'vs rata-rata' : 'vs sebelumnya' }}</x-nb.table.th>
-                                <x-nb.table.th numeric>Porsi member</x-nb.table.th>
-                                <x-nb.table.th><span class="sr-only">Telusuri</span></x-nb.table.th>
-                            </tr>
-                        </x-slot:head>
+                    <flux:table :min-width="720" caption="Penjualan per wilayah">
+                        <flux:table.columns>
+                            <flux:table.column>Wilayah</flux:table.column>
+                            <flux:table.column align="end">Toko</flux:table.column>
+                            <flux:table.column align="end">Penjualan</flux:table.column>
+                            <flux:table.column align="end">{{ $isToday ? 'vs rata-rata' : 'vs sebelumnya' }}</flux:table.column>
+                            <flux:table.column align="end">Porsi member</flux:table.column>
+                            <flux:table.column><span class="sr-only">Telusuri</span></flux:table.column>
+                        </flux:table.columns>
 
-                        @foreach ($figures['chart'] as $row)
-                            <x-nb.table.tr wire:key="region-{{ $row->regionId }}">
-                                <x-nb.table.th scope="row">
-                                    {{ $row->name }}
-                                    @if ($row->lateStoreCount > 0)
-                                        <x-nb.badge tone="warning" class="ml-1">{{ Format::integer($row->lateStoreCount) }} telat</x-nb.badge>
-                                    @endif
-                                </x-nb.table.th>
-                                <x-nb.table.td numeric>{{ Format::integer($row->storeCount) }}</x-nb.table.td>
-                                <x-nb.table.td numeric>{{ Format::rupiah($row->figures->netSales) }}</x-nb.table.td>
-                                <x-nb.table.td numeric><x-nb.delta :value="$row->comparison?->netSalesChangePercent()" /></x-nb.table.td>
-                                <x-nb.table.td numeric>{{ $row->figures->memberShare() === null ? '–' : Format::percent($row->figures->memberShare() * 100) }}</x-nb.table.td>
-                                <x-nb.table.td>
-                                    <x-nb.button variant="tertiary" size="sm" :href="$this->locationUrl($row->regionId)" wire:navigate :aria-label="'Lihat toko di '.$row->name">Lihat toko ›</x-nb.button>
-                                </x-nb.table.td>
-                            </x-nb.table.tr>
-                        @endforeach
-                    </x-nb.table>
+                        <flux:table.rows>
+                            @foreach ($figures['chart'] as $row)
+                                <flux:table.row wire:key="region-{{ $row->regionId }}">
+                                    <flux:table.cell header>
+                                        {{ $row->name }}
+                                        @if ($row->lateStoreCount > 0)
+                                            <x-nb.badge tone="warning" class="ml-1">{{ Format::integer($row->lateStoreCount) }} telat</x-nb.badge>
+                                        @endif
+                                    </flux:table.cell>
+                                    <flux:table.cell align="end">{{ Format::integer($row->storeCount) }}</flux:table.cell>
+                                    <flux:table.cell align="end">{{ Format::rupiah($row->figures->netSales) }}</flux:table.cell>
+                                    <flux:table.cell align="end"><x-nb.delta :value="$row->comparison?->netSalesChangePercent()" /></flux:table.cell>
+                                    <flux:table.cell align="end">{{ $row->figures->memberShare() === null ? '–' : Format::percent($row->figures->memberShare() * 100) }}</flux:table.cell>
+                                    <flux:table.cell>
+                                        <x-nb.button variant="tertiary" size="sm" :href="$this->locationUrl($row->regionId)" wire:navigate :aria-label="'Lihat toko di '.$row->name">Lihat toko ›</x-nb.button>
+                                    </flux:table.cell>
+                                </flux:table.row>
+                            @endforeach
+                        </flux:table.rows>
+                    </flux:table>
                 @endif
             </x-nb.card>
         @endif

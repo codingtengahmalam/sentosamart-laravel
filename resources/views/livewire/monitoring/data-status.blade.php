@@ -92,63 +92,63 @@
                         </x-slot:action>
                     </x-nb.empty-state>
                 @else
-                    <x-nb.table :min-width="820" caption="Tarikan terakhir per toko">
-                        <x-slot:head>
-                            <tr>
-                                <x-nb.table.th>Toko</x-nb.table.th>
-                                <x-nb.table.th>Wilayah</x-nb.table.th>
-                                <x-nb.table.th>Penjualan</x-nb.table.th>
-                                <x-nb.table.th>Stok</x-nb.table.th>
-                                <x-nb.table.th>Member</x-nb.table.th>
-                                <x-nb.table.th>Status</x-nb.table.th>
-                            </tr>
-                        </x-slot:head>
+                    <flux:table :min-width="820" caption="Tarikan terakhir per toko">
+                        <flux:table.columns>
+                            <flux:table.column>Toko</flux:table.column>
+                            <flux:table.column>Wilayah</flux:table.column>
+                            <flux:table.column>Penjualan</flux:table.column>
+                            <flux:table.column>Stok</flux:table.column>
+                            <flux:table.column>Member</flux:table.column>
+                            <flux:table.column>Status</flux:table.column>
+                        </flux:table.columns>
 
-                        @foreach ($shown as $row)
-                            <x-nb.table.tr wire:key="data-status-{{ $row->storeId }}">
-                                <x-nb.table.th scope="row">
-                                    {{ $row->storeName }}
-                                    <x-nb.meta class="font-normal">{{ $row->storeCode }}</x-nb.meta>
-                                </x-nb.table.th>
-                                <x-nb.table.td>{{ $row->regionName }}</x-nb.table.td>
-                                @foreach (PullKind::cases() as $kind)
-                                    @php($pulledAt = $row->lastSuccessfulPullAt($kind))
-                                    <x-nb.table.td class="tabular-nums">
-                                        @if ($pulledAt)
-                                            <time datetime="{{ $pulledAt->format(DATE_ATOM) }}">{{ $when($pulledAt) }}</time>
-                                        @else
-                                            <span class="text-content-tertiary">belum ada</span>
-                                        @endif
-                                    </x-nb.table.td>
-                                @endforeach
-                                <x-nb.table.td>
-                                    <div class="flex flex-col items-start gap-1">
-                                        <x-nb.badge :tone="$row->status->tone()">
-                                            @switch($row->status)
-                                                @case(StoreDataStatus::Late)
-                                                    @php($oldest = $row->oldestLastSuccessfulPullAt())
-                                                    {{ $oldest ? 'Telat '.Format::duration($referenceTime->getTimestamp() - $oldest->getTimestamp()) : 'Telat, data belum lengkap' }}
-                                                    @break
-                                                @case(StoreDataStatus::NotConnected)
-                                                    Toko baru, ditambahkan {{ $when($row->addedAt) }}
-                                                    @break
-                                                @case(StoreDataStatus::Deactivated)
-                                                    Nonaktif{{ $row->deactivatedAt ? ' sejak '.Format::date($row->deactivatedAt) : '' }}
-                                                    @break
-                                                @default
-                                                    Tepat waktu
-                                            @endswitch
-                                        </x-nb.badge>
-                                        @if ($row->lastError !== null && $row->lastFailedPullAt !== null)
-                                            <span class="text-caption text-negative-fg">
-                                                Tarikan {{ $kindLabels[$row->lastFailedPullKind?->value] ?? '' }} gagal {{ $when($row->lastFailedPullAt) }}: {{ $row->lastError }}
-                                            </span>
-                                        @endif
-                                    </div>
-                                </x-nb.table.td>
-                            </x-nb.table.tr>
-                        @endforeach
-                    </x-nb.table>
+                        <flux:table.rows>
+                            @foreach ($shown as $row)
+                                <flux:table.row wire:key="data-status-{{ $row->storeId }}">
+                                    <flux:table.cell header>
+                                        {{ $row->storeName }}
+                                        <x-nb.meta class="font-normal">{{ $row->storeCode }}</x-nb.meta>
+                                    </flux:table.cell>
+                                    <flux:table.cell>{{ $row->regionName }}</flux:table.cell>
+                                    @foreach (PullKind::cases() as $kind)
+                                        @php($pulledAt = $row->lastSuccessfulPullAt($kind))
+                                        <flux:table.cell class="tabular-nums">
+                                            @if ($pulledAt)
+                                                <time datetime="{{ $pulledAt->format(DATE_ATOM) }}">{{ $when($pulledAt) }}</time>
+                                            @else
+                                                <span class="text-content-tertiary">belum ada</span>
+                                            @endif
+                                        </flux:table.cell>
+                                    @endforeach
+                                    <flux:table.cell>
+                                        <div class="flex flex-col items-start gap-1">
+                                            <x-nb.badge :tone="$row->status->tone()">
+                                                @switch($row->status)
+                                                    @case(StoreDataStatus::Late)
+                                                        @php($oldest = $row->oldestLastSuccessfulPullAt())
+                                                        {{ $oldest ? 'Telat '.Format::duration($referenceTime->getTimestamp() - $oldest->getTimestamp()) : 'Telat, data belum lengkap' }}
+                                                        @break
+                                                    @case(StoreDataStatus::NotConnected)
+                                                        Toko baru, ditambahkan {{ $when($row->addedAt) }}
+                                                        @break
+                                                    @case(StoreDataStatus::Deactivated)
+                                                        Nonaktif{{ $row->deactivatedAt ? ' sejak '.Format::date($row->deactivatedAt) : '' }}
+                                                        @break
+                                                    @default
+                                                        Tepat waktu
+                                                @endswitch
+                                            </x-nb.badge>
+                                            @if ($row->lastError !== null && $row->lastFailedPullAt !== null)
+                                                <span class="text-caption text-negative-fg">
+                                                    Tarikan {{ $kindLabels[$row->lastFailedPullKind?->value] ?? '' }} gagal {{ $when($row->lastFailedPullAt) }}: {{ $row->lastError }}
+                                                </span>
+                                            @endif
+                                        </div>
+                                    </flux:table.cell>
+                                </flux:table.row>
+                            @endforeach
+                        </flux:table.rows>
+                    </flux:table>
                 @endif
             </div>
         </x-nb.card>

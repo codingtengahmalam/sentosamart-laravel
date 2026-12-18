@@ -39,49 +39,49 @@
                     description="Laporan terjadwal dikirim pukul 07.00 WIB pada hari jatuh temponya, lalu tercatat di sini."
                 />
             @else
-                <x-nb.table caption="Riwayat pengiriman laporan terjadwal" min-width="960">
-                    <x-slot:head>
-                        <tr>
-                            <x-nb.table.th>Waktu kirim</x-nb.table.th>
-                            <x-nb.table.th>Laporan</x-nb.table.th>
-                            <x-nb.table.th>Periode</x-nb.table.th>
-                            <x-nb.table.th>Cakupan</x-nb.table.th>
-                            <x-nb.table.th>Penerima</x-nb.table.th>
-                            <x-nb.table.th>Status</x-nb.table.th>
-                            <x-nb.table.th numeric>Percobaan</x-nb.table.th>
-                            <x-nb.table.th>Keterangan</x-nb.table.th>
-                        </tr>
-                    </x-slot:head>
+                <flux:table caption="Riwayat pengiriman laporan terjadwal" min-width="960">
+                    <flux:table.columns>
+                        <flux:table.column>Waktu kirim</flux:table.column>
+                        <flux:table.column>Laporan</flux:table.column>
+                        <flux:table.column>Periode</flux:table.column>
+                        <flux:table.column>Cakupan</flux:table.column>
+                        <flux:table.column>Penerima</flux:table.column>
+                        <flux:table.column>Status</flux:table.column>
+                        <flux:table.column align="end">Percobaan</flux:table.column>
+                        <flux:table.column>Keterangan</flux:table.column>
+                    </flux:table.columns>
 
-                    @foreach ($deliveries as $delivery)
-                        @php($recipients = collect($delivery->recipients))
-                        <x-nb.table.tr wire:key="delivery-{{ $delivery->id }}">
-                            <x-nb.table.th scope="row" class="font-normal! whitespace-nowrap">
-                                <span class="block">{{ $at($delivery->sent_at ?? $delivery->failed_at ?? $delivery->reference_time) }}</span>
-                                <x-nb.meta>Jadwal {{ $at($delivery->reference_time) }}</x-nb.meta>
-                            </x-nb.table.th>
-                            <x-nb.table.td>
-                                <span class="block font-semibold">{{ $delivery->report_name }}</span>
-                                <x-nb.meta>{{ $delivery->frequency->label() }}</x-nb.meta>
-                            </x-nb.table.td>
-                            <x-nb.table.td class="whitespace-nowrap">{{ Format::dateRange(BusinessDay::start($delivery->period_from), BusinessDay::start($delivery->period_to), long: false) }}</x-nb.table.td>
-                            <x-nb.table.td>{{ $delivery->coverage()->label() }}</x-nb.table.td>
-                            <x-nb.table.td>
-                                <span class="block">{{ Format::integer($recipients->count()) }} email</span>
-                                <x-nb.meta class="line-clamp-2">{{ $recipients->pluck('name')->join(', ') }}</x-nb.meta>
-                            </x-nb.table.td>
-                            <x-nb.table.td><x-monitoring.report-delivery-status :delivery="$delivery" /></x-nb.table.td>
-                            <x-nb.table.td numeric>{{ Format::integer($delivery->attempts) }}</x-nb.table.td>
-                            <x-nb.table.td @class(['text-negative-fg' => $delivery->status === ReportDeliveryStatus::Failed])>
-                                @if ($delivery->status === ReportDeliveryStatus::Sent)
-                                    <a href="{{ $pdfLink($delivery) }}" class="rounded-sm font-semibold text-content-brand hover:text-surface-brand-hover focus-ring">Lihat PDF</a>
-                                @else
-                                    {{ $delivery->error }}
-                                @endif
-                            </x-nb.table.td>
-                        </x-nb.table.tr>
-                    @endforeach
-                </x-nb.table>
+                    <flux:table.rows>
+                        @foreach ($deliveries as $delivery)
+                            @php($recipients = collect($delivery->recipients))
+                            <flux:table.row wire:key="delivery-{{ $delivery->id }}">
+                                <flux:table.cell header class="font-normal! whitespace-nowrap">
+                                    <span class="block">{{ $at($delivery->sent_at ?? $delivery->failed_at ?? $delivery->reference_time) }}</span>
+                                    <x-nb.meta>Jadwal {{ $at($delivery->reference_time) }}</x-nb.meta>
+                                </flux:table.cell>
+                                <flux:table.cell>
+                                    <span class="block font-semibold">{{ $delivery->report_name }}</span>
+                                    <x-nb.meta>{{ $delivery->frequency->label() }}</x-nb.meta>
+                                </flux:table.cell>
+                                <flux:table.cell class="whitespace-nowrap">{{ Format::dateRange(BusinessDay::start($delivery->period_from), BusinessDay::start($delivery->period_to), long: false) }}</flux:table.cell>
+                                <flux:table.cell>{{ $delivery->coverage()->label() }}</flux:table.cell>
+                                <flux:table.cell>
+                                    <span class="block">{{ Format::integer($recipients->count()) }} email</span>
+                                    <x-nb.meta class="line-clamp-2">{{ $recipients->pluck('name')->join(', ') }}</x-nb.meta>
+                                </flux:table.cell>
+                                <flux:table.cell><x-monitoring.report-delivery-status :delivery="$delivery" /></flux:table.cell>
+                                <flux:table.cell align="end">{{ Format::integer($delivery->attempts) }}</flux:table.cell>
+                                <flux:table.cell @class(['text-negative-fg' => $delivery->status === ReportDeliveryStatus::Failed])>
+                                    @if ($delivery->status === ReportDeliveryStatus::Sent)
+                                        <a href="{{ $pdfLink($delivery) }}" class="rounded-sm font-semibold text-content-brand hover:text-surface-brand-hover focus-ring">Lihat PDF</a>
+                                    @else
+                                        {{ $delivery->error }}
+                                    @endif
+                                </flux:table.cell>
+                            </flux:table.row>
+                        @endforeach
+                    </flux:table.rows>
+                </flux:table>
 
                 <x-nb.pagination :paginator="$deliveries" label="Halaman riwayat pengiriman" noun="pengiriman" />
             @endif

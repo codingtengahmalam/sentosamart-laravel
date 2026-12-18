@@ -116,31 +116,31 @@
                 </x-nb.alert>
             @endif
 
-            <x-nb.table caption="Hasil per toko" min-width="640">
-                <x-slot:head>
-                    <tr>
-                        <x-nb.table.th>Toko</x-nb.table.th>
-                        <x-nb.table.th>Hasil</x-nb.table.th>
-                        <x-nb.table.th numeric>Baris</x-nb.table.th>
-                        <x-nb.table.th>Keterangan</x-nb.table.th>
-                    </tr>
-                </x-slot:head>
+            <flux:table caption="Hasil per toko" min-width="640">
+                <flux:table.columns>
+                    <flux:table.column>Toko</flux:table.column>
+                    <flux:table.column>Hasil</flux:table.column>
+                    <flux:table.column align="end">Baris</flux:table.column>
+                    <flux:table.column>Keterangan</flux:table.column>
+                </flux:table.columns>
 
-                @foreach ($progress->rows as $row)
-                    @php([$tone, $label] = $outcome($row->outcome))
-                    <x-nb.table.tr wire:key="batch-row-{{ $row->store->id }}">
-                        <x-nb.table.th scope="row">
-                            <span class="block">{{ $row->store->name }}</span>
-                            <x-nb.meta class="font-normal">{{ $row->store->code }}</x-nb.meta>
-                        </x-nb.table.th>
-                        <x-nb.table.td><x-nb.badge :tone="$tone">{{ $label }}</x-nb.badge></x-nb.table.td>
-                        <x-nb.table.td numeric>{{ $row->outcome === null ? '–' : Format::integer($row->recordCount) }}</x-nb.table.td>
-                        <x-nb.table.td @class(['text-negative-fg' => $row->outcome === PullOutcome::Failed])>
-                            {{ $row->error ?? ($row->outcome === PullOutcome::Locked ? 'Dicoba lagi sebentar lagi' : '') }}
-                        </x-nb.table.td>
-                    </x-nb.table.tr>
-                @endforeach
-            </x-nb.table>
+                <flux:table.rows>
+                    @foreach ($progress->rows as $row)
+                        @php([$tone, $label] = $outcome($row->outcome))
+                        <flux:table.row wire:key="batch-row-{{ $row->store->id }}">
+                            <flux:table.cell header>
+                                <span class="block">{{ $row->store->name }}</span>
+                                <x-nb.meta class="font-normal">{{ $row->store->code }}</x-nb.meta>
+                            </flux:table.cell>
+                            <flux:table.cell><x-nb.badge :tone="$tone">{{ $label }}</x-nb.badge></flux:table.cell>
+                            <flux:table.cell align="end">{{ $row->outcome === null ? '–' : Format::integer($row->recordCount) }}</flux:table.cell>
+                            <flux:table.cell @class(['text-negative-fg' => $row->outcome === PullOutcome::Failed])>
+                                {{ $row->error ?? ($row->outcome === PullOutcome::Locked ? 'Dicoba lagi sebentar lagi' : '') }}
+                            </flux:table.cell>
+                        </flux:table.row>
+                    @endforeach
+                </flux:table.rows>
+            </flux:table>
         </x-nb.card>
         </div>
     @elseif ($lastRun !== null)
@@ -154,27 +154,27 @@
                         Pengiriman berjalan di worker antrean. Lihat hasilnya di riwayat pengiriman.
                     </x-nb.alert>
 
-                    <x-nb.table caption="Laporan jatuh tempo" min-width="640">
-                        <x-slot:head>
-                            <tr>
-                                <x-nb.table.th>Laporan</x-nb.table.th>
-                                <x-nb.table.th>Periode</x-nb.table.th>
-                                <x-nb.table.th numeric>Penerima</x-nb.table.th>
-                                <x-nb.table.th>Hasil</x-nb.table.th>
-                            </tr>
-                        </x-slot:head>
+                    <flux:table caption="Laporan jatuh tempo" min-width="640">
+                        <flux:table.columns>
+                            <flux:table.column>Laporan</flux:table.column>
+                            <flux:table.column>Periode</flux:table.column>
+                            <flux:table.column align="end">Penerima</flux:table.column>
+                            <flux:table.column>Hasil</flux:table.column>
+                        </flux:table.columns>
 
-                        @foreach ($lastRun['reports'] as $report)
-                            <x-nb.table.tr wire:key="due-report-{{ $report['id'] }}">
-                                <x-nb.table.th scope="row">{{ $report['name'] }}</x-nb.table.th>
-                                <x-nb.table.td class="whitespace-nowrap">{{ Format::dateRange(BusinessDay::start($report['from']), BusinessDay::start($report['to']), long: false) }}</x-nb.table.td>
-                                <x-nb.table.td numeric>{{ Format::integer($report['recipients']) }}</x-nb.table.td>
-                                <x-nb.table.td>
-                                    <x-nb.badge :tone="$report['skipped'] ? 'neutral' : 'info'">{{ $report['skipped'] ? 'Sudah ada, dilewati' : 'Masuk antrean' }}</x-nb.badge>
-                                </x-nb.table.td>
-                            </x-nb.table.tr>
-                        @endforeach
-                    </x-nb.table>
+                        <flux:table.rows>
+                            @foreach ($lastRun['reports'] as $report)
+                                <flux:table.row wire:key="due-report-{{ $report['id'] }}">
+                                    <flux:table.cell header>{{ $report['name'] }}</flux:table.cell>
+                                    <flux:table.cell class="whitespace-nowrap">{{ Format::dateRange(BusinessDay::start($report['from']), BusinessDay::start($report['to']), long: false) }}</flux:table.cell>
+                                    <flux:table.cell align="end">{{ Format::integer($report['recipients']) }}</flux:table.cell>
+                                    <flux:table.cell>
+                                        <x-nb.badge :tone="$report['skipped'] ? 'neutral' : 'info'">{{ $report['skipped'] ? 'Sudah ada, dilewati' : 'Masuk antrean' }}</x-nb.badge>
+                                    </flux:table.cell>
+                                </flux:table.row>
+                            @endforeach
+                        </flux:table.rows>
+                    </flux:table>
                 @endif
             @elseif ($lastRun['action'] === 'check-late')
                 @php($late = collect($lastRun['lateChecks'])->where('late', true))
@@ -185,55 +185,55 @@
                         {{ Format::integer(count($lastRun['lateChecks'])) }} toko terhubung diperiksa.
                     </x-nb.alert>
 
-                    <x-nb.table caption="Hasil cek toko telat" min-width="640">
-                        <x-slot:head>
-                            <tr>
-                                <x-nb.table.th>Toko</x-nb.table.th>
-                                <x-nb.table.th>Status</x-nb.table.th>
-                                <x-nb.table.th>Tarikan berhasil tertua</x-nb.table.th>
-                                <x-nb.table.th>Keterangan</x-nb.table.th>
-                            </tr>
-                        </x-slot:head>
+                    <flux:table caption="Hasil cek toko telat" min-width="640">
+                        <flux:table.columns>
+                            <flux:table.column>Toko</flux:table.column>
+                            <flux:table.column>Status</flux:table.column>
+                            <flux:table.column>Tarikan berhasil tertua</flux:table.column>
+                            <flux:table.column>Keterangan</flux:table.column>
+                        </flux:table.columns>
 
-                        @foreach ($lastRun['lateChecks'] as $check)
-                            <x-nb.table.tr wire:key="late-{{ $check['code'] }}">
-                                <x-nb.table.th scope="row">
-                                    <span class="block">{{ $check['store'] }}</span>
-                                    <x-nb.meta class="font-normal">{{ $check['code'] }}</x-nb.meta>
-                                </x-nb.table.th>
-                                <x-nb.table.td>
-                                    <x-nb.badge :tone="$check['late'] ? 'warning' : 'positive'">{{ $check['late'] ? 'Telat' : 'Tepat waktu' }}</x-nb.badge>
-                                </x-nb.table.td>
-                                <x-nb.table.td class="whitespace-nowrap">{{ $at($check['oldestLastSuccessfulPull']) }}</x-nb.table.td>
-                                <x-nb.table.td>{{ $check['opened'] ? 'Periode telat dibuka, alert dikirim ke BI lead' : '' }}</x-nb.table.td>
-                            </x-nb.table.tr>
-                        @endforeach
-                    </x-nb.table>
+                        <flux:table.rows>
+                            @foreach ($lastRun['lateChecks'] as $check)
+                                <flux:table.row wire:key="late-{{ $check['code'] }}">
+                                    <flux:table.cell header>
+                                        <span class="block">{{ $check['store'] }}</span>
+                                        <x-nb.meta class="font-normal">{{ $check['code'] }}</x-nb.meta>
+                                    </flux:table.cell>
+                                    <flux:table.cell>
+                                        <x-nb.badge :tone="$check['late'] ? 'warning' : 'positive'">{{ $check['late'] ? 'Telat' : 'Tepat waktu' }}</x-nb.badge>
+                                    </flux:table.cell>
+                                    <flux:table.cell class="whitespace-nowrap">{{ $at($check['oldestLastSuccessfulPull']) }}</flux:table.cell>
+                                    <flux:table.cell>{{ $check['opened'] ? 'Periode telat dibuka, alert dikirim ke BI lead' : '' }}</flux:table.cell>
+                                </flux:table.row>
+                            @endforeach
+                        </flux:table.rows>
+                    </flux:table>
                 @endif
             @else
-                <x-nb.table caption="Hasil per toko" min-width="640">
-                    <x-slot:head>
-                        <tr>
-                            <x-nb.table.th>Toko</x-nb.table.th>
-                            <x-nb.table.th>Hasil</x-nb.table.th>
-                            <x-nb.table.th numeric>Baris</x-nb.table.th>
-                            <x-nb.table.th>Keterangan</x-nb.table.th>
-                        </tr>
-                    </x-slot:head>
+                <flux:table caption="Hasil per toko" min-width="640">
+                    <flux:table.columns>
+                        <flux:table.column>Toko</flux:table.column>
+                        <flux:table.column>Hasil</flux:table.column>
+                        <flux:table.column align="end">Baris</flux:table.column>
+                        <flux:table.column>Keterangan</flux:table.column>
+                    </flux:table.columns>
 
-                    @foreach ($lastRun['pulls'] as $pull)
-                        @php([$tone, $label] = $outcome(PullOutcome::from($pull['outcome'])))
-                        <x-nb.table.tr wire:key="pull-{{ $pull['code'] }}">
-                            <x-nb.table.th scope="row">
-                                <span class="block">{{ $pull['store'] }}</span>
-                                <x-nb.meta class="font-normal">{{ $pull['code'] }}</x-nb.meta>
-                            </x-nb.table.th>
-                            <x-nb.table.td><x-nb.badge :tone="$tone">{{ $label }}</x-nb.badge></x-nb.table.td>
-                            <x-nb.table.td numeric>{{ Format::integer($pull['recordCount']) }}</x-nb.table.td>
-                            <x-nb.table.td @class(['text-negative-fg' => $pull['outcome'] === PullOutcome::Failed->value])>{{ $pull['note'] }}</x-nb.table.td>
-                        </x-nb.table.tr>
-                    @endforeach
-                </x-nb.table>
+                    <flux:table.rows>
+                        @foreach ($lastRun['pulls'] as $pull)
+                            @php([$tone, $label] = $outcome(PullOutcome::from($pull['outcome'])))
+                            <flux:table.row wire:key="pull-{{ $pull['code'] }}">
+                                <flux:table.cell header>
+                                    <span class="block">{{ $pull['store'] }}</span>
+                                    <x-nb.meta class="font-normal">{{ $pull['code'] }}</x-nb.meta>
+                                </flux:table.cell>
+                                <flux:table.cell><x-nb.badge :tone="$tone">{{ $label }}</x-nb.badge></flux:table.cell>
+                                <flux:table.cell align="end">{{ Format::integer($pull['recordCount']) }}</flux:table.cell>
+                                <flux:table.cell @class(['text-negative-fg' => $pull['outcome'] === PullOutcome::Failed->value])>{{ $pull['note'] }}</flux:table.cell>
+                            </flux:table.row>
+                        @endforeach
+                    </flux:table.rows>
+                </flux:table>
             @endif
         </x-nb.card>
     @endif
@@ -305,51 +305,51 @@
             @if ($activeScenarios === [])
                 <x-nb.meta>Belum ada skenario aktif.</x-nb.meta>
             @else
-                <x-nb.table caption="Skenario aktif" min-width="720">
-                    <x-slot:head>
-                        <tr>
-                            <x-nb.table.th>Toko</x-nb.table.th>
-                            <x-nb.table.th>Skenario aktif</x-nb.table.th>
-                            <x-nb.table.th><span class="sr-only">Aksi</span></x-nb.table.th>
-                        </tr>
-                    </x-slot:head>
+                <flux:table caption="Skenario aktif" min-width="720">
+                    <flux:table.columns>
+                        <flux:table.column>Toko</flux:table.column>
+                        <flux:table.column>Skenario aktif</flux:table.column>
+                        <flux:table.column><span class="sr-only">Aksi</span></flux:table.column>
+                    </flux:table.columns>
 
-                    @foreach ($activeScenarios as $scenario)
-                        <x-nb.table.tr wire:key="scenario-{{ $scenario['store']->id }}">
-                            <x-nb.table.th scope="row">
-                                <span class="block">{{ $scenario['store']->name }}</span>
-                                <x-nb.meta class="font-normal">{{ $scenario['store']->code }}</x-nb.meta>
-                            </x-nb.table.th>
-                            <x-nb.table.td>
-                                <div class="flex flex-col items-start gap-2">
-                                    @if ($scenario['notResponding'])
-                                        <span class="inline-flex flex-wrap items-center gap-2">
-                                            <x-nb.badge tone="negative">Tidak merespons</x-nb.badge>
-                                            <x-nb.button variant="link" size="sm" wire:click="startResponding({{ $scenario['store']->id }})">Merespons lagi</x-nb.button>
-                                        </span>
-                                    @endif
-                                    @if ($scenario['salesDrop'] !== null)
-                                        <span class="inline-flex flex-wrap items-center gap-2">
-                                            <x-nb.badge tone="warning">
-                                                Penjualan turun {{ $scenario['salesDrop']['percent'] }}% · {{ Format::date(BusinessDay::start($scenario['salesDrop']['businessDay'])) }}
-                                            </x-nb.badge>
-                                            <x-nb.button variant="link" size="sm" wire:click="clearSalesDrop({{ $scenario['store']->id }})">Pulihkan</x-nb.button>
-                                        </span>
-                                    @endif
-                                    @foreach ($scenario['outOfStock'] as $product)
-                                        <span class="inline-flex flex-wrap items-center gap-2" wire:key="scenario-{{ $scenario['store']->id }}-{{ $product['code'] }}">
-                                            <x-nb.badge tone="warning">Habis: {{ $product['name'] }}</x-nb.badge>
-                                            <x-nb.button variant="link" size="sm" wire:click="clearOutOfStock({{ $scenario['store']->id }}, '{{ $product['code'] }}')">Isi ulang stok</x-nb.button>
-                                        </span>
-                                    @endforeach
-                                </div>
-                            </x-nb.table.td>
-                            <x-nb.table.td class="text-right whitespace-nowrap">
-                                <x-nb.button variant="secondary" size="sm" wire:click="resetScenarios({{ $scenario['store']->id }})">Reset toko</x-nb.button>
-                            </x-nb.table.td>
-                        </x-nb.table.tr>
-                    @endforeach
-                </x-nb.table>
+                    <flux:table.rows>
+                        @foreach ($activeScenarios as $scenario)
+                            <flux:table.row wire:key="scenario-{{ $scenario['store']->id }}">
+                                <flux:table.cell header>
+                                    <span class="block">{{ $scenario['store']->name }}</span>
+                                    <x-nb.meta class="font-normal">{{ $scenario['store']->code }}</x-nb.meta>
+                                </flux:table.cell>
+                                <flux:table.cell>
+                                    <div class="flex flex-col items-start gap-2">
+                                        @if ($scenario['notResponding'])
+                                            <span class="inline-flex flex-wrap items-center gap-2">
+                                                <x-nb.badge tone="negative">Tidak merespons</x-nb.badge>
+                                                <x-nb.button variant="link" size="sm" wire:click="startResponding({{ $scenario['store']->id }})">Merespons lagi</x-nb.button>
+                                            </span>
+                                        @endif
+                                        @if ($scenario['salesDrop'] !== null)
+                                            <span class="inline-flex flex-wrap items-center gap-2">
+                                                <x-nb.badge tone="warning">
+                                                    Penjualan turun {{ $scenario['salesDrop']['percent'] }}% · {{ Format::date(BusinessDay::start($scenario['salesDrop']['businessDay'])) }}
+                                                </x-nb.badge>
+                                                <x-nb.button variant="link" size="sm" wire:click="clearSalesDrop({{ $scenario['store']->id }})">Pulihkan</x-nb.button>
+                                            </span>
+                                        @endif
+                                        @foreach ($scenario['outOfStock'] as $product)
+                                            <span class="inline-flex flex-wrap items-center gap-2" wire:key="scenario-{{ $scenario['store']->id }}-{{ $product['code'] }}">
+                                                <x-nb.badge tone="warning">Habis: {{ $product['name'] }}</x-nb.badge>
+                                                <x-nb.button variant="link" size="sm" wire:click="clearOutOfStock({{ $scenario['store']->id }}, '{{ $product['code'] }}')">Isi ulang stok</x-nb.button>
+                                            </span>
+                                        @endforeach
+                                    </div>
+                                </flux:table.cell>
+                                <flux:table.cell class="text-right whitespace-nowrap">
+                                    <x-nb.button variant="secondary" size="sm" wire:click="resetScenarios({{ $scenario['store']->id }})">Reset toko</x-nb.button>
+                                </flux:table.cell>
+                            </flux:table.row>
+                        @endforeach
+                    </flux:table.rows>
+                </flux:table>
             @endif
         </x-nb.card>
     @endif

@@ -126,37 +126,37 @@
                         @if ($figures['expiring'] === [])
                             <x-nb.empty-state icon="tag" title="Tidak ada batch yang kedaluwarsa dalam 7 hari" :description="$place ? 'Semua batch di '.$place.' masih jauh dari tanggal kedaluwarsa.' : 'Semua batch masih jauh dari tanggal kedaluwarsa.'" />
                         @else
-                            <x-nb.table :min-width="760" caption="Batch kedaluwarsa dalam 7 hari">
-                                <x-slot:head>
-                                    <tr>
-                                        <x-nb.table.th>Produk</x-nb.table.th>
-                                        <x-nb.table.th>Toko</x-nb.table.th>
-                                        <x-nb.table.th>Batch</x-nb.table.th>
-                                        <x-nb.table.th numeric>Jumlah</x-nb.table.th>
-                                        <x-nb.table.th>Kedaluwarsa</x-nb.table.th>
-                                        <x-nb.table.th numeric>Sisa hari</x-nb.table.th>
-                                    </tr>
-                                </x-slot:head>
+                            <flux:table :min-width="760" caption="Batch kedaluwarsa dalam 7 hari">
+                                <flux:table.columns>
+                                    <flux:table.column>Produk</flux:table.column>
+                                    <flux:table.column>Toko</flux:table.column>
+                                    <flux:table.column>Batch</flux:table.column>
+                                    <flux:table.column align="end">Jumlah</flux:table.column>
+                                    <flux:table.column>Kedaluwarsa</flux:table.column>
+                                    <flux:table.column align="end">Sisa hari</flux:table.column>
+                                </flux:table.columns>
 
-                                @foreach ($figures['expiring'] as $row)
-                                    <x-nb.table.tr wire:key="batch-{{ $row->storeId }}-{{ $row->productId }}-{{ $row->batchNo }}-{{ $loop->index }}">
-                                        <x-nb.table.th scope="row">
-                                            {{ $row->productName }}
-                                            <x-nb.meta class="font-normal">{{ $row->productCode }}</x-nb.meta>
-                                        </x-nb.table.th>
-                                        <x-nb.table.td>
-                                            {{ $row->storeName }}
-                                            <x-nb.meta>{{ $row->regionName }}</x-nb.meta>
-                                        </x-nb.table.td>
-                                        <x-nb.table.td>{{ $row->batchNo }}</x-nb.table.td>
-                                        <x-nb.table.td numeric>{{ Format::integer($row->quantity) }}</x-nb.table.td>
-                                        <x-nb.table.td>{{ Format::date(BusinessDay::start($row->expiryDate)) }}</x-nb.table.td>
-                                        <x-nb.table.td numeric @class(['font-semibold', 'text-negative-fg' => $row->daysLeft <= 3, 'text-warning-fg' => $row->daysLeft > 3])>
-                                            {{ $row->daysLeft === 0 ? 'Hari ini' : Format::integer($row->daysLeft) }}
-                                        </x-nb.table.td>
-                                    </x-nb.table.tr>
-                                @endforeach
-                            </x-nb.table>
+                                <flux:table.rows>
+                                    @foreach ($figures['expiring'] as $row)
+                                        <flux:table.row wire:key="batch-{{ $row->storeId }}-{{ $row->productId }}-{{ $row->batchNo }}-{{ $loop->index }}">
+                                            <flux:table.cell header>
+                                                {{ $row->productName }}
+                                                <x-nb.meta class="font-normal">{{ $row->productCode }}</x-nb.meta>
+                                            </flux:table.cell>
+                                            <flux:table.cell>
+                                                {{ $row->storeName }}
+                                                <x-nb.meta>{{ $row->regionName }}</x-nb.meta>
+                                            </flux:table.cell>
+                                            <flux:table.cell>{{ $row->batchNo }}</flux:table.cell>
+                                            <flux:table.cell align="end">{{ Format::integer($row->quantity) }}</flux:table.cell>
+                                            <flux:table.cell>{{ Format::date(BusinessDay::start($row->expiryDate)) }}</flux:table.cell>
+                                            <flux:table.cell align="end" @class(['font-semibold', 'text-negative-fg' => $row->daysLeft <= 3, 'text-warning-fg' => $row->daysLeft > 3])>
+                                                {{ $row->daysLeft === 0 ? 'Hari ini' : Format::integer($row->daysLeft) }}
+                                            </flux:table.cell>
+                                        </flux:table.row>
+                                    @endforeach
+                                </flux:table.rows>
+                            </flux:table>
                         @endif
                     @elseif ($tab === 'per-month')
                         @php
@@ -189,42 +189,42 @@
                             <x-monitoring.export-buttons :links="$this->exportLinks(ExportTable::StockoutsPerMonth, [...$location, 'from_month' => $fromMonth, 'to_month' => $toMonth, 'per' => $per])" />
                         </div>
 
-                        <x-nb.table :min-width="160 + 96 * (count($perMonth->months) + 1)" :caption="'Kejadian stockout '.strtolower(Stock::PER[$per])">
-                            <x-slot:head>
-                                <tr>
-                                    <x-nb.table.th>{{ $per === 'store' ? 'Toko' : 'Wilayah' }}</x-nb.table.th>
-                                    @foreach ($perMonth->months as $month)
-                                        <x-nb.table.th numeric>{{ Stock::monthLabel($month) }}{{ $month === $currentMonth ? ' (berjalan)' : '' }}</x-nb.table.th>
-                                    @endforeach
-                                    <x-nb.table.th numeric>Total</x-nb.table.th>
-                                </tr>
-                            </x-slot:head>
+                        <flux:table :min-width="160 + 96 * (count($perMonth->months) + 1)" :caption="'Kejadian stockout '.strtolower(Stock::PER[$per])">
+                            <flux:table.columns>
+                                <flux:table.column>{{ $per === 'store' ? 'Toko' : 'Wilayah' }}</flux:table.column>
+                                @foreach ($perMonth->months as $month)
+                                    <flux:table.column align="end">{{ Stock::monthLabel($month) }}{{ $month === $currentMonth ? ' (berjalan)' : '' }}</flux:table.column>
+                                @endforeach
+                                <flux:table.column align="end">Total</flux:table.column>
+                            </flux:table.columns>
 
-                            @foreach ($rows as $row)
-                                <x-nb.table.tr wire:key="stockouts-{{ $per }}-{{ $row->id }}">
-                                    <x-nb.table.th scope="row">
-                                        {{ $row->name }}
-                                        @if ($row->regionName)
-                                            <x-nb.meta class="font-normal">{{ $row->regionName }}</x-nb.meta>
-                                        @endif
-                                    </x-nb.table.th>
-                                    @foreach ($perMonth->months as $month)
-                                        <x-nb.table.td numeric>{{ Format::integer($row->counts[$month]) }}</x-nb.table.td>
-                                    @endforeach
-                                    <x-nb.table.td numeric class="font-semibold">{{ Format::integer($row->total) }}</x-nb.table.td>
-                                </x-nb.table.tr>
-                            @endforeach
+                            <flux:table.rows>
+                                @foreach ($rows as $row)
+                                    <flux:table.row wire:key="stockouts-{{ $per }}-{{ $row->id }}">
+                                        <flux:table.cell header>
+                                            {{ $row->name }}
+                                            @if ($row->regionName)
+                                                <x-nb.meta class="font-normal">{{ $row->regionName }}</x-nb.meta>
+                                            @endif
+                                        </flux:table.cell>
+                                        @foreach ($perMonth->months as $month)
+                                            <flux:table.cell align="end">{{ Format::integer($row->counts[$month]) }}</flux:table.cell>
+                                        @endforeach
+                                        <flux:table.cell align="end" class="font-semibold">{{ Format::integer($row->total) }}</flux:table.cell>
+                                    </flux:table.row>
+                                @endforeach
 
-                            @if (count($rows) > 1)
-                                <tr class="bg-surface-secondary">
-                                    <x-nb.table.th scope="row" class="border-t font-bold">{{ $place ?? 'Semua wilayah' }}</x-nb.table.th>
-                                    @foreach ($perMonth->months as $month)
-                                        <x-nb.table.td numeric class="border-t font-bold">{{ Format::integer(collect($rows)->sum(fn ($row): int => $row->counts[$month])) }}</x-nb.table.td>
-                                    @endforeach
-                                    <x-nb.table.td numeric class="border-t font-bold">{{ Format::integer(collect($rows)->sum('total')) }}</x-nb.table.td>
-                                </tr>
-                            @endif
-                        </x-nb.table>
+                                @if (count($rows) > 1)
+                                    <flux:table.row class="bg-surface-secondary hover:bg-surface-secondary">
+                                        <flux:table.cell header class="border-t font-bold">{{ $place ?? 'Semua wilayah' }}</flux:table.cell>
+                                        @foreach ($perMonth->months as $month)
+                                            <flux:table.cell align="end" class="border-t font-bold">{{ Format::integer(collect($rows)->sum(fn ($row): int => $row->counts[$month])) }}</flux:table.cell>
+                                        @endforeach
+                                        <flux:table.cell align="end" class="border-t font-bold">{{ Format::integer(collect($rows)->sum('total')) }}</flux:table.cell>
+                                    </flux:table.row>
+                                @endif
+                            </flux:table.rows>
+                        </flux:table>
 
                         <x-nb.meta>Dihitung di bulan stockout dimulai (WIB), {{ Stock::monthLabel($perMonth->months[0]) }} sampai {{ Stock::monthLabel($perMonth->months[array_key_last($perMonth->months)]) }}.</x-nb.meta>
                     @elseif ($this->storeId() !== null)
@@ -245,46 +245,46 @@
                         @if ($levels === null || $levels->rows === [])
                             <x-nb.empty-state icon="building-store" title="Belum ada data stok" :description="$this->selectedStore->name.' belum punya data stok. Level stok muncul setelah tarikan stok pertama toko ini.'" />
                         @else
-                            <x-nb.table :min-width="720" :caption="'Level stok di '.$levels->store->name">
-                                <x-slot:head>
-                                    <tr>
-                                        <x-nb.table.th>Produk</x-nb.table.th>
-                                        <x-nb.table.th>Kategori</x-nb.table.th>
-                                        <x-nb.table.th numeric>Stok</x-nb.table.th>
-                                        <x-nb.table.th numeric>Batch</x-nb.table.th>
-                                        <x-nb.table.th>Kedaluwarsa terdekat</x-nb.table.th>
-                                        <x-nb.table.th>Status</x-nb.table.th>
-                                    </tr>
-                                </x-slot:head>
+                            <flux:table :min-width="720" :caption="'Level stok di '.$levels->store->name">
+                                <flux:table.columns>
+                                    <flux:table.column>Produk</flux:table.column>
+                                    <flux:table.column>Kategori</flux:table.column>
+                                    <flux:table.column align="end">Stok</flux:table.column>
+                                    <flux:table.column align="end">Batch</flux:table.column>
+                                    <flux:table.column>Kedaluwarsa terdekat</flux:table.column>
+                                    <flux:table.column>Status</flux:table.column>
+                                </flux:table.columns>
 
-                                @foreach ($levels->rows as $row)
-                                    <x-nb.table.tr wire:key="level-{{ $row->productId }}">
-                                        <x-nb.table.th scope="row">
-                                            {{ $row->productName }}
-                                            <x-nb.meta class="font-normal">{{ $row->productCode }}</x-nb.meta>
-                                        </x-nb.table.th>
-                                        <x-nb.table.td>{{ $row->category->value }}</x-nb.table.td>
-                                        <x-nb.table.td numeric @class(['font-semibold text-negative-fg' => $row->outOfStock])>{{ Format::integer($row->quantity) }}</x-nb.table.td>
-                                        <x-nb.table.td numeric>{{ Format::integer($row->batchCount) }}</x-nb.table.td>
-                                        <x-nb.table.td>
-                                            @if ($row->nearestExpiry)
-                                                {{ Format::date(BusinessDay::start($row->nearestExpiry)) }}
-                                            @else
-                                                <span class="text-content-tertiary">–</span>
-                                            @endif
-                                        </x-nb.table.td>
-                                        <x-nb.table.td>
-                                            @if ($row->outOfStock)
-                                                <x-nb.badge tone="negative">Stok habis</x-nb.badge>
-                                            @else
-                                                <x-nb.badge tone="positive">Ada</x-nb.badge>
-                                            @endif
-                                        </x-nb.table.td>
-                                    </x-nb.table.tr>
-                                @endforeach
+                                <flux:table.rows>
+                                    @foreach ($levels->rows as $row)
+                                        <flux:table.row wire:key="level-{{ $row->productId }}">
+                                            <flux:table.cell header>
+                                                {{ $row->productName }}
+                                                <x-nb.meta class="font-normal">{{ $row->productCode }}</x-nb.meta>
+                                            </flux:table.cell>
+                                            <flux:table.cell>{{ $row->category->value }}</flux:table.cell>
+                                            <flux:table.cell align="end" @class(['font-semibold text-negative-fg' => $row->outOfStock])>{{ Format::integer($row->quantity) }}</flux:table.cell>
+                                            <flux:table.cell align="end">{{ Format::integer($row->batchCount) }}</flux:table.cell>
+                                            <flux:table.cell>
+                                                @if ($row->nearestExpiry)
+                                                    {{ Format::date(BusinessDay::start($row->nearestExpiry)) }}
+                                                @else
+                                                    <span class="text-content-tertiary">–</span>
+                                                @endif
+                                            </flux:table.cell>
+                                            <flux:table.cell>
+                                                @if ($row->outOfStock)
+                                                    <x-nb.badge tone="negative">Stok habis</x-nb.badge>
+                                                @else
+                                                    <x-nb.badge tone="positive">Ada</x-nb.badge>
+                                                @endif
+                                            </flux:table.cell>
+                                        </flux:table.row>
+                                    @endforeach
+                                </flux:table.rows>
 
                                 <x-slot:footer>{{ Format::integer(count($levels->rows)) }} produk dijual di toko ini</x-slot:footer>
-                            </x-nb.table>
+                            </flux:table>
                         @endif
                     @else
                         <div class="flex flex-wrap items-start justify-between gap-3">
@@ -295,49 +295,49 @@
                             <x-monitoring.export-buttons :links="$this->exportLinks(ExportTable::StockLevels, $location)" />
                         </div>
 
-                        <x-nb.table :min-width="760" :caption="'Level stok per toko'.($place ? ' di '.$place : '')">
-                            <x-slot:head>
-                                <tr>
-                                    <x-nb.table.th>Toko</x-nb.table.th>
-                                    <x-nb.table.th numeric>Produk dijual</x-nb.table.th>
-                                    <x-nb.table.th numeric>Stok habis</x-nb.table.th>
-                                    <x-nb.table.th numeric>Total unit</x-nb.table.th>
-                                    <x-nb.table.th>Stok diperbarui</x-nb.table.th>
-                                    <x-nb.table.th><span class="sr-only">Telusuri</span></x-nb.table.th>
-                                </tr>
-                            </x-slot:head>
+                        <flux:table :min-width="760" :caption="'Level stok per toko'.($place ? ' di '.$place : '')">
+                            <flux:table.columns>
+                                <flux:table.column>Toko</flux:table.column>
+                                <flux:table.column align="end">Produk dijual</flux:table.column>
+                                <flux:table.column align="end">Stok habis</flux:table.column>
+                                <flux:table.column align="end">Total unit</flux:table.column>
+                                <flux:table.column>Stok diperbarui</flux:table.column>
+                                <flux:table.column><span class="sr-only">Telusuri</span></flux:table.column>
+                            </flux:table.columns>
 
-                            @foreach ($figures['levels'] as $levels)
-                                @php
-                                    $outOfStock = collect($levels->rows)->where('outOfStock', true)->count();
-                                    $isLate = in_array($levels->store->id, $figures['lateStoreIds'], true);
-                                @endphp
-                                <x-nb.table.tr wire:key="store-{{ $levels->store->id }}">
-                                    <x-nb.table.th scope="row">
-                                        {{ $levels->store->name }}
-                                        <x-nb.meta class="font-normal">{{ $levels->store->code }} · {{ $levels->store->region->name }}</x-nb.meta>
-                                    </x-nb.table.th>
-                                    <x-nb.table.td numeric>{{ Format::integer(count($levels->rows)) }}</x-nb.table.td>
-                                    <x-nb.table.td numeric @class(['font-semibold text-negative-fg' => $outOfStock > 0])>{{ Format::integer($outOfStock) }}</x-nb.table.td>
-                                    <x-nb.table.td numeric>{{ Format::integer(collect($levels->rows)->sum('quantity')) }}</x-nb.table.td>
-                                    <x-nb.table.td>
-                                        <div class="flex flex-col items-start gap-1">
-                                            @if ($levels->lastStockPullAt === null)
-                                                <x-nb.badge>Belum ada data</x-nb.badge>
-                                            @else
-                                                <span class="tabular-nums">{{ BusinessDay::of($levels->lastStockPullAt) === $today ? Format::time($levels->lastStockPullAt) : Format::date($levels->lastStockPullAt).', '.Format::time($levels->lastStockPullAt) }}</span>
-                                                @if ($isLate)
-                                                    <x-nb.badge tone="warning">Telat</x-nb.badge>
+                            <flux:table.rows>
+                                @foreach ($figures['levels'] as $levels)
+                                    @php
+                                        $outOfStock = collect($levels->rows)->where('outOfStock', true)->count();
+                                        $isLate = in_array($levels->store->id, $figures['lateStoreIds'], true);
+                                    @endphp
+                                    <flux:table.row wire:key="store-{{ $levels->store->id }}">
+                                        <flux:table.cell header>
+                                            {{ $levels->store->name }}
+                                            <x-nb.meta class="font-normal">{{ $levels->store->code }} · {{ $levels->store->region->name }}</x-nb.meta>
+                                        </flux:table.cell>
+                                        <flux:table.cell align="end">{{ Format::integer(count($levels->rows)) }}</flux:table.cell>
+                                        <flux:table.cell align="end" @class(['font-semibold text-negative-fg' => $outOfStock > 0])>{{ Format::integer($outOfStock) }}</flux:table.cell>
+                                        <flux:table.cell align="end">{{ Format::integer(collect($levels->rows)->sum('quantity')) }}</flux:table.cell>
+                                        <flux:table.cell>
+                                            <div class="flex flex-col items-start gap-1">
+                                                @if ($levels->lastStockPullAt === null)
+                                                    <x-nb.badge>Belum ada data</x-nb.badge>
+                                                @else
+                                                    <span class="tabular-nums">{{ BusinessDay::of($levels->lastStockPullAt) === $today ? Format::time($levels->lastStockPullAt) : Format::date($levels->lastStockPullAt).', '.Format::time($levels->lastStockPullAt) }}</span>
+                                                    @if ($isLate)
+                                                        <x-nb.badge tone="warning">Telat</x-nb.badge>
+                                                    @endif
                                                 @endif
-                                            @endif
-                                        </div>
-                                    </x-nb.table.td>
-                                    <x-nb.table.td>
-                                        <x-nb.button variant="tertiary" size="sm" :href="$this->locationUrl($levels->store->region_id, $levels->store->id)" wire:navigate :aria-label="'Lihat stok '.$levels->store->name">Lihat stok ›</x-nb.button>
-                                    </x-nb.table.td>
-                                </x-nb.table.tr>
-                            @endforeach
-                        </x-nb.table>
+                                            </div>
+                                        </flux:table.cell>
+                                        <flux:table.cell>
+                                            <x-nb.button variant="tertiary" size="sm" :href="$this->locationUrl($levels->store->region_id, $levels->store->id)" wire:navigate :aria-label="'Lihat stok '.$levels->store->name">Lihat stok ›</x-nb.button>
+                                        </flux:table.cell>
+                                    </flux:table.row>
+                                @endforeach
+                            </flux:table.rows>
+                        </flux:table>
                     @endif
                 </div>
             </x-nb.card>

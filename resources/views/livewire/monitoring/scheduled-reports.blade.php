@@ -43,45 +43,47 @@
                 </x-nb.empty-state>
             </x-nb.card>
         @else
-            <x-nb.table caption="Laporan terjadwal" min-width="760">
-                <x-slot:head>
-                    <tr>
-                        <x-nb.table.th>Laporan</x-nb.table.th>
-                        <x-nb.table.th>Frekuensi</x-nb.table.th>
-                        <x-nb.table.th>Cakupan</x-nb.table.th>
-                        <x-nb.table.th>Penerima</x-nb.table.th>
-                        <x-nb.table.th>Berikutnya</x-nb.table.th>
-                        <x-nb.table.th><span class="sr-only">Aksi</span></x-nb.table.th>
-                    </tr>
-                </x-slot:head>
+            <flux:table caption="Laporan terjadwal" min-width="760">
+                <flux:table.columns>
+                    <flux:table.column>Laporan</flux:table.column>
+                    <flux:table.column>Frekuensi</flux:table.column>
+                    <flux:table.column>Cakupan</flux:table.column>
+                    <flux:table.column>Penerima</flux:table.column>
+                    <flux:table.column>Berikutnya</flux:table.column>
+                    <flux:table.column><span class="sr-only">Aksi</span></flux:table.column>
+                </flux:table.columns>
 
-                @foreach ($reports as $report)
-                    <x-nb.table.tr wire:key="scheduled-report-{{ $report->id }}">
-                        <x-nb.table.th scope="row">
-                            <span class="block">{{ $report->name }}</span>
-                            @unless ($report->is_active)
-                                <x-nb.badge tone="neutral" class="mt-1">Nonaktif</x-nb.badge>
-                            @endunless
-                        </x-nb.table.th>
-                        <x-nb.table.td>
-                            <span class="block">{{ $report->frequency->label() }}</span>
-                            <x-nb.meta>{{ $report->frequency->scheduleLabel() }}</x-nb.meta>
-                        </x-nb.table.td>
-                        <x-nb.table.td>{{ $coverageLabel($report) }}</x-nb.table.td>
-                        <x-nb.table.td>
-                            <span class="block">{{ Format::integer($report->recipients->count()) }} email</span>
-                            <x-nb.meta class="line-clamp-2">{{ $report->recipients->pluck('name')->join(', ') }}</x-nb.meta>
-                        </x-nb.table.td>
-                        <x-nb.table.td class="whitespace-nowrap">{{ $nextRun($report->nextRunAt($now)) }}</x-nb.table.td>
-                        <x-nb.table.td class="text-right whitespace-nowrap">
-                            <x-nb.button variant="link" size="sm" wire:click="edit({{ $report->id }})" aria-label="Ubah {{ $report->name }}">Ubah</x-nb.button>
-                            <x-nb.button variant="link" size="sm" wire:click="confirmDelete({{ $report->id }})" aria-label="Hapus {{ $report->name }}">Hapus</x-nb.button>
-                        </x-nb.table.td>
-                    </x-nb.table.tr>
-                @endforeach
+                <flux:table.rows>
+                    @foreach ($reports as $report)
+                        <flux:table.row wire:key="scheduled-report-{{ $report->id }}">
+                            <flux:table.cell header>
+                                <span class="block">{{ $report->name }}</span>
+                                @unless ($report->is_active)
+                                    <x-nb.badge tone="neutral" class="mt-1">Nonaktif</x-nb.badge>
+                                @endunless
+                            </flux:table.cell>
+                            <flux:table.cell>
+                                <span class="block">{{ $report->frequency->label() }}</span>
+                                <x-nb.meta>{{ $report->frequency->scheduleLabel() }}</x-nb.meta>
+                            </flux:table.cell>
+                            <flux:table.cell>{{ $coverageLabel($report) }}</flux:table.cell>
+                            <flux:table.cell>
+                                <span class="block">{{ Format::integer($report->recipients->count()) }} email</span>
+                                <x-nb.meta class="line-clamp-2">{{ $report->recipients->pluck('name')->join(', ') }}</x-nb.meta>
+                            </flux:table.cell>
+                            <flux:table.cell class="whitespace-nowrap">{{ $nextRun($report->nextRunAt($now)) }}</flux:table.cell>
+                            <flux:table.cell align="end">
+                                <div class="inline-flex gap-1">
+                                    <flux:button variant="ghost" size="sm" icon="pencil-square" inset="top bottom" wire:click="edit({{ $report->id }})" tooltip="Ubah" aria-label="Ubah {{ $report->name }}" />
+                                    <flux:button variant="ghost" size="sm" color="red" icon="trash" inset="top bottom" wire:click="confirmDelete({{ $report->id }})" tooltip="Hapus" aria-label="Hapus {{ $report->name }}" />
+                                </div>
+                            </flux:table.cell>
+                        </flux:table.row>
+                    @endforeach
+                </flux:table.rows>
 
                 <x-slot:footer>{{ Format::integer($reports->count()) }} laporan terjadwal</x-slot:footer>
-            </x-nb.table>
+            </flux:table>
         @endif
     @else
         @php($users = $this->activeUsers)

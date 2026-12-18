@@ -48,7 +48,7 @@ class Users extends Component
     public ?int $selectedUserId = null;
 
     /**
-     * The selected user's Role and assignment, in the side panel.
+     * The selected user's Role and assignment, in the "Atur pengguna" modal.
      *
      * @var array{role: string, assigned_region_id: int|string|null, assigned_store_id: int|string|null}
      */
@@ -122,7 +122,6 @@ class Users extends Component
         Flux::modal('create-user')->close();
         $this->reset('newUser');
         unset($this->users);
-        $this->selectUser($user->id);
 
         Flux::toast(variant: 'success', text: "{$user->name} dibuat. Undangan dikirim ke {$user->email}.");
     }
@@ -139,6 +138,8 @@ class Users extends Component
         ];
         $this->resetErrorBag();
         unset($this->selectedUser);
+
+        Flux::modal('edit-user')->show();
     }
 
     public function saveAssignment(ChangeUserRole $changeUserRole): void
@@ -154,6 +155,7 @@ class Users extends Component
             $role === Role::StoreManager ? $this->toId($this->assignment['assigned_store_id']) : null,
         ));
 
+        Flux::modal('edit-user')->close();
         $this->refreshLists();
         Flux::toast(variant: 'success', text: "Peran {$user->name} tersimpan.");
     }

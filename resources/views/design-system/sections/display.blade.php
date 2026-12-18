@@ -69,32 +69,32 @@
                 <x-nb.button variant="secondary" size="sm">Ekspor</x-nb.button>
             </x-slot:actions>
 
-            <x-nb.table caption="Penjualan per toko" :min-width="620">
-                <x-slot:head>
-                    <tr>
-                        <x-nb.table.th>Toko</x-nb.table.th>
-                        <x-nb.table.th numeric>Penjualan</x-nb.table.th>
-                        <x-nb.table.th numeric>Transaksi</x-nb.table.th>
-                        <x-nb.table.th numeric>vs minggu lalu</x-nb.table.th>
-                        <x-nb.table.th>Status data</x-nb.table.th>
-                    </tr>
-                </x-slot:head>
+            <flux:table caption="Penjualan per toko" :min-width="620">
+                <flux:table.columns>
+                    <flux:table.column>Toko</flux:table.column>
+                    <flux:table.column align="end">Penjualan</flux:table.column>
+                    <flux:table.column align="end">Transaksi</flux:table.column>
+                    <flux:table.column align="end">vs minggu lalu</flux:table.column>
+                    <flux:table.column>Status data</flux:table.column>
+                </flux:table.columns>
 
-                @foreach ($stores as $index => $store)
-                    <x-nb.table.tr :selected="$index === 1">
-                        <x-nb.table.th scope="row">
-                            {{ $store['name'] }}
-                            <x-nb.meta class="font-normal">{{ $store['region'] }}</x-nb.meta>
-                        </x-nb.table.th>
-                        <x-nb.table.td numeric>{{ Format::rupiah($store['sales']) }}</x-nb.table.td>
-                        <x-nb.table.td numeric>{{ Format::compact($store['transactions']) }}</x-nb.table.td>
-                        <x-nb.table.td numeric>{{ Format::delta($store['delta']) }}</x-nb.table.td>
-                        <x-nb.table.td><x-nb.badge :tone="$store['tone']">{{ $store['status'] }}</x-nb.badge></x-nb.table.td>
-                    </x-nb.table.tr>
-                @endforeach
+                <flux:table.rows>
+                    @foreach ($stores as $index => $store)
+                        <flux:table.row :selected="$index === 1">
+                            <flux:table.cell header>
+                                {{ $store['name'] }}
+                                <x-nb.meta class="font-normal">{{ $store['region'] }}</x-nb.meta>
+                            </flux:table.cell>
+                            <flux:table.cell align="end">{{ Format::rupiah($store['sales']) }}</flux:table.cell>
+                            <flux:table.cell align="end">{{ Format::compact($store['transactions']) }}</flux:table.cell>
+                            <flux:table.cell align="end">{{ Format::delta($store['delta']) }}</flux:table.cell>
+                            <flux:table.cell><x-nb.badge :tone="$store['tone']">{{ $store['status'] }}</x-nb.badge></flux:table.cell>
+                        </flux:table.row>
+                    @endforeach
+                </flux:table.rows>
 
                 <x-slot:footer>4 dari 25 toko</x-slot:footer>
-            </x-nb.table>
+            </flux:table>
         </x-nb.card>
     </x-design-system.example>
 

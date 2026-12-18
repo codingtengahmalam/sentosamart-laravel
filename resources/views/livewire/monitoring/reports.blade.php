@@ -102,30 +102,30 @@
                     @if ($scheduledReports->isEmpty())
                         <x-nb.empty-state icon="file" title="Belum ada laporan terjadwal" description="Laporan terjadwal terkirim ke email penerima pukul 07.00 WIB." />
                     @else
-                        <x-nb.table caption="Laporan terjadwal" min-width="560">
-                            <x-slot:head>
-                                <tr>
-                                    <x-nb.table.th>Laporan</x-nb.table.th>
-                                    <x-nb.table.th>Frekuensi</x-nb.table.th>
-                                    <x-nb.table.th>Cakupan</x-nb.table.th>
-                                    <x-nb.table.th>Penerima</x-nb.table.th>
-                                    <x-nb.table.th>Berikutnya</x-nb.table.th>
-                                </tr>
-                            </x-slot:head>
+                        <flux:table caption="Laporan terjadwal" min-width="560">
+                            <flux:table.columns>
+                                <flux:table.column>Laporan</flux:table.column>
+                                <flux:table.column>Frekuensi</flux:table.column>
+                                <flux:table.column>Cakupan</flux:table.column>
+                                <flux:table.column>Penerima</flux:table.column>
+                                <flux:table.column>Berikutnya</flux:table.column>
+                            </flux:table.columns>
 
-                            @foreach ($scheduledReports as $scheduled)
-                                @php($nextRun = $scheduled->nextRunAt($now))
-                                <x-nb.table.tr wire:key="scheduled-{{ $scheduled->id }}">
-                                    <x-nb.table.th scope="row">
-                                        <a href="{{ route('scheduled-reports.index', ['schedule' => $scheduled->id]) }}" wire:navigate class="rounded-sm font-semibold text-content-primary hover:text-content-brand focus-ring">{{ $scheduled->name }}</a>
-                                    </x-nb.table.th>
-                                    <x-nb.table.td class="whitespace-nowrap">{{ $scheduled->frequency->scheduleLabel() }}</x-nb.table.td>
-                                    <x-nb.table.td>{{ $scheduled->coverage()->label() }}</x-nb.table.td>
-                                    <x-nb.table.td class="whitespace-nowrap">{{ Format::integer($scheduled->recipients->count()) }} email</x-nb.table.td>
-                                    <x-nb.table.td class="whitespace-nowrap">{{ $nextRun === null ? 'Nonaktif' : Format::date($nextRun).', '.Format::time($nextRun) }}</x-nb.table.td>
-                                </x-nb.table.tr>
-                            @endforeach
-                        </x-nb.table>
+                            <flux:table.rows>
+                                @foreach ($scheduledReports as $scheduled)
+                                    @php($nextRun = $scheduled->nextRunAt($now))
+                                    <flux:table.row wire:key="scheduled-{{ $scheduled->id }}">
+                                        <flux:table.cell header>
+                                            <a href="{{ route('scheduled-reports.index', ['schedule' => $scheduled->id]) }}" wire:navigate class="rounded-sm font-semibold text-content-primary hover:text-content-brand focus-ring">{{ $scheduled->name }}</a>
+                                        </flux:table.cell>
+                                        <flux:table.cell class="whitespace-nowrap">{{ $scheduled->frequency->scheduleLabel() }}</flux:table.cell>
+                                        <flux:table.cell>{{ $scheduled->coverage()->label() }}</flux:table.cell>
+                                        <flux:table.cell class="whitespace-nowrap">{{ Format::integer($scheduled->recipients->count()) }} email</flux:table.cell>
+                                        <flux:table.cell class="whitespace-nowrap">{{ $nextRun === null ? 'Nonaktif' : Format::date($nextRun).', '.Format::time($nextRun) }}</flux:table.cell>
+                                    </flux:table.row>
+                                @endforeach
+                            </flux:table.rows>
+                        </flux:table>
                     @endif
                 </x-nb.card>
             @endif
@@ -146,31 +146,31 @@
                     @if ($deliveries->isEmpty())
                         <x-nb.empty-state icon="file" title="Belum ada pengiriman" description="Setiap laporan terjadwal yang terkirim atau gagal tercatat di sini." />
                     @else
-                        <x-nb.table caption="Pengiriman terbaru" min-width="560">
-                            <x-slot:head>
-                                <tr>
-                                    <x-nb.table.th>Waktu kirim</x-nb.table.th>
-                                    <x-nb.table.th>Laporan</x-nb.table.th>
-                                    <x-nb.table.th>Status</x-nb.table.th>
-                                    <x-nb.table.th><span class="sr-only">Keterangan</span></x-nb.table.th>
-                                </tr>
-                            </x-slot:head>
+                        <flux:table caption="Pengiriman terbaru" min-width="560">
+                            <flux:table.columns>
+                                <flux:table.column>Waktu kirim</flux:table.column>
+                                <flux:table.column>Laporan</flux:table.column>
+                                <flux:table.column>Status</flux:table.column>
+                                <flux:table.column><span class="sr-only">Keterangan</span></flux:table.column>
+                            </flux:table.columns>
 
-                            @foreach ($deliveries as $delivery)
-                                @php($sentAt = $delivery->sent_at ?? $delivery->failed_at ?? $delivery->reference_time)
-                                <x-nb.table.tr wire:key="delivery-{{ $delivery->id }}">
-                                    <x-nb.table.th scope="row" class="font-normal! whitespace-nowrap">{{ Format::date($sentAt) }}, {{ Format::time($sentAt) }}</x-nb.table.th>
-                                    <x-nb.table.td>
-                                        <span class="block">{{ $delivery->report_name }}</span>
-                                        <x-nb.meta>{{ $delivery->shortPeriodLabel() }}</x-nb.meta>
-                                    </x-nb.table.td>
-                                    <x-nb.table.td><x-monitoring.report-delivery-status :delivery="$delivery" /></x-nb.table.td>
-                                    <x-nb.table.td @class(['text-negative-fg' => $delivery->error !== null && $delivery->status !== \App\Enums\ReportDeliveryStatus::Sent])>
-                                        {{ $delivery->status === \App\Enums\ReportDeliveryStatus::Sent ? '' : $delivery->error }}
-                                    </x-nb.table.td>
-                                </x-nb.table.tr>
-                            @endforeach
-                        </x-nb.table>
+                            <flux:table.rows>
+                                @foreach ($deliveries as $delivery)
+                                    @php($sentAt = $delivery->sent_at ?? $delivery->failed_at ?? $delivery->reference_time)
+                                    <flux:table.row wire:key="delivery-{{ $delivery->id }}">
+                                        <flux:table.cell header class="font-normal! whitespace-nowrap">{{ Format::date($sentAt) }}, {{ Format::time($sentAt) }}</flux:table.cell>
+                                        <flux:table.cell>
+                                            <span class="block">{{ $delivery->report_name }}</span>
+                                            <x-nb.meta>{{ $delivery->shortPeriodLabel() }}</x-nb.meta>
+                                        </flux:table.cell>
+                                        <flux:table.cell><x-monitoring.report-delivery-status :delivery="$delivery" /></flux:table.cell>
+                                        <flux:table.cell @class(['text-negative-fg' => $delivery->error !== null && $delivery->status !== \App\Enums\ReportDeliveryStatus::Sent])>
+                                            {{ $delivery->status === \App\Enums\ReportDeliveryStatus::Sent ? '' : $delivery->error }}
+                                        </flux:table.cell>
+                                    </flux:table.row>
+                                @endforeach
+                            </flux:table.rows>
+                        </flux:table>
                     @endif
                 </x-nb.card>
             @endif

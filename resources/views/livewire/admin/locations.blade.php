@@ -43,25 +43,25 @@
                     <x-nb.empty-state icon="building-store" title="Belum ada wilayah" description="Buat wilayah dulu, lalu tambahkan toko ke dalamnya." />
                 </x-nb.card>
             @else
-                <x-nb.table caption="Daftar wilayah">
-                    <x-slot:head>
-                        <tr>
-                            <x-nb.table.th>Wilayah</x-nb.table.th>
-                            <x-nb.table.th numeric>Toko</x-nb.table.th>
-                            <x-nb.table.th><span class="sr-only">Aksi</span></x-nb.table.th>
-                        </tr>
-                    </x-slot:head>
+                <flux:table caption="Daftar wilayah">
+                    <flux:table.columns>
+                        <flux:table.column>Wilayah</flux:table.column>
+                        <flux:table.column align="end">Toko</flux:table.column>
+                        <flux:table.column><span class="sr-only">Aksi</span></flux:table.column>
+                    </flux:table.columns>
 
-                    @foreach ($regions as $region)
-                        <x-nb.table.tr wire:key="region-{{ $region->id }}">
-                            <x-nb.table.th scope="row">{{ $region->name }}</x-nb.table.th>
-                            <x-nb.table.td numeric>{{ Format::integer($region->stores_count) }}</x-nb.table.td>
-                            <x-nb.table.td class="text-right">
-                                <x-nb.button variant="link" size="sm" wire:click="openRegionForm({{ $region->id }})" aria-label="Ganti nama {{ $region->name }}">Ganti nama</x-nb.button>
-                            </x-nb.table.td>
-                        </x-nb.table.tr>
-                    @endforeach
-                </x-nb.table>
+                    <flux:table.rows>
+                        @foreach ($regions as $region)
+                            <flux:table.row wire:key="region-{{ $region->id }}">
+                                <flux:table.cell header>{{ $region->name }}</flux:table.cell>
+                                <flux:table.cell align="end">{{ Format::integer($region->stores_count) }}</flux:table.cell>
+                                <flux:table.cell align="end">
+                                    <flux:button variant="ghost" size="sm" icon="pencil-square" inset="top bottom" wire:click="openRegionForm({{ $region->id }})" tooltip="Ganti nama" aria-label="Ganti nama {{ $region->name }}" />
+                                </flux:table.cell>
+                            </flux:table.row>
+                        @endforeach
+                    </flux:table.rows>
+                </flux:table>
             @endif
         @else
             @if ($stores->isEmpty())
@@ -69,57 +69,59 @@
                     <x-nb.empty-state icon="building-store" title="Belum ada toko" description="Tambahkan toko dengan alamat sistem toko dan token aksesnya." />
                 </x-nb.card>
             @else
-                <x-nb.table caption="Daftar toko" min-width="960">
-                    <x-slot:head>
-                        <tr>
-                            <x-nb.table.th>Kode</x-nb.table.th>
-                            <x-nb.table.th>Toko</x-nb.table.th>
-                            <x-nb.table.th>Wilayah</x-nb.table.th>
-                            <x-nb.table.th>Status</x-nb.table.th>
-                            <x-nb.table.th>Tarikan terakhir</x-nb.table.th>
-                            <x-nb.table.th><span class="sr-only">Aksi</span></x-nb.table.th>
-                        </tr>
-                    </x-slot:head>
+                <flux:table caption="Daftar toko" min-width="960">
+                    <flux:table.columns>
+                        <flux:table.column>Kode</flux:table.column>
+                        <flux:table.column>Toko</flux:table.column>
+                        <flux:table.column>Wilayah</flux:table.column>
+                        <flux:table.column>Status</flux:table.column>
+                        <flux:table.column>Tarikan terakhir</flux:table.column>
+                        <flux:table.column><span class="sr-only">Aksi</span></flux:table.column>
+                    </flux:table.columns>
 
-                    @foreach ($stores as $store)
-                        <x-nb.table.tr wire:key="store-{{ $store->id }}">
-                            <x-nb.table.td class="font-medium whitespace-nowrap">{{ $store->code }}</x-nb.table.td>
-                            <x-nb.table.th scope="row">
-                                <span class="block">{{ $store->name }}</span>
-                                <x-nb.meta class="font-normal">{{ $store->address }}</x-nb.meta>
-                            </x-nb.table.th>
-                            <x-nb.table.td>
-                                <span class="inline-flex items-center gap-1.5">
-                                    {{ $store->region->name }}
-                                    @if (! $store->canChangeRegion())
-                                        <x-nb.icon name="lock" :size="14" class="text-content-tertiary" aria-label="Wilayah terkunci" />
+                    <flux:table.rows>
+                        @foreach ($stores as $store)
+                            <flux:table.row wire:key="store-{{ $store->id }}">
+                                <flux:table.cell class="font-medium whitespace-nowrap">{{ $store->code }}</flux:table.cell>
+                                <flux:table.cell header>
+                                    <span class="block">{{ $store->name }}</span>
+                                    <x-nb.meta class="font-normal">{{ $store->address }}</x-nb.meta>
+                                </flux:table.cell>
+                                <flux:table.cell>
+                                    <span class="inline-flex items-center gap-1.5">
+                                        {{ $store->region->name }}
+                                        @if (! $store->canChangeRegion())
+                                            <x-nb.icon name="lock" :size="14" class="text-content-tertiary" aria-label="Wilayah terkunci" />
+                                        @endif
+                                    </span>
+                                </flux:table.cell>
+                                <flux:table.cell>
+                                    <x-nb.badge :tone="$statusTone($store->status)">{{ $store->status->label() }}</x-nb.badge>
+                                    @if ($store->deactivated_at)
+                                        <x-nb.meta class="mt-1">sejak {{ Format::date($store->deactivated_at) }}</x-nb.meta>
                                     @endif
-                                </span>
-                            </x-nb.table.td>
-                            <x-nb.table.td>
-                                <x-nb.badge :tone="$statusTone($store->status)">{{ $store->status->label() }}</x-nb.badge>
-                                @if ($store->deactivated_at)
-                                    <x-nb.meta class="mt-1">sejak {{ Format::date($store->deactivated_at) }}</x-nb.meta>
-                                @endif
-                            </x-nb.table.td>
-                            <x-nb.table.td class="whitespace-nowrap">
-                                <x-nb.meta>Penjualan: {{ $pulledAt($store->last_sales_pull_at) }}</x-nb.meta>
-                                <x-nb.meta>Stok: {{ $pulledAt($store->last_stock_pull_at) }}</x-nb.meta>
-                                <x-nb.meta>Member: {{ $pulledAt($store->last_members_pull_at) }}</x-nb.meta>
-                            </x-nb.table.td>
-                            <x-nb.table.td class="text-right whitespace-nowrap">
-                                <x-nb.button variant="link" size="sm" wire:click="openStoreForm({{ $store->id }})" aria-label="Ubah {{ $store->name }}">Ubah</x-nb.button>
-                                @if ($store->status !== StoreStatus::Deactivated)
-                                    <x-nb.button variant="link" size="sm" class="ml-2 text-negative-fg" wire:click="confirmDeactivation({{ $store->id }})" aria-label="Nonaktifkan {{ $store->name }}">Nonaktifkan</x-nb.button>
-                                @endif
-                            </x-nb.table.td>
-                        </x-nb.table.tr>
-                    @endforeach
+                                </flux:table.cell>
+                                <flux:table.cell class="whitespace-nowrap">
+                                    <x-nb.meta>Penjualan: {{ $pulledAt($store->last_sales_pull_at) }}</x-nb.meta>
+                                    <x-nb.meta>Stok: {{ $pulledAt($store->last_stock_pull_at) }}</x-nb.meta>
+                                    <x-nb.meta>Member: {{ $pulledAt($store->last_members_pull_at) }}</x-nb.meta>
+                                </flux:table.cell>
+                                <flux:table.cell align="end">
+                                    <div class="inline-flex gap-1">
+                                        <flux:button variant="ghost" size="sm" icon="pencil-square" inset="top bottom" wire:click="openStoreForm({{ $store->id }})" tooltip="Ubah" aria-label="Ubah {{ $store->name }}" />
+                                        @if ($store->status !== StoreStatus::Deactivated)
+                                            <flux:button variant="ghost" size="sm" color="red" icon="no-symbol" inset="top bottom" wire:click="confirmDeactivation({{ $store->id }})" tooltip="Nonaktifkan" aria-label="Nonaktifkan {{ $store->name }}" />
+                                        @endif
+                                    </div>
+                                </flux:table.cell>
+                            </flux:table.row>
+                        @endforeach
+                    </flux:table.rows>
 
                     <x-slot:footer>
                         Toko baru belum terhubung sampai tarikan pertama berhasil. Setelah itu wilayahnya terkunci.
                     </x-slot:footer>
-                </x-nb.table>
+                </flux:table>
             @endif
         @endif
     </div>

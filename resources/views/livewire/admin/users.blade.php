@@ -31,29 +31,33 @@
         </x-slot:actions>
     </x-nb.page-header>
 
-    <div class="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
-        <x-nb.table caption="Pengguna dengan akses" min-width="720">
-            <x-slot:head>
-                <tr>
-                    <x-nb.table.th>Nama</x-nb.table.th>
-                    <x-nb.table.th>Peran</x-nb.table.th>
-                    <x-nb.table.th>Penugasan</x-nb.table.th>
-                    <x-nb.table.th>Email alert</x-nb.table.th>
-                    <x-nb.table.th>Status</x-nb.table.th>
-                    <x-nb.table.th><span class="sr-only">Aksi</span></x-nb.table.th>
-                </tr>
-            </x-slot:head>
+    <flux:table caption="Pengguna dengan akses" min-width="720">
+        <flux:table.columns>
+            <flux:table.column>Nama</flux:table.column>
+            <flux:table.column>Peran</flux:table.column>
+            <flux:table.column>Penugasan</flux:table.column>
+            <flux:table.column>Email alert</flux:table.column>
+            <flux:table.column>Status</flux:table.column>
+            <flux:table.column><span class="sr-only">Aksi</span></flux:table.column>
+        </flux:table.columns>
 
+        <flux:table.rows>
             @foreach ($users as $user)
-                <x-nb.table.tr :selected="$user->id === $selectedUserId" wire:key="user-{{ $user->id }}">
-                    <x-nb.table.th scope="row">
+                <flux:table.row :key="$user->id" :selected="$user->id === $selectedUserId">
+                    <flux:table.cell header>
                         <span class="block">{{ $user->name }}</span>
                         <x-nb.meta class="font-normal break-all">{{ $user->email }}</x-nb.meta>
-                    </x-nb.table.th>
-                    <x-nb.table.td><x-nb.badge :tone="$roleTone($user->role)">{{ $user->role->label() }}</x-nb.badge></x-nb.table.td>
-                    <x-nb.table.td>{{ $assignmentLabel($user) }}</x-nb.table.td>
-                    <x-nb.table.td @class(['text-content-tertiary' => $alertEmails($user->role) === 'Tidak ada'])>{{ $alertEmails($user->role) }}</x-nb.table.td>
-                    <x-nb.table.td>
+                    </flux:table.cell>
+
+                    <flux:table.cell>
+                        <x-nb.badge :tone="$roleTone($user->role)">{{ $user->role->label() }}</x-nb.badge>
+                    </flux:table.cell>
+
+                    <flux:table.cell>{{ $assignmentLabel($user) }}</flux:table.cell>
+
+                    <flux:table.cell @class(['text-content-tertiary' => $alertEmails($user->role) === 'Tidak ada'])>{{ $alertEmails($user->role) }}</flux:table.cell>
+
+                    <flux:table.cell>
                         @if ($user->isDisabled())
                             <x-nb.badge tone="negative">Nonaktif</x-nb.badge>
                         @else
@@ -66,95 +70,17 @@
                                 Belum pernah berkunjung
                             @endif
                         </x-nb.meta>
-                    </x-nb.table.td>
-                    <x-nb.table.td class="text-right">
-                        <x-nb.button variant="link" size="sm" wire:click="selectUser({{ $user->id }})" aria-label="Atur {{ $user->name }}">Atur</x-nb.button>
-                    </x-nb.table.td>
-                </x-nb.table.tr>
+                    </flux:table.cell>
+
+                    <flux:table.cell align="end">
+                        <flux:button variant="ghost" size="sm" icon="pencil-square" inset="top bottom" wire:click="selectUser({{ $user->id }})" tooltip="Atur" aria-label="Atur {{ $user->name }}" />
+                    </flux:table.cell>
+                </flux:table.row>
             @endforeach
+        </flux:table.rows>
 
-            <x-slot:footer>{{ Format::integer($users->count()) }} pengguna</x-slot:footer>
-        </x-nb.table>
-
-        <x-nb.card>
-            @if ($selected === null)
-                <x-nb.empty-state
-                    icon="user"
-                    title="Pilih pengguna"
-                    description="Pilih Atur pada baris pengguna untuk mengubah peran, penugasan dan akses."
-                />
-            @else
-                <div class="flex items-center gap-3" wire:key="panel-{{ $selected->id }}">
-                    <x-nb.avatar :name="$selected->name" :size="40" />
-                    <div class="flex min-w-0 flex-col">
-                        <span class="truncate text-heading-sm text-content-primary">{{ $selected->name }}</span>
-                        <x-nb.meta class="truncate">{{ $selected->email }}</x-nb.meta>
-                    </div>
-                    @if ($selected->isDisabled())
-                        <x-nb.badge tone="negative" class="ml-auto">Nonaktif</x-nb.badge>
-                    @endif
-                </div>
-
-                @can('changeRole', $selected)
-                    <form wire:submit="saveAssignment" class="flex flex-col gap-4">
-                        <x-nb.field label="Peran" for="assignment-role" name="assignment.role">
-                            <x-nb.select id="assignment-role" wire:model.live="assignment.role">
-                                @foreach (Role::cases() as $role)
-                                    <option value="{{ $role->value }}">{{ $role->label() }}</option>
-                                @endforeach
-                            </x-nb.select>
-                        </x-nb.field>
-
-                        @if ($assignment['role'] === Role::RegionalManager->value)
-                            <x-nb.field label="Wilayah" for="assignment-region" name="assignment.assigned_region_id" required help="Menerima alert stok habis dan penjualan turun untuk wilayah ini.">
-                                <x-nb.select id="assignment-region" wire:model="assignment.assigned_region_id">
-                                    <option value="">Pilih wilayah</option>
-                                    @foreach ($this->regions as $region)
-                                        <option value="{{ $region->id }}" wire:key="assignment-region-{{ $region->id }}">{{ $region->name }}</option>
-                                    @endforeach
-                                </x-nb.select>
-                            </x-nb.field>
-                        @elseif ($assignment['role'] === Role::StoreManager->value)
-                            <x-nb.field label="Toko" for="assignment-store" name="assignment.assigned_store_id" required help="Dasbor terbuka pada toko ini.">
-                                <x-nb.select id="assignment-store" wire:model="assignment.assigned_store_id">
-                                    <option value="">Pilih toko</option>
-                                    @foreach ($this->stores as $store)
-                                        <option value="{{ $store->id }}" wire:key="assignment-store-{{ $store->id }}">{{ $store->name }}</option>
-                                    @endforeach
-                                </x-nb.select>
-                            </x-nb.field>
-                        @endif
-
-                        <div>
-                            <x-nb.button type="submit">Simpan</x-nb.button>
-                        </div>
-                    </form>
-                @else
-                    <x-nb.alert tone="info">Anda tidak bisa mengubah peran atau mencabut akses akun Anda sendiri.</x-nb.alert>
-                @endcan
-
-                <div class="flex flex-wrap gap-2 border-t border-stroke-primary pt-4">
-                    @can('resendInvitation', $selected)
-                        <x-nb.button variant="secondary" size="sm" wire:click="resendInvitation">
-                            Kirim ulang undangan
-                        </x-nb.button>
-                    @endcan
-
-                    @if ($selected->isDisabled())
-                        @can('enable', $selected)
-                            <x-nb.button variant="secondary" size="sm" wire:click="enable">Aktifkan kembali</x-nb.button>
-                        @endcan
-                    @else
-                        @can('disable', $selected)
-                            <flux:modal.trigger name="confirm-disable-user">
-                                <x-nb.button variant="secondary" size="sm">Cabut akses</x-nb.button>
-                            </flux:modal.trigger>
-                        @endcan
-                    @endif
-                </div>
-            @endif
-        </x-nb.card>
-    </div>
+        <x-slot:footer>{{ Format::integer($users->count()) }} pengguna</x-slot:footer>
+    </flux:table>
 
     <x-nb.modal
         name="create-user"
@@ -204,6 +130,88 @@
                 <x-nb.button variant="secondary">Batal</x-nb.button>
             </flux:modal.close>
             <x-nb.button type="submit" form="create-user-form" data-test="confirm-create-user-button">Buat dan kirim undangan</x-nb.button>
+        </x-slot:footer>
+    </x-nb.modal>
+
+    @php($canChangeRole = $selected !== null && auth()->user()->can('changeRole', $selected))
+
+    <x-nb.modal name="edit-user" title="Atur pengguna">
+        @if ($selected)
+            <div class="flex items-center gap-3" wire:key="edit-user-{{ $selected->id }}">
+                <x-nb.avatar :name="$selected->name" :size="40" />
+                <div class="flex min-w-0 flex-col">
+                    <span class="truncate text-heading-sm text-content-primary">{{ $selected->name }}</span>
+                    <x-nb.meta class="truncate">{{ $selected->email }}</x-nb.meta>
+                </div>
+                @if ($selected->isDisabled())
+                    <x-nb.badge tone="negative" class="ml-auto">Nonaktif</x-nb.badge>
+                @endif
+            </div>
+
+            @if ($canChangeRole)
+                <form id="edit-user-form" wire:submit="saveAssignment" class="flex flex-col gap-4">
+                    <x-nb.field label="Peran" for="assignment-role" name="assignment.role">
+                        <x-nb.select id="assignment-role" wire:model.live="assignment.role">
+                            @foreach (Role::cases() as $role)
+                                <option value="{{ $role->value }}">{{ $role->label() }}</option>
+                            @endforeach
+                        </x-nb.select>
+                    </x-nb.field>
+
+                    @if ($assignment['role'] === Role::RegionalManager->value)
+                        <x-nb.field label="Wilayah" for="assignment-region" name="assignment.assigned_region_id" required help="Menerima alert stok habis dan penjualan turun untuk wilayah ini.">
+                            <x-nb.select id="assignment-region" wire:model="assignment.assigned_region_id">
+                                <option value="">Pilih wilayah</option>
+                                @foreach ($this->regions as $region)
+                                    <option value="{{ $region->id }}" wire:key="assignment-region-{{ $region->id }}">{{ $region->name }}</option>
+                                @endforeach
+                            </x-nb.select>
+                        </x-nb.field>
+                    @elseif ($assignment['role'] === Role::StoreManager->value)
+                        <x-nb.field label="Toko" for="assignment-store" name="assignment.assigned_store_id" required help="Dasbor terbuka pada toko ini.">
+                            <x-nb.select id="assignment-store" wire:model="assignment.assigned_store_id">
+                                <option value="">Pilih toko</option>
+                                @foreach ($this->stores as $store)
+                                    <option value="{{ $store->id }}" wire:key="assignment-store-{{ $store->id }}">{{ $store->name }}</option>
+                                @endforeach
+                            </x-nb.select>
+                        </x-nb.field>
+                    @endif
+                </form>
+            @else
+                <x-nb.alert tone="info">Anda tidak bisa mengubah peran atau mencabut akses akun Anda sendiri.</x-nb.alert>
+            @endif
+
+            @if (auth()->user()->can('resendInvitation', $selected) || auth()->user()->can($selected->isDisabled() ? 'enable' : 'disable', $selected))
+                <div class="flex flex-wrap gap-2 border-t border-stroke-primary pt-4">
+                    @can('resendInvitation', $selected)
+                        <x-nb.button variant="secondary" size="sm" wire:click="resendInvitation">
+                            Kirim ulang undangan
+                        </x-nb.button>
+                    @endcan
+
+                    @if ($selected->isDisabled())
+                        @can('enable', $selected)
+                            <x-nb.button variant="secondary" size="sm" wire:click="enable">Aktifkan kembali</x-nb.button>
+                        @endcan
+                    @else
+                        @can('disable', $selected)
+                            <flux:modal.trigger name="confirm-disable-user">
+                                <x-nb.button variant="secondary" size="sm">Cabut akses</x-nb.button>
+                            </flux:modal.trigger>
+                        @endcan
+                    @endif
+                </div>
+            @endif
+        @endif
+
+        <x-slot:footer>
+            <flux:modal.close>
+                <x-nb.button variant="secondary">{{ $canChangeRole ? 'Batal' : 'Tutup' }}</x-nb.button>
+            </flux:modal.close>
+            @if ($canChangeRole)
+                <x-nb.button type="submit" form="edit-user-form" data-test="save-assignment-button">Simpan</x-nb.button>
+            @endif
         </x-slot:footer>
     </x-nb.modal>
 

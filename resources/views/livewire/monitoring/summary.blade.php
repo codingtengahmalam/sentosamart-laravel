@@ -220,42 +220,42 @@
             @if ($figures['stores'] === [])
                 <x-nb.empty-state icon="building-store" title="Belum ada toko" />
             @else
-                <x-nb.table :min-width="640" :caption="'Penjualan toko hari ini'">
-                    <x-slot:head>
-                        <tr>
-                            <x-nb.table.th>Toko</x-nb.table.th>
-                            <x-nb.table.th numeric>Penjualan hari ini</x-nb.table.th>
-                            <x-nb.table.th numeric>{{ $versus }}</x-nb.table.th>
-                            <x-nb.table.th numeric>Porsi member</x-nb.table.th>
-                            <x-nb.table.th>Data</x-nb.table.th>
-                        </tr>
-                    </x-slot:head>
+                <flux:table :min-width="640" :caption="'Penjualan toko hari ini'">
+                    <flux:table.columns>
+                        <flux:table.column>Toko</flux:table.column>
+                        <flux:table.column align="end">Penjualan hari ini</flux:table.column>
+                        <flux:table.column align="end">{{ $versus }}</flux:table.column>
+                        <flux:table.column align="end">Porsi member</flux:table.column>
+                        <flux:table.column>Data</flux:table.column>
+                    </flux:table.columns>
 
-                    @foreach ($figures['stores'] as $row)
-                        <x-nb.table.tr wire:key="store-{{ $row->storeId }}" :selected="$row->storeId === $this->storeId()">
-                            <x-nb.table.th scope="row">
-                                <a href="{{ $this->locationUrl($row->regionId, $row->storeId) }}" wire:navigate class="rounded-sm text-content-brand hover:text-surface-brand-hover focus-ring">{{ $row->name }}</a>
-                                <x-nb.meta class="font-normal">
-                                    @if ($this->regionId() === null)
-                                        <a href="{{ $this->locationUrl($row->regionId) }}" wire:navigate class="rounded-sm hover:text-content-brand focus-ring">{{ $row->regionName }}</a>
+                    <flux:table.rows>
+                        @foreach ($figures['stores'] as $row)
+                            <flux:table.row wire:key="store-{{ $row->storeId }}" :selected="$row->storeId === $this->storeId()">
+                                <flux:table.cell header>
+                                    <a href="{{ $this->locationUrl($row->regionId, $row->storeId) }}" wire:navigate class="rounded-sm text-content-brand hover:text-surface-brand-hover focus-ring">{{ $row->name }}</a>
+                                    <x-nb.meta class="font-normal">
+                                        @if ($this->regionId() === null)
+                                            <a href="{{ $this->locationUrl($row->regionId) }}" wire:navigate class="rounded-sm hover:text-content-brand focus-ring">{{ $row->regionName }}</a>
+                                        @else
+                                            {{ $row->code }}
+                                        @endif
+                                    </x-nb.meta>
+                                </flux:table.cell>
+                                <flux:table.cell align="end">{{ Format::rupiah($row->figures->netSales) }}</flux:table.cell>
+                                <flux:table.cell align="end">
+                                    @if ($row->isLate)
+                                        <span class="text-content-tertiary">belum lengkap</span>
                                     @else
-                                        {{ $row->code }}
+                                        <x-nb.delta :value="$row->comparison?->netSalesChangePercent()" />
                                     @endif
-                                </x-nb.meta>
-                            </x-nb.table.th>
-                            <x-nb.table.td numeric>{{ Format::rupiah($row->figures->netSales) }}</x-nb.table.td>
-                            <x-nb.table.td numeric>
-                                @if ($row->isLate)
-                                    <span class="text-content-tertiary">belum lengkap</span>
-                                @else
-                                    <x-nb.delta :value="$row->comparison?->netSalesChangePercent()" />
-                                @endif
-                            </x-nb.table.td>
-                            <x-nb.table.td numeric>{{ $row->figures->memberShare() === null ? '–' : Format::percent($row->figures->memberShare() * 100) }}</x-nb.table.td>
-                            <x-nb.table.td><x-monitoring.data-badge :row="$row" /></x-nb.table.td>
-                        </x-nb.table.tr>
-                    @endforeach
-                </x-nb.table>
+                                </flux:table.cell>
+                                <flux:table.cell align="end">{{ $row->figures->memberShare() === null ? '–' : Format::percent($row->figures->memberShare() * 100) }}</flux:table.cell>
+                                <flux:table.cell><x-monitoring.data-badge :row="$row" /></flux:table.cell>
+                            </flux:table.row>
+                        @endforeach
+                    </flux:table.rows>
+                </flux:table>
             @endif
         </x-nb.card>
     @endif

@@ -56,50 +56,50 @@
                         description="Alert muncul di sini begitu terkirim, termasuk yang tidak punya penerima."
                     />
                 @else
-                    <x-nb.table :min-width="720" :caption="'Riwayat alert, '.$periodText">
-                        <x-slot:head>
-                            <tr>
-                                <x-nb.table.th>Waktu</x-nb.table.th>
-                                <x-nb.table.th>Jenis</x-nb.table.th>
-                                <x-nb.table.th>Kejadian</x-nb.table.th>
-                                <x-nb.table.th>Email ke</x-nb.table.th>
-                                <x-nb.table.th>Status</x-nb.table.th>
-                            </tr>
-                        </x-slot:head>
+                    <flux:table :min-width="720" :caption="'Riwayat alert, '.$periodText">
+                        <flux:table.columns>
+                            <flux:table.column>Waktu</flux:table.column>
+                            <flux:table.column>Jenis</flux:table.column>
+                            <flux:table.column>Kejadian</flux:table.column>
+                            <flux:table.column>Email ke</flux:table.column>
+                            <flux:table.column>Status</flux:table.column>
+                        </flux:table.columns>
 
-                        @foreach ($alerts->items() as $row)
-                            <x-nb.table.tr wire:key="alert-{{ $row->alertId }}">
-                                <x-nb.table.th scope="row" class="font-normal whitespace-nowrap tabular-nums">
-                                    <time datetime="{{ $row->occurredAt->format(DATE_ATOM) }}">{{ $when($row->occurredAt) }}</time>
-                                </x-nb.table.th>
-                                <x-nb.table.td><x-nb.badge :tone="$row->kind->tone()">{{ $row->kind->label() }}</x-nb.badge></x-nb.table.td>
-                                <x-nb.table.td>
-                                    <span class="font-semibold text-content-primary">{{ $row->headline() }}</span>
-                                    <x-nb.meta>{{ $row->storeName }}, {{ $row->regionName }}</x-nb.meta>
-                                </x-nb.table.td>
-                                <x-nb.table.td class="text-content-secondary">
-                                    @if ($row->recipients !== '')
-                                        {{ $row->recipients }}
-                                    @else
-                                        <span class="text-content-tertiary">
-                                            Tidak ada penerima ({{ $row->kind === AlertKind::LateStore ? 'belum ada BI Lead aktif' : 'wilayah tanpa Regional Manager' }})
-                                        </span>
-                                    @endif
-                                </x-nb.table.td>
-                                <x-nb.table.td>
-                                    @if ($row->statusLabel() === '')
-                                        <span class="text-content-tertiary">–</span>
-                                    @else
-                                        <span @class([
-                                            'text-caption font-semibold',
-                                            'text-negative-fg' => $row->recovered === false,
-                                            'text-positive-fg' => $row->recovered === true,
-                                        ])>{{ $row->statusLabel() }}</span>
-                                    @endif
-                                </x-nb.table.td>
-                            </x-nb.table.tr>
-                        @endforeach
-                    </x-nb.table>
+                        <flux:table.rows>
+                            @foreach ($alerts->items() as $row)
+                                <flux:table.row wire:key="alert-{{ $row->alertId }}">
+                                    <flux:table.cell header class="font-normal whitespace-nowrap tabular-nums">
+                                        <time datetime="{{ $row->occurredAt->format(DATE_ATOM) }}">{{ $when($row->occurredAt) }}</time>
+                                    </flux:table.cell>
+                                    <flux:table.cell><x-nb.badge :tone="$row->kind->tone()">{{ $row->kind->label() }}</x-nb.badge></flux:table.cell>
+                                    <flux:table.cell>
+                                        <span class="font-semibold text-content-primary">{{ $row->headline() }}</span>
+                                        <x-nb.meta>{{ $row->storeName }}, {{ $row->regionName }}</x-nb.meta>
+                                    </flux:table.cell>
+                                    <flux:table.cell class="text-content-secondary">
+                                        @if ($row->recipients !== '')
+                                            {{ $row->recipients }}
+                                        @else
+                                            <span class="text-content-tertiary">
+                                                Tidak ada penerima ({{ $row->kind === AlertKind::LateStore ? 'belum ada BI Lead aktif' : 'wilayah tanpa Regional Manager' }})
+                                            </span>
+                                        @endif
+                                    </flux:table.cell>
+                                    <flux:table.cell>
+                                        @if ($row->statusLabel() === '')
+                                            <span class="text-content-tertiary">–</span>
+                                        @else
+                                            <span @class([
+                                                'text-caption font-semibold',
+                                                'text-negative-fg' => $row->recovered === false,
+                                                'text-positive-fg' => $row->recovered === true,
+                                            ])>{{ $row->statusLabel() }}</span>
+                                        @endif
+                                    </flux:table.cell>
+                                </flux:table.row>
+                            @endforeach
+                        </flux:table.rows>
+                    </flux:table>
 
                     <x-nb.pagination :paginator="$alerts" label="Halaman riwayat alert" noun="alert" />
                     @if ($alerts->lastPage() <= 1)

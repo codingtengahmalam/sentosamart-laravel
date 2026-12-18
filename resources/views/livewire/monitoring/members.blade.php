@@ -167,43 +167,43 @@
                     @if ($storeRows->isEmpty())
                         <x-nb.empty-state icon="building-store" title="Belum ada toko" description="Toko aktif di lokasi ini muncul di sini." />
                     @else
-                        <x-nb.table :min-width="480" :caption="'Member per toko'.($place ? ' di '.$place : '')">
-                            <x-slot:head>
-                                <tr>
-                                    <x-nb.table.th>Toko</x-nb.table.th>
-                                    <x-nb.table.th numeric>Baru</x-nb.table.th>
-                                    <x-nb.table.th numeric>Aktif</x-nb.table.th>
-                                    <x-nb.table.th numeric>Tidak aktif</x-nb.table.th>
-                                    <x-nb.table.th numeric>Porsi member</x-nb.table.th>
-                                </tr>
-                            </x-slot:head>
+                        <flux:table :min-width="480" :caption="'Member per toko'.($place ? ' di '.$place : '')">
+                            <flux:table.columns>
+                                <flux:table.column>Toko</flux:table.column>
+                                <flux:table.column align="end">Baru</flux:table.column>
+                                <flux:table.column align="end">Aktif</flux:table.column>
+                                <flux:table.column align="end">Tidak aktif</flux:table.column>
+                                <flux:table.column align="end">Porsi member</flux:table.column>
+                            </flux:table.columns>
 
-                            @foreach ($storeRows as $row)
-                                <x-nb.table.tr wire:key="home-store-{{ $row->storeId }}">
-                                    <x-nb.table.th scope="row">
-                                        {{ $row->storeName }}
-                                        <x-nb.meta class="font-normal">{{ $row->storeCode }} · {{ $row->regionName }}</x-nb.meta>
-                                    </x-nb.table.th>
-                                    <x-nb.table.td numeric>{{ Format::integer($row->newMembers) }}</x-nb.table.td>
-                                    <x-nb.table.td numeric>{{ Format::integer($row->active) }}</x-nb.table.td>
-                                    <x-nb.table.td numeric>{{ Format::integer($row->inactive) }}</x-nb.table.td>
-                                    <x-nb.table.td numeric>
-                                        @php($storeShare = $sharesByStore->get($row->storeId)?->share)
-                                        <span @class(['text-content-tertiary' => $storeShare === null])>{{ $shareText($storeShare) }}</span>
-                                    </x-nb.table.td>
-                                </x-nb.table.tr>
-                            @endforeach
+                            <flux:table.rows>
+                                @foreach ($storeRows as $row)
+                                    <flux:table.row wire:key="home-store-{{ $row->storeId }}">
+                                        <flux:table.cell header>
+                                            {{ $row->storeName }}
+                                            <x-nb.meta class="font-normal">{{ $row->storeCode }} · {{ $row->regionName }}</x-nb.meta>
+                                        </flux:table.cell>
+                                        <flux:table.cell align="end">{{ Format::integer($row->newMembers) }}</flux:table.cell>
+                                        <flux:table.cell align="end">{{ Format::integer($row->active) }}</flux:table.cell>
+                                        <flux:table.cell align="end">{{ Format::integer($row->inactive) }}</flux:table.cell>
+                                        <flux:table.cell align="end">
+                                            @php($storeShare = $sharesByStore->get($row->storeId)?->share)
+                                            <span @class(['text-content-tertiary' => $storeShare === null])>{{ $shareText($storeShare) }}</span>
+                                        </flux:table.cell>
+                                    </flux:table.row>
+                                @endforeach
 
-                            @if ($storeRows->count() > 1)
-                                <tr class="bg-surface-secondary">
-                                    <x-nb.table.th scope="row" class="border-t font-bold">{{ $place ?? 'Semua wilayah' }}</x-nb.table.th>
-                                    <x-nb.table.td numeric class="border-t font-bold">{{ Format::integer($totals->newMembers) }}</x-nb.table.td>
-                                    <x-nb.table.td numeric class="border-t font-bold">{{ Format::integer($totals->active) }}</x-nb.table.td>
-                                    <x-nb.table.td numeric class="border-t font-bold">{{ Format::integer($totals->inactive) }}</x-nb.table.td>
-                                    <x-nb.table.td numeric class="border-t font-bold">{{ $shareText($selectedShare?->share ?? ($place === null ? $share->national : null)) }}</x-nb.table.td>
-                                </tr>
-                            @endif
-                        </x-nb.table>
+                                @if ($storeRows->count() > 1)
+                                    <flux:table.row class="bg-surface-secondary hover:bg-surface-secondary">
+                                        <flux:table.cell header class="border-t font-bold">{{ $place ?? 'Semua wilayah' }}</flux:table.cell>
+                                        <flux:table.cell align="end" class="border-t font-bold">{{ Format::integer($totals->newMembers) }}</flux:table.cell>
+                                        <flux:table.cell align="end" class="border-t font-bold">{{ Format::integer($totals->active) }}</flux:table.cell>
+                                        <flux:table.cell align="end" class="border-t font-bold">{{ Format::integer($totals->inactive) }}</flux:table.cell>
+                                        <flux:table.cell align="end" class="border-t font-bold">{{ $shareText($selectedShare?->share ?? ($place === null ? $share->national : null)) }}</flux:table.cell>
+                                    </flux:table.row>
+                                @endif
+                            </flux:table.rows>
+                        </flux:table>
                     @endif
                 </x-nb.card>
             </div>
@@ -242,38 +242,38 @@
                             <x-nb.empty-state icon="user" title="Tidak ada member tidak aktif" :description="'Semua member beraktivitas dalam '.MemberActivity::ACTIVE_MEMBER_DAYS.' hari terakhir.'" />
                         @endif
                     @else
-                        <x-nb.table :min-width="760" caption="Member tidak aktif">
-                            <x-slot:head>
-                                <tr>
-                                    <x-nb.table.th>Nama</x-nb.table.th>
-                                    <x-nb.table.th>Nomor HP</x-nb.table.th>
-                                    <x-nb.table.th>Toko terdaftar</x-nb.table.th>
-                                    <x-nb.table.th>Aktivitas terakhir</x-nb.table.th>
-                                    <x-nb.table.th numeric>Hari tanpa aktivitas</x-nb.table.th>
-                                </tr>
-                            </x-slot:head>
+                        <flux:table :min-width="760" caption="Member tidak aktif">
+                            <flux:table.columns>
+                                <flux:table.column>Nama</flux:table.column>
+                                <flux:table.column>Nomor HP</flux:table.column>
+                                <flux:table.column>Toko terdaftar</flux:table.column>
+                                <flux:table.column>Aktivitas terakhir</flux:table.column>
+                                <flux:table.column align="end">Hari tanpa aktivitas</flux:table.column>
+                            </flux:table.columns>
 
-                            @foreach ($inactive->items() as $row)
-                                <x-nb.table.tr wire:key="inactive-{{ $row->cardNo }}">
-                                    <x-nb.table.th scope="row">
-                                        {{ $row->name }}
-                                        <x-nb.meta class="font-normal">{{ $row->cardNo }}</x-nb.meta>
-                                    </x-nb.table.th>
-                                    <x-nb.table.td class="tabular-nums">{{ Format::phone($row->phone) }}</x-nb.table.td>
-                                    <x-nb.table.td>
-                                        {{ $row->homeStoreName }}
-                                        <x-nb.meta>{{ $row->regionName }}</x-nb.meta>
-                                    </x-nb.table.td>
-                                    <x-nb.table.td>
-                                        {{ Format::date(BusinessDay::start($row->lastActivity)) }}
-                                        @if ($row->lastPurchase === null)
-                                            <x-nb.meta>bergabung, belum belanja</x-nb.meta>
-                                        @endif
-                                    </x-nb.table.td>
-                                    <x-nb.table.td numeric>{{ Format::integer($row->daysInactive) }}</x-nb.table.td>
-                                </x-nb.table.tr>
-                            @endforeach
-                        </x-nb.table>
+                            <flux:table.rows>
+                                @foreach ($inactive->items() as $row)
+                                    <flux:table.row wire:key="inactive-{{ $row->cardNo }}">
+                                        <flux:table.cell header>
+                                            {{ $row->name }}
+                                            <x-nb.meta class="font-normal">{{ $row->cardNo }}</x-nb.meta>
+                                        </flux:table.cell>
+                                        <flux:table.cell class="tabular-nums">{{ Format::phone($row->phone) }}</flux:table.cell>
+                                        <flux:table.cell>
+                                            {{ $row->homeStoreName }}
+                                            <x-nb.meta>{{ $row->regionName }}</x-nb.meta>
+                                        </flux:table.cell>
+                                        <flux:table.cell>
+                                            {{ Format::date(BusinessDay::start($row->lastActivity)) }}
+                                            @if ($row->lastPurchase === null)
+                                                <x-nb.meta>bergabung, belum belanja</x-nb.meta>
+                                            @endif
+                                        </flux:table.cell>
+                                        <flux:table.cell align="end">{{ Format::integer($row->daysInactive) }}</flux:table.cell>
+                                    </flux:table.row>
+                                @endforeach
+                            </flux:table.rows>
+                        </flux:table>
                     @endif
 
                     <x-nb.pagination :paginator="$inactive" label="Halaman member tidak aktif" noun="member" />
