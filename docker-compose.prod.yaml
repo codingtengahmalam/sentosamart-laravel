@@ -1,41 +1,14 @@
-# Production: the app, its queue worker and its scheduler (one image, built by
-# GitHub Actions on every push to main and pulled from GHCR), PostgreSQL 17 and
-# Gotenberg on one host (ADR 0005: live mode runs the scheduler and a worker).
-# Settings come from deploy.env; see docs/deploy.md. HTTPS is up to a reverse
-# proxy in front of the app's port.
-#
-#   docker compose -f compose.production.yaml --env-file deploy.env pull
-#   docker compose -f compose.production.yaml --env-file deploy.env up -d
+# docker compose -f docker-compose.prod.yaml up -d  (settings: .env, template deploy.env.example)
 name: sentosamart-prod
 
-# The Laravel services share the image, the settings and these fixed values,
-# which wire them to the other containers.
 x-laravel: &laravel
-  # .github/workflows/docker-publish.yml pushes latest and sha-<short sha>.
   image: ${IMAGE:-ghcr.io/codingtengahmalam/sentosamart-laravel/app}:${IMAGE_TAG:-latest}
   restart: unless-stopped
-  env_file: deploy.env
-  environment: &laravel-environment
-    APP_ENV: production
-    LOG_CHANNEL: stderr
-    DB_CONNECTION: pgsql
-    DB_HOST: postgres
-    DB_PORT: "5432"
-    DB_DATABASE: ${DB_DATABASE:-sentosamart}
-    DB_USERNAME: ${DB_USERNAME:-sentosamart}
-    QUEUE_CONNECTION: database
-    # A job may run up to the worker's --timeout (600 s); the database queue
-    # hands it to another worker only after this many seconds.
-    DB_QUEUE_RETRY_AFTER: "660"
-    LARAVEL_PDF_DRIVER: gotenberg
-    GOTENBERG_URL: http://gotenberg:3000
-    # The seeded demo Stores pull from the simulator the app serves itself,
-    # reached by the worker inside the compose network.
-    INTERNAL_BASE_URL: http://app:8080
+  env_file: .env
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
 
 services:
-  # Renders the PDF Reports. The Report's CSS and fonts are inlined, so
-  # Chromium needs no network access back to the app.
   gotenberg:
     image: gotenberg/gotenberg:8
     restart: unless-stopped
@@ -45,19 +18,14 @@ services:
       timeout: 5s
       retries: 10
 
-  # nginx + PHP-FPM on port 8080. On every start it waits for PostgreSQL, runs
-  # the migrations, then caches config, routes, views and events.
   app:
     <<: *laravel
     environment:
-      <<: *laravel-environment
       AUTORUN_ENABLED: "true"
       AUTORUN_LARAVEL_MIGRATION_TIMEOUT: "60"
     ports:
       - "${APP_BIND:-127.0.0.1}:${APP_PORT:-8080}:8080"
     depends_on:
-      postgres:
-        condition: service_healthy
       gotenberg:
         condition: service_healthy
     healthcheck:
@@ -67,11 +35,9 @@ services:
       start_period: 120s
       retries: 6
 
-  # Runs the queued jobs: the Pull batches, the Report Deliveries.
   worker:
     <<: *laravel
     command: ["php", "/var/www/html/artisan", "queue:work", "--tries=3", "--timeout=600", "--max-time=3600"]
-    # SIGTERM lets the running job finish before the worker exits.
     stop_signal: SIGTERM
     stop_grace_period: 2m
     depends_on:
@@ -84,8 +50,6 @@ services:
       start_period: 10s
       retries: 3
 
-  # Runs routes/console.php every minute. Only live mode (MONITORING_MODE=live)
-  # schedules anything; demo mode leaves it idle.
   scheduler:
     <<: *laravel
     command: ["php", "/var/www/html/artisan", "schedule:work"]
@@ -99,6 +63,3 @@ services:
       timeout: 5s
       start_period: 10s
       retries: 3
-
-volumes:
-  pgdata: {}
