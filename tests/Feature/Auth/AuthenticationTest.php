@@ -9,6 +9,12 @@ test('login screen can be rendered', function () {
     $response->assertOk();
 });
 
+test('login screen does not offer passkey sign in', function () {
+    $this->get(route('login'))
+        ->assertOk()
+        ->assertDontSee('Masuk dengan passkey');
+});
+
 test('users can authenticate using the login screen', function () {
     $user = User::factory()->create();
 

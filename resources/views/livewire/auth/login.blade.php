@@ -3,8 +3,6 @@
 
     <x-auth-session-status :status="session('status')" />
 
-    <x-passkey-verify />
-
     <form method="POST" action="{{ route('login.store') }}" class="flex flex-col gap-5">
         @csrf
 
