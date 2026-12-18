@@ -129,7 +129,7 @@
             <flux:modal.close>
                 <x-nb.button variant="secondary">Batal</x-nb.button>
             </flux:modal.close>
-            <x-nb.button type="submit" form="create-user-form" wire:loading.attr="disabled" wire:target="createUser" data-test="confirm-create-user-button">Buat dan kirim undangan</x-nb.button>
+            <x-nb.button type="submit" form="create-user-form" pending="createUser" data-test="confirm-create-user-button">Buat dan kirim undangan</x-nb.button>
         </x-slot:footer>
     </x-nb.modal>
 
@@ -185,14 +185,14 @@
             @if (auth()->user()->can('resendInvitation', $selected) || auth()->user()->can($selected->isDisabled() ? 'enable' : 'disable', $selected))
                 <div class="flex flex-wrap gap-2 border-t border-stroke-primary pt-4">
                     @can('resendInvitation', $selected)
-                        <x-nb.button variant="secondary" size="sm" wire:click="resendInvitation" wire:loading.attr="disabled" wire:target="resendInvitation">
+                        <x-nb.button variant="secondary" size="sm" wire:click="resendInvitation" pending="resendInvitation">
                             Kirim ulang undangan
                         </x-nb.button>
                     @endcan
 
                     @if ($selected->isDisabled())
                         @can('enable', $selected)
-                            <x-nb.button variant="secondary" size="sm" wire:click="enable" wire:loading.attr="disabled" wire:target="enable">Aktifkan kembali</x-nb.button>
+                            <x-nb.button variant="secondary" size="sm" wire:click="enable" pending="enable">Aktifkan kembali</x-nb.button>
                         @endcan
                     @else
                         @can('disable', $selected)
@@ -210,7 +210,7 @@
                 <x-nb.button variant="secondary">{{ $canChangeRole ? 'Batal' : 'Tutup' }}</x-nb.button>
             </flux:modal.close>
             @if ($canChangeRole)
-                <x-nb.button type="submit" form="edit-user-form" wire:loading.attr="disabled" wire:target="saveAssignment" data-test="save-assignment-button">Simpan</x-nb.button>
+                <x-nb.button type="submit" form="edit-user-form" pending="saveAssignment" data-test="save-assignment-button">Simpan</x-nb.button>
             @endif
         </x-slot:footer>
     </x-nb.modal>
@@ -225,7 +225,7 @@
                 <flux:modal.close>
                     <x-nb.button variant="secondary">Batal</x-nb.button>
                 </flux:modal.close>
-                <x-nb.button variant="danger" wire:click="disable" wire:loading.attr="disabled" wire:target="disable">Cabut akses</x-nb.button>
+                <x-nb.button variant="danger" wire:click="disable" pending="disable">Cabut akses</x-nb.button>
             </x-slot:footer>
         </x-nb.modal>
     @endif

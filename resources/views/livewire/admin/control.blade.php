@@ -84,8 +84,7 @@
                 <x-nb.button
                     :variant="$action === 'pull-sales' ? 'primary' : 'secondary'"
                     wire:click="run('{{ $action }}')"
-                    wire:loading.attr="disabled"
-                    wire:target="run"
+                    pending="run"
                     wire:key="run-{{ $action }}"
                 >
                     {{ $label }}
@@ -270,7 +269,7 @@
                         </x-nb.field>
                     @endif
                     <div>
-                        <x-nb.button wire:click="forceOutOfStock" :disabled="$scenarioProducts->isEmpty()">Kosongkan stok</x-nb.button>
+                        <x-nb.button pending="forceOutOfStock" wire:click="forceOutOfStock" :disabled="$scenarioProducts->isEmpty()">Kosongkan stok</x-nb.button>
                     </div>
                 </div>
 
@@ -287,7 +286,7 @@
                         </x-nb.select>
                     </x-nb.field>
                     <div>
-                        <x-nb.button wire:click="setSalesDrop">Turunkan penjualan</x-nb.button>
+                        <x-nb.button pending="setSalesDrop" wire:click="setSalesDrop">Turunkan penjualan</x-nb.button>
                     </div>
                 </div>
 
@@ -297,7 +296,7 @@
                         <x-nb.meta>Semua tarikan gagal sampai dipulihkan. Lebih dari 2 jam kemudian, cek toko telat membuka periode telat.</x-nb.meta>
                     </div>
                     <div>
-                        <x-nb.button wire:click="stopResponding">Hentikan respons</x-nb.button>
+                        <x-nb.button pending="stopResponding" wire:click="stopResponding">Hentikan respons</x-nb.button>
                     </div>
                 </div>
             </div>
@@ -324,7 +323,7 @@
                                         @if ($scenario['notResponding'])
                                             <span class="inline-flex flex-wrap items-center gap-2">
                                                 <x-nb.badge tone="negative">Tidak merespons</x-nb.badge>
-                                                <x-nb.button variant="link" size="sm" wire:click="startResponding({{ $scenario['store']->id }})">Merespons lagi</x-nb.button>
+                                                <x-nb.button variant="link" size="sm" pending="startResponding" wire:click="startResponding({{ $scenario['store']->id }})">Merespons lagi</x-nb.button>
                                             </span>
                                         @endif
                                         @if ($scenario['salesDrop'] !== null)
@@ -332,19 +331,19 @@
                                                 <x-nb.badge tone="warning">
                                                     Penjualan turun {{ $scenario['salesDrop']['percent'] }}% · {{ Format::date(BusinessDay::start($scenario['salesDrop']['businessDay'])) }}
                                                 </x-nb.badge>
-                                                <x-nb.button variant="link" size="sm" wire:click="clearSalesDrop({{ $scenario['store']->id }})">Pulihkan</x-nb.button>
+                                                <x-nb.button variant="link" size="sm" pending="clearSalesDrop" wire:click="clearSalesDrop({{ $scenario['store']->id }})">Pulihkan</x-nb.button>
                                             </span>
                                         @endif
                                         @foreach ($scenario['outOfStock'] as $product)
                                             <span class="inline-flex flex-wrap items-center gap-2" wire:key="scenario-{{ $scenario['store']->id }}-{{ $product['code'] }}">
                                                 <x-nb.badge tone="warning">Habis: {{ $product['name'] }}</x-nb.badge>
-                                                <x-nb.button variant="link" size="sm" wire:click="clearOutOfStock({{ $scenario['store']->id }}, '{{ $product['code'] }}')">Isi ulang stok</x-nb.button>
+                                                <x-nb.button variant="link" size="sm" pending="clearOutOfStock" wire:click="clearOutOfStock({{ $scenario['store']->id }}, '{{ $product['code'] }}')">Isi ulang stok</x-nb.button>
                                             </span>
                                         @endforeach
                                     </div>
                                 </flux:table.cell>
                                 <flux:table.cell class="text-right whitespace-nowrap">
-                                    <x-nb.button variant="secondary" size="sm" wire:click="resetScenarios({{ $scenario['store']->id }})">Reset toko</x-nb.button>
+                                    <x-nb.button variant="secondary" size="sm" pending="resetScenarios" wire:click="resetScenarios({{ $scenario['store']->id }})">Reset toko</x-nb.button>
                                 </flux:table.cell>
                             </flux:table.row>
                         @endforeach

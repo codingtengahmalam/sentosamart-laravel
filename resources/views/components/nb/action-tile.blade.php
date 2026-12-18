@@ -26,6 +26,6 @@
     <p>{{ $slot }}</p>
 
     @if ($href && $link)
-        <a href="{{ $href }}" class="self-start rounded-sm font-semibold text-content-brand underline underline-offset-3 hover:text-surface-brand-hover focus-ring">{{ $link }}</a>
+        <a href="{{ $href }}" class="self-start rounded-sm font-semibold text-content-brand underline underline-offset-3 transition-colors hover:text-surface-brand-hover focus-ring">{{ $link }}</a>
     @endif
 </div>

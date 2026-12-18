@@ -253,6 +253,60 @@ select:focus[data-flux-control] {
 }
 
 /*
+ * Menus grow out of their trigger: origin follows the dropdown's align (start/end) and side (top/bottom).
+ * Enter 150ms, exit 100ms. `scale` is its own property, so it never fights the positioning transform.
+ */
+[data-flux-menu] {
+    transform-origin: top left;
+    transition:
+        opacity 100ms var(--ease-out),
+        scale 100ms var(--ease-out),
+        display 100ms allow-discrete,
+        overlay 100ms allow-discrete;
+}
+
+[data-flux-menu]:popover-open {
+    transition-duration: 150ms;
+}
+
+[data-flux-menu]:not(:popover-open) {
+    opacity: 0;
+    scale: 0.97;
+}
+
+@starting-style {
+    [data-flux-menu]:popover-open {
+        opacity: 0;
+        scale: 0.97;
+    }
+}
+
+[data-flux-dropdown][position~='end'] [data-flux-menu] {
+    transform-origin: top right;
+}
+
+[data-flux-dropdown][position~='top'] [data-flux-menu] {
+    transform-origin: bottom left;
+}
+
+[data-flux-dropdown][position~='top'][position~='end'] [data-flux-menu] {
+    transform-origin: bottom right;
+}
+
+/*
+ * Flux buttons (row icon actions) get the same press feedback as x-nb.button.
+ */
+[data-flux-button] {
+    transition: scale 150ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    [data-flux-button]:not(:disabled):active {
+        scale: 0.97;
+    }
+}
+
+/*
  * Flux's modal wrapper generates no box: the dialog renders in the top layer, so the wrapper
  * must not take a slot (and a gap) when a modal sits inside a flex or grid column.
  */
@@ -286,6 +340,11 @@ ui-modal[data-flux-modal] {
     [data-flux-modal] > dialog,
     [data-flux-modal] > dialog[open] {
         transform: none;
+    }
+
+    [data-flux-menu],
+    [data-flux-menu]:not(:popover-open) {
+        scale: none;
     }
 }
 
