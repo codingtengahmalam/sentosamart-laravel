@@ -155,6 +155,11 @@
     --shadow-md: 0 4px 6px -1px #0000001a, 0 2px 4px -2px #0000001a;
     --shadow-lg: 0 10px 15px -3px #0000001a, 0 4px 6px -4px #0000001a;
     --shadow-xl: 0 20px 25px -5px #0000001a, 0 8px 10px -6px #0000001a;
+
+    /* Motion: strong curves; the CSS built-ins are too weak to feel intentional */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 /*
@@ -253,6 +258,35 @@ select:focus[data-flux-control] {
  */
 ui-modal[data-flux-modal] {
     display: contents;
+}
+
+/*
+ * Flux modal motion: only opacity and transform (never `all`), a strong ease-out,
+ * and an exit (150ms) faster than the entrance (200ms). Reduced motion keeps the fade only.
+ */
+[data-flux-modal] > dialog,
+[data-flux-modal] > dialog::backdrop {
+    transition:
+        opacity 150ms var(--ease-out),
+        transform 150ms var(--ease-out),
+        display 150ms allow-discrete,
+        overlay 150ms allow-discrete;
+}
+
+[data-flux-modal] > dialog[open],
+[data-flux-modal] > dialog[open]::backdrop {
+    transition:
+        opacity 200ms var(--ease-out),
+        transform 200ms var(--ease-out),
+        display 200ms allow-discrete,
+        overlay 200ms allow-discrete;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-flux-modal] > dialog,
+    [data-flux-modal] > dialog[open] {
+        transform: none;
+    }
 }
 
 /*

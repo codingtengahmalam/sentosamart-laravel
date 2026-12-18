@@ -12,7 +12,7 @@
     $disabled = (bool) $attributes->get('disabled', false);
 
     $classes = [
-        'inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap border font-semibold transition-colors focus-ring [&_svg]:size-4 [&_svg]:shrink-0',
+        'inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap border font-semibold transition-[color,background-color,border-color,scale] duration-150 ease-out motion-safe:not-disabled:active:scale-[0.97] focus-ring [&_svg]:size-4 [&_svg]:shrink-0',
         'disabled:cursor-not-allowed disabled:border-transparent disabled:bg-surface-tertiary disabled:text-content-tertiary',
         'aria-disabled:pointer-events-none aria-disabled:border-transparent aria-disabled:bg-surface-tertiary aria-disabled:text-content-tertiary',
         match ($size) {

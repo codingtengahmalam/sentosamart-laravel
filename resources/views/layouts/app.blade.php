@@ -26,7 +26,7 @@
                 id="app-sidebar"
                 x-trap.inert.noscroll="drawer"
                 x-bind:class="{ 'max-lg:invisible max-lg:-translate-x-full': ! drawer }"
-                class="fixed inset-y-0 left-0 z-40 flex w-58 shrink-0 flex-col overflow-y-auto border-r border-stroke-primary bg-surface-primary transition-[translate,visibility] duration-200 max-lg:invisible max-lg:-translate-x-full lg:sticky lg:top-0 lg:h-screen"
+                class="fixed inset-y-0 left-0 z-40 flex w-58 shrink-0 flex-col overflow-y-auto border-r border-stroke-primary bg-surface-primary transition-[translate,visibility] duration-300 ease-drawer max-lg:invisible max-lg:-translate-x-full lg:sticky lg:top-0 lg:h-screen"
             >
                 <x-nb.button
                     variant="tertiary"

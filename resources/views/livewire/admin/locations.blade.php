@@ -137,7 +137,7 @@
             <flux:modal.close>
                 <x-nb.button variant="secondary">Batal</x-nb.button>
             </flux:modal.close>
-            <x-nb.button type="submit" form="region-form">Simpan</x-nb.button>
+            <x-nb.button type="submit" form="region-form" wire:loading.attr="disabled" wire:target="saveRegion">Simpan</x-nb.button>
         </x-slot:footer>
     </x-nb.modal>
 
@@ -197,7 +197,7 @@
             <flux:modal.close>
                 <x-nb.button variant="secondary">Batal</x-nb.button>
             </flux:modal.close>
-            <x-nb.button type="submit" form="store-form">Simpan</x-nb.button>
+            <x-nb.button type="submit" form="store-form" wire:loading.attr="disabled" wire:target="saveStore">Simpan</x-nb.button>
         </x-slot:footer>
     </x-nb.modal>
 
@@ -210,7 +210,7 @@
             <flux:modal.close>
                 <x-nb.button variant="secondary">Batal</x-nb.button>
             </flux:modal.close>
-            <x-nb.button variant="danger" wire:click="deactivateStore">Nonaktifkan toko</x-nb.button>
+            <x-nb.button variant="danger" wire:click="deactivateStore" wire:loading.attr="disabled" wire:target="deactivateStore">Nonaktifkan toko</x-nb.button>
         </x-slot:footer>
     </x-nb.modal>
 </div>
