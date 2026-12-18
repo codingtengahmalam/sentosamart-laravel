@@ -19,15 +19,15 @@ The app runs locally. PostgreSQL (ADR 0006) and Gotenberg (PDF reports) run in D
    composer run dev
    ```
 
-   The seeded users log in with the password in `SEED_USER_PASSWORD` (`password` when it's empty):
+   The seeded users log in with the password `password`:
 
    | Role | Email |
    |---|---|
-   | Admin | `delivered+admin@resend.dev` |
-   | BI Lead | `delivered+bilead@resend.dev` |
-   | BI Analyst | `delivered+bianalyst@resend.dev` |
-   | Regional Manager (Jabodetabek) | `delivered+regionalmanager@resend.dev` |
-   | Store Manager (Sentosa Mart Kemang) | `delivered+storemanager@resend.dev` |
+   | Admin | `admin@example.com` |
+   | BI Lead | `bi_lead@example.com` |
+   | BI Analyst | `bi_analyst@example.com` |
+   | Regional Manager (Jabodetabek) | `regional_manager@example.com` |
+   | Store Manager (Sentosa Mart Kemang) | `store_manager@example.com` |
 
    There is no public sign-up: an Admin creates users, and each new user gets an invite to set their own password.
 

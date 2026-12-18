@@ -54,7 +54,7 @@ alias dc='docker compose -f compose.production.yaml --env-file deploy.env'
    - `APP_KEY`: generate it with `echo "base64:$(openssl rand -base64 32)"`.
    - `DB_PASSWORD`: generate it with `openssl rand -hex 24`.
    - `MAIL_PASSWORD` (your Resend API key) and `MAIL_FROM_ADDRESS`.
-   - `SIMULATOR_ACCESS_TOKEN` (`openssl rand -hex 24`) and `SEED_USER_PASSWORD`.
+   - `SIMULATOR_ACCESS_TOKEN` (`openssl rand -hex 24`).
 
    `deploy.env` is git-ignored. Never commit it.
 
@@ -67,7 +67,7 @@ alias dc='docker compose -f compose.production.yaml --env-file deploy.env'
    dc logs app    # shows the migrations and "php artisan optimize"
    ```
 
-4. Seed the demo data: 3 Regions, 9 Stores, 200 products and one user per Role, all with the password `SEED_USER_PASSWORD`. Running it again is safe; existing records are left as they are.
+4. Seed the demo data: 3 Regions, 9 Stores, 200 products and one user per Role, all with the password `password`. Running it again is safe; existing records are left as they are.
 
    ```bash
    dc exec app php artisan db:seed --force
@@ -77,7 +77,7 @@ alias dc='docker compose -f compose.production.yaml --env-file deploy.env'
 
 5. Point the reverse proxy at `127.0.0.1:8080` (see [HTTPS with Caddy](#https-with-caddy)).
 
-6. Open `APP_URL` and log in as `delivered+admin@resend.dev` with `SEED_USER_PASSWORD`. The other demo users are `delivered+bilead@`, `delivered+bianalyst@`, `delivered+regionalmanager@` and `delivered+storemanager@resend.dev`.
+6. Open `APP_URL` and log in as `admin@example.com` with the password `password`. The other demo users are `bi_lead@`, `bi_analyst@`, `regional_manager@` and `store_manager@example.com`.
 
 7. Create your own Admin. Under **Pengguna**, add a user with your email and the Admin Role; the invite email lets you set your own password. Log in as yourself, then disable the demo users you don't need.
 

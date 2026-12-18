@@ -82,17 +82,4 @@ return [
         'excel_max_rows' => (int) env('MONITORING_EXCEL_MAX_ROWS', 1_048_575),
     ],
 
-    /*
-    |--------------------------------------------------------------------------
-    | Seeded users
-    |--------------------------------------------------------------------------
-    |
-    | The seeder creates one user per Role at a Resend test address, all with
-    | this password. The local default is "password": set SEED_USER_PASSWORD
-    | to something else for any shared or deployed environment.
-    |
-    */
-
-    'seed_user_password' => env('SEED_USER_PASSWORD') ?: 'password',
-
 ];

@@ -10,22 +10,24 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Seeds one demo user per Role at a Resend test address, all with `monitoring.seed_user_password`
- * and no invite. The Regional Manager gets the first Region and the Store Manager the first
+ * Seeds one demo user per Role at `{role}@example.com`, all with the password `password` and no
+ * invite. The Regional Manager gets the first Region and the Store Manager the first
  * Store, so run it after DemoDataSeeder. Safe to run more than once: existing users are left as
  * they are.
  */
 class DemoUserSeeder extends Seeder
 {
+    private const string PASSWORD = 'password';
+
     /**
      * @var array<string, array{name: string, role: Role}>
      */
     private const array USERS = [
-        'delivered+admin@resend.dev' => ['name' => 'Putu Wirawan', 'role' => Role::Admin],
-        'delivered+bilead@resend.dev' => ['name' => 'Dewi Lestari', 'role' => Role::BiLead],
-        'delivered+bianalyst@resend.dev' => ['name' => 'Rina Anggraini', 'role' => Role::BiAnalyst],
-        'delivered+regionalmanager@resend.dev' => ['name' => 'Yohana Simatupang', 'role' => Role::RegionalManager],
-        'delivered+storemanager@resend.dev' => ['name' => 'Fajar Nugroho', 'role' => Role::StoreManager],
+        'admin@example.com' => ['name' => 'Putu Wirawan', 'role' => Role::Admin],
+        'bi_lead@example.com' => ['name' => 'Dewi Lestari', 'role' => Role::BiLead],
+        'bi_analyst@example.com' => ['name' => 'Rina Anggraini', 'role' => Role::BiAnalyst],
+        'regional_manager@example.com' => ['name' => 'Yohana Simatupang', 'role' => Role::RegionalManager],
+        'store_manager@example.com' => ['name' => 'Fajar Nugroho', 'role' => Role::StoreManager],
     ];
 
     /**
@@ -33,9 +35,7 @@ class DemoUserSeeder extends Seeder
      */
     public function run(): void
     {
-        $password = (string) config('monitoring.seed_user_password');
-
-        DB::transaction(function () use ($password): void {
+        DB::transaction(function (): void {
             $firstRegionId = Region::query()->orderBy('id')->value('id');
             $firstStoreId = Store::query()->orderBy('id')->value('id');
 
@@ -44,7 +44,7 @@ class DemoUserSeeder extends Seeder
                     continue;
                 }
 
-                $user = new User(['name' => $demoUser['name'], 'email' => $email, 'password' => $password]);
+                $user = new User(['name' => $demoUser['name'], 'email' => $email, 'password' => self::PASSWORD]);
                 $user->forceFill([
                     'email_verified_at' => now(),
                     'role' => $demoUser['role'],
