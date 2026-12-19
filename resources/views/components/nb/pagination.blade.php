@@ -26,27 +26,30 @@
 
     $pageName = $paginator->getPageName();
     $showsPerPage = $perPageOptions !== [];
-    $smallestPage = $showsPerPage ? min($perPageOptions) : $paginator->perPage();
     $selectId = 'per-page-'.$pageName;
 @endphp
 
-@if ($paginator->lastPage() > 1 || ($showsPerPage && $paginator->total() > $smallestPage))
+@if ($paginator->lastPage() > 1 || ($showsPerPage && $paginator->total() > min($perPageOptions)))
     <nav aria-label="{{ $label }}" {{ $attributes->class('flex flex-wrap items-center justify-between gap-3') }}>
         <x-nb.meta>
             {{ Format::integer($paginator->firstItem() ?? 0) }}–{{ Format::integer($paginator->lastItem() ?? 0) }} dari {{ Format::integer($paginator->total()) }} {{ $noun }} · halaman {{ Format::integer($paginator->currentPage()) }} dari {{ Format::integer($paginator->lastPage()) }}
         </x-nb.meta>
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
             @if ($showsPerPage)
-                <label for="{{ $selectId }}" class="text-caption text-content-tertiary">Baris per halaman</label>
-                <x-nb.select id="{{ $selectId }}" wire:model.live="{{ $perPageModel }}" class="h-8 w-20">
-                    @foreach ($perPageOptions as $option)
-                        <option value="{{ $option }}" @selected($option === $paginator->perPage())>{{ $option }}</option>
-                    @endforeach
-                </x-nb.select>
+                <div class="flex items-center gap-2">
+                    <label for="{{ $selectId }}" class="text-body-sm whitespace-nowrap text-content-secondary">Baris per halaman</label>
+                    <x-nb.select id="{{ $selectId }}" size="sm" wire:model.live="{{ $perPageModel }}" class="w-18">
+                        @foreach ($perPageOptions as $option)
+                            <option value="{{ $option }}" @selected($option === $paginator->perPage())>{{ $option }}</option>
+                        @endforeach
+                    </x-nb.select>
+                </div>
             @endif
             @if ($paginator->lastPage() > 1)
-                <x-nb.button variant="secondary" size="sm" wire:click="previousPage('{{ $pageName }}')" :disabled="$paginator->onFirstPage()">Sebelumnya</x-nb.button>
-                <x-nb.button variant="secondary" size="sm" wire:click="nextPage('{{ $pageName }}')" :disabled="! $paginator->hasMorePages()">Berikutnya</x-nb.button>
+                <div class="flex items-center gap-2">
+                    <x-nb.button variant="secondary" size="sm" wire:click="previousPage('{{ $pageName }}')" :disabled="$paginator->onFirstPage()">Sebelumnya</x-nb.button>
+                    <x-nb.button variant="secondary" size="sm" wire:click="nextPage('{{ $pageName }}')" :disabled="! $paginator->hasMorePages()">Berikutnya</x-nb.button>
+                </div>
             @endif
         </div>
     </nav>

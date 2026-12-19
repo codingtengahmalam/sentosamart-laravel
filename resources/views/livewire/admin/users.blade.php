@@ -79,7 +79,9 @@
             @endforeach
         </flux:table.rows>
 
-        <x-slot:footer>{{ Format::integer($users->count()) }} pengguna</x-slot:footer>
+        @unless (App\Support\RowsPerPage::showsPager($this->userPage))
+            <x-slot:footer>{{ Format::integer($users->count()) }} pengguna</x-slot:footer>
+        @endunless
     </flux:table>
 
     <x-nb.pagination :paginator="$this->userPage" label="Halaman daftar pengguna" noun="pengguna" />

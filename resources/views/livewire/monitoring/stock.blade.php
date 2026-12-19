@@ -287,7 +287,9 @@
                                     @endforeach
                                 </flux:table.rows>
 
-                                <x-slot:footer>{{ Format::integer(count($levels->rows)) }} produk dijual di toko ini</x-slot:footer>
+                                @unless (App\Support\RowsPerPage::showsPager($productPage))
+                                    <x-slot:footer>{{ Format::integer(count($levels->rows)) }} produk dijual di toko ini</x-slot:footer>
+                                @endunless
                             </flux:table>
 
                             <x-nb.pagination :paginator="$productPage" label="Halaman level stok per produk" noun="produk" />

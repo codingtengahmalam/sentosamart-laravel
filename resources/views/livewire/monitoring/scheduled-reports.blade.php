@@ -82,7 +82,9 @@
                     @endforeach
                 </flux:table.rows>
 
-                <x-slot:footer>{{ Format::integer($reports->count()) }} laporan terjadwal</x-slot:footer>
+                @unless (App\Support\RowsPerPage::showsPager($reportPage))
+                    <x-slot:footer>{{ Format::integer($reports->count()) }} laporan terjadwal</x-slot:footer>
+                @endunless
             </flux:table>
 
             <x-nb.pagination :paginator="$reportPage" label="Halaman laporan terjadwal" noun="laporan" />

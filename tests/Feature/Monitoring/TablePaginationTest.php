@@ -40,6 +40,14 @@ test('choosing a new rows per page starts the table on its first page', function
         ->assertSee('1–10 dari 31 pengguna · halaman 1 dari 4');
 });
 
+test('the row count footer gives way to the pager once the table pages', function () {
+    $this->get(route('admin.users'))->assertDontSee('31 pengguna</div>', false);
+
+    User::query()->whereKeyNot(auth()->id())->delete();
+
+    $this->get(route('admin.users'))->assertSee('1 pengguna');
+});
+
 test('a page past the end shows the last page', function () {
     $this->get(route('admin.users', ['usersPage' => 9]))
         ->assertOk()
@@ -58,6 +66,7 @@ describe('pagination component', function () {
 
         $this->blade('<x-nb.pagination :paginator="$paginator" />', ['paginator' => $paginator])
             ->assertSee('Baris per halaman')
+            ->assertSee('h-8', false)
             ->assertDontSee('Berikutnya');
     });
 
