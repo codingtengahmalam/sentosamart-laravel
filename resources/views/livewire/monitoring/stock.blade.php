@@ -303,13 +303,14 @@
                             <x-monitoring.export-buttons :links="$this->exportLinks(ExportTable::StockLevels, $location)" />
                         </div>
 
-                        <flux:table :min-width="760" :caption="'Level stok per toko'.($place ? ' di '.$place : '')">
+                        <flux:table :min-width="880" :caption="'Level stok per toko'.($place ? ' di '.$place : '')">
                             <flux:table.columns>
                                 <flux:table.column>Toko</flux:table.column>
                                 <flux:table.column align="end">Produk dijual</flux:table.column>
                                 <flux:table.column align="end">Stok habis</flux:table.column>
                                 <flux:table.column align="end">Total unit</flux:table.column>
-                                <flux:table.column>Stok diperbarui</flux:table.column>
+                                <flux:table.column class="whitespace-nowrap">Stok diperbarui</flux:table.column>
+                                <flux:table.column class="whitespace-nowrap">Status data</flux:table.column>
                                 <flux:table.column><span class="sr-only">Telusuri</span></flux:table.column>
                             </flux:table.columns>
 
@@ -327,17 +328,20 @@
                                         <flux:table.cell align="end">{{ Format::integer(count($levels->rows)) }}</flux:table.cell>
                                         <flux:table.cell align="end" @class(['font-semibold text-negative-fg' => $outOfStock > 0])>{{ Format::integer($outOfStock) }}</flux:table.cell>
                                         <flux:table.cell align="end">{{ Format::integer(collect($levels->rows)->sum('quantity')) }}</flux:table.cell>
+                                        <flux:table.cell class="whitespace-nowrap tabular-nums">
+                                            @if ($levels->lastStockPullAt === null)
+                                                <span class="text-content-tertiary">–</span>
+                                            @else
+                                                {{ BusinessDay::of($levels->lastStockPullAt) === $today ? Format::time($levels->lastStockPullAt) : Format::date($levels->lastStockPullAt).', '.Format::time($levels->lastStockPullAt) }}
+                                            @endif
+                                        </flux:table.cell>
                                         <flux:table.cell>
-                                            <div class="flex flex-col items-start gap-1">
-                                                @if ($levels->lastStockPullAt === null)
-                                                    <x-nb.badge>Belum ada data</x-nb.badge>
-                                                @else
-                                                    <span class="tabular-nums">{{ BusinessDay::of($levels->lastStockPullAt) === $today ? Format::time($levels->lastStockPullAt) : Format::date($levels->lastStockPullAt).', '.Format::time($levels->lastStockPullAt) }}</span>
-                                                    @if ($isLate)
-                                                        <x-nb.badge tone="warning">Telat</x-nb.badge>
-                                                    @endif
-                                                @endif
-                                            </div>
+                                            @if ($levels->lastStockPullAt === null)
+                                                <x-nb.badge>Belum ada data</x-nb.badge>
+                                            @else
+                                                @php($dataStatus = $isLate ? App\Enums\StoreDataStatus::Late : App\Enums\StoreDataStatus::OnTime)
+                                                <x-nb.badge :tone="$dataStatus->tone()">{{ $dataStatus->label() }}</x-nb.badge>
+                                            @endif
                                         </flux:table.cell>
                                         <flux:table.cell>
                                             <x-nb.button variant="tertiary" size="sm" :href="$this->locationUrl($levels->store->region_id, $levels->store->id)" wire:navigate :aria-label="'Lihat stok '.$levels->store->name">Lihat stok ›</x-nb.button>

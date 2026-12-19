@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\Role;
+use App\Models\Store;
 use App\Models\User;
 use App\Services\Rules\BusinessDay;
 use Carbon\CarbonImmutable;
@@ -49,4 +50,17 @@ test('filters that are not valid fall back instead of failing', function () {
 
 test('a guest is sent to the login page', function () {
     $this->get(route('stock.index'))->assertRedirect(route('login'));
+});
+
+test('the store table keeps the stock pull time and the data status badge in their own columns', function () {
+    $this->travelTo(wib('2026-12-15 14:30'));
+    givenPulledStock();
+    $lateStore = Store::query()->active()->orderBy('code')->skip(1)->firstOrFail();
+    $this->actingAs(User::factory()->admin()->create());
+
+    $this->get(route('stock.index', ['region' => '']))
+        ->assertOk()
+        ->assertSeeInOrder(['Stok diperbarui', 'Status data', $lateStore->name])
+        ->assertSeeInOrder([$lateStore->name, '11.30', '</td>', 'Telat', '</td>'], false)
+        ->assertSee('Tepat waktu');
 });
