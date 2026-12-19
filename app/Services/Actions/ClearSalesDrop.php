@@ -7,7 +7,7 @@ use App\Services\Simulator\Simulator;
 
 /**
  * Resets the simulator scenario "sales drop": the Store's simulated Store System makes its
- * usual transactions again. The Kontrol demo caller checks the `use-control-page` ability.
+ * usual transactions again. The Data source caller checks the `use-control-page` ability.
  */
 class ClearSalesDrop
 {

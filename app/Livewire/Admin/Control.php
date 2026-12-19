@@ -33,7 +33,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 /**
- * Kontrol demo (ADR 0005): the Admin runs the sales, stock and Member Pulls, the late-store
+ * Data source (ADR 0005, which calls it Kontrol demo): the Admin runs the sales, stock and Member Pulls, the late-store
  * check and the due Scheduled Reports through MonitoringRunner, the same path as `monitoring:run`, for one Store (run here,
  * shown at once) or every active Store (a job batch whose progress the page polls). In demo
  * mode a Reference Time may be chosen; live mode runs at the current time only. While the
@@ -305,11 +305,11 @@ class Control extends Component
     public function render(): View
     {
         return view('livewire.admin.control')
-            ->title('Kontrol demo')
+            ->title('Data source')
             ->layoutData([
                 'breadcrumbs' => [
                     ['label' => 'Back office', 'href' => route('admin.home')],
-                    ['label' => 'Kontrol demo'],
+                    ['label' => 'Data source'],
                 ],
             ]);
     }

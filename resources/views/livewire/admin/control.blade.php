@@ -36,7 +36,7 @@
 @endphp
 
 <div class="flex flex-col gap-4">
-    <x-nb.page-header title="Kontrol demo" meta="Jalankan tarikan data dan cek toko telat dengan jalur yang sama seperti penjadwal">
+    <x-nb.page-header title="Data source" meta="Jalankan tarikan data dan cek toko telat dengan jalur yang sama seperti penjadwal">
         <x-slot:actions>
             <x-nb.badge :tone="$isDemo ? 'brand' : 'positive'">Mode {{ $isDemo ? 'demo' : 'live' }}</x-nb.badge>
         </x-slot:actions>

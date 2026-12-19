@@ -53,9 +53,9 @@ final class Navigation
             ]],
             ['label' => 'Master data', 'icon' => 'database', 'children' => [
                 ['label' => 'Toko dan wilayah', 'route' => 'admin.locations', 'visible' => self::can('manage-locations')],
+                ['label' => 'Pengguna', 'route' => 'admin.users', 'visible' => self::can('manage-users')],
             ]],
-            ['label' => 'Pengguna', 'icon' => 'user', 'route' => 'admin.users', 'visible' => self::can('manage-users')],
-            ['label' => 'Kontrol demo', 'icon' => 'settings', 'route' => 'control.index', 'active' => 'control.*', 'visible' => self::can('use-control-page')],
+            ['label' => 'Data source', 'icon' => 'settings', 'route' => 'control.index', 'active' => 'control.*', 'visible' => self::can('use-control-page')],
         ];
     }
 

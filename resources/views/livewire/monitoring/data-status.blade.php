@@ -64,7 +64,7 @@
             </x-nb.kpi-tile>
             <x-nb.kpi-tile label="Tarikan berikutnya" :value="$nextPullAt ? Format::time($nextPullAt) : 'Manual'">
                 <x-slot:sparkline>
-                    <x-nb.meta>{{ $nextPullAt ? 'penjualan dan stok tiap 15 menit, member tiap 1 jam' : 'mode demo: tarikan dijalankan dari Kontrol demo' }}</x-nb.meta>
+                    <x-nb.meta>{{ $nextPullAt ? 'penjualan dan stok tiap 15 menit, member tiap 1 jam' : 'mode demo: tarikan dijalankan dari Data source' }}</x-nb.meta>
                 </x-slot:sparkline>
             </x-nb.kpi-tile>
         </div>

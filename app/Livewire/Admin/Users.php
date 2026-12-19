@@ -13,6 +13,7 @@ use App\Services\Actions\CreateUser;
 use App\Services\Actions\DisableUser;
 use App\Services\Actions\EnableUser;
 use App\Services\Actions\ResendInvitation;
+use App\Services\Actions\SetUserPassword;
 use App\Services\Reads\UserList;
 use Carbon\CarbonImmutable;
 use Flux\Flux;
@@ -25,18 +26,19 @@ use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 /**
- * Pengguna (Nabita screen 08): the Admin creates users with a Role and its assignment, changes
- * them, disables and enables them, and resends invites. Every change goes through an Action,
- * which authorizes and validates it.
+ * Pengguna (Nabita screen 08, under Master data): the Admin creates users with a Role and its
+ * assignment, changes them, disables and enables them, resends invites and sets passwords. Every
+ * change goes through an Action, which authorizes and validates it.
  */
 class Users extends Component
 {
     use PaginatesRows, ShowsActionErrors;
 
     /**
-     * The create form, in the "Tambah pengguna" modal.
+     * The create form, in the "Tambah pengguna" modal. `access` is how the user gets in: an
+     * invite email ('invite') or a password the Admin sets now ('password').
      *
-     * @var array{name: string, email: string, role: string, assigned_region_id: int|string|null, assigned_store_id: int|string|null}
+     * @var array{name: string, email: string, role: string, assigned_region_id: int|string|null, assigned_store_id: int|string|null, access: string, password: string, password_confirmation: string}
      */
     public array $newUser = [
         'name' => '',
@@ -44,6 +46,20 @@ class Users extends Component
         'role' => 'bi_analyst',
         'assigned_region_id' => null,
         'assigned_store_id' => null,
+        'access' => 'invite',
+        'password' => '',
+        'password_confirmation' => '',
+    ];
+
+    /**
+     * The new password for the selected user, in the "Atur kata sandi" modal. Cleared once saved,
+     * so it does not stay in the component's state.
+     *
+     * @var array{password: string, password_confirmation: string}
+     */
+    public array $passwordForm = [
+        'password' => '',
+        'password_confirmation' => '',
     ];
 
     #[Locked]
@@ -122,6 +138,7 @@ class Users extends Component
     public function createUser(CreateUser $createUser): void
     {
         $role = Role::tryFrom($this->newUser['role']);
+        $setsPassword = $this->newUser['access'] === 'password';
 
         $user = $this->withErrorsOn('newUser', fn (): User => $createUser->handle(
             Auth::user(),
@@ -130,13 +147,17 @@ class Users extends Component
             $this->newUser['role'],
             $role === Role::RegionalManager ? $this->toId($this->newUser['assigned_region_id']) : null,
             $role === Role::StoreManager ? $this->toId($this->newUser['assigned_store_id']) : null,
+            $setsPassword ? $this->newUser['password'] : null,
+            $setsPassword ? $this->newUser['password_confirmation'] : null,
         ));
 
         Flux::modal('create-user')->close();
         $this->reset('newUser');
         unset($this->users, $this->userPage);
 
-        Flux::toast(variant: 'success', text: "{$user->name} dibuat. Undangan dikirim ke {$user->email}.");
+        Flux::toast(variant: 'success', text: $setsPassword
+            ? "{$user->name} dibuat. Sampaikan kata sandinya ke {$user->email}."
+            : "{$user->name} dibuat. Undangan dikirim ke {$user->email}.");
     }
 
     public function selectUser(int $userId): void
@@ -201,6 +222,32 @@ class Users extends Component
         $resendInvitation->handle(Auth::user(), $user);
 
         Flux::toast(variant: 'success', text: "Undangan baru dikirim ke {$user->email}.");
+    }
+
+    public function openSetPasswordModal(): void
+    {
+        $this->authorize('setPassword', $this->selectedUserOrFail());
+
+        $this->reset('passwordForm');
+        $this->resetErrorBag();
+
+        Flux::modal('set-user-password')->show();
+    }
+
+    public function setPassword(SetUserPassword $setUserPassword): void
+    {
+        $user = $this->selectedUserOrFail();
+
+        $this->withErrorsOn('passwordForm', fn (): User => $setUserPassword->handle(
+            Auth::user(),
+            $user,
+            $this->passwordForm['password'],
+            $this->passwordForm['password_confirmation'],
+        ));
+
+        $this->reset('passwordForm');
+        Flux::modal('set-user-password')->close();
+        Flux::toast(variant: 'success', text: "Kata sandi {$user->name} diperbarui. Sesi yang sedang aktif dikeluarkan.");
     }
 
     public function render(): View

@@ -69,7 +69,7 @@
                         @can('use-control-page')
                             @if (Route::has('control.index'))
                                 <x-slot:action>
-                                    <x-nb.button :href="route('control.index')" wire:navigate>Jalankan tarikan di Kontrol demo</x-nb.button>
+                                    <x-nb.button :href="route('control.index')" wire:navigate>Jalankan tarikan di Data source</x-nb.button>
                                 </x-slot:action>
                             @endif
                         @endcan

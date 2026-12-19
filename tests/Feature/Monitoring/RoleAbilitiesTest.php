@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Gate;
 
 /**
  * The roles table of spec #15: every Role uses dashboards, drill-downs, PDF Reports and
- * exports; only the Admin manages users, Regions and Stores and uses Kontrol demo; only the
+ * exports; only the Admin manages users, Regions and Stores and uses Data source; only the
  * BI Lead manages Scheduled Reports and reads the Report Delivery history.
  *
  * @var array<string, list<Role>>

@@ -17,7 +17,7 @@ use InvalidArgumentException;
 
 /**
  * The one way to start a monitoring Action by name, shared by `monitoring:run` (and so the
- * live scheduler) and Kontrol demo, so both record the same results. A run is for one Store
+ * live scheduler) and Data source, so both record the same results. A run is for one Store
  * or every active Store, at the current time or, in demo mode only, at a chosen Reference
  * Time (ADR 0005). Pulls may run here or be queued as a job batch. New Actions register in
  * actions().

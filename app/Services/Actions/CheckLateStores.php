@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
  * Late Store (Rules\LateStore) without an open Late Period opens one, starting at the
  * Reference Time, and raises its one Late Store Alert to every BI Lead. A Store that is
  * already Late opens nothing and sends nothing. Not Connected and Deactivated Stores are
- * never checked. The live scheduler runs it every 5 minutes; Kontrol demo and
+ * never checked. The live scheduler runs it every 5 minutes; Data source and
  * `monitoring:run check-late` run it by hand.
  *
  * A successful Pull closes a Late Period (CloseCaughtUpLatePeriod); this check only closes

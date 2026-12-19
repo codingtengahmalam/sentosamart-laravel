@@ -11,7 +11,7 @@ use Livewire\Component;
 
 /**
  * The Admin home: the connected percentage, Store counts, the Regions whose Alerts reach nobody,
- * and the way into Pengguna, Toko dan wilayah and Kontrol demo.
+ * and the way into Pengguna, Toko dan wilayah and Data source.
  */
 class Home extends Component
 {

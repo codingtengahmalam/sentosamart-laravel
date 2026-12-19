@@ -51,6 +51,15 @@ class UserPolicy
     }
 
     /**
+     * Determine whether the user can set the target's password. Their own is changed under
+     * Settings, where the current password is asked first.
+     */
+    public function setPassword(User $user, User $target): bool
+    {
+        return $user->can('manage-users') && $user->isNot($target);
+    }
+
+    /**
      * Determine whether the user can send the target a fresh invite. A disabled target can't
      * set a password they couldn't use.
      */

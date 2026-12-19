@@ -8,7 +8,7 @@ use App\Services\Simulator\Simulator;
 /**
  * Simulator scenario "stop responding": every request to the Store's simulated Store System
  * fails until it responds again, so its Pulls fail and, 2 hours after its oldest last
- * successful Pull, the late-store check makes it a Late Store. The Kontrol demo caller
+ * successful Pull, the late-store check makes it a Late Store. The Data source caller
  * checks the `use-control-page` ability.
  */
 class StopResponding

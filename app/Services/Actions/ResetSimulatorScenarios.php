@@ -7,7 +7,7 @@ use App\Services\Simulator\Simulator;
 
 /**
  * Clears every simulator scenario of one Store at once: it responds again, its products are
- * back in stock and its sales are usual. The Kontrol demo caller checks the
+ * back in stock and its sales are usual. The Data source caller checks the
  * `use-control-page` ability.
  */
 class ResetSimulatorScenarios

@@ -7,7 +7,7 @@ use App\Services\Simulator\Simulator;
 
 /**
  * Resets the simulator scenario "stop responding": the Store's simulated Store System
- * responds again, so its next successful Pulls close its Late Period. The Kontrol demo
+ * responds again, so its next successful Pulls close its Late Period. The Data source
  * caller checks the `use-control-page` ability.
  */
 class StartResponding

@@ -8,7 +8,7 @@ use App\Services\Simulator\Simulator;
 /**
  * Simulator scenario "a product goes out of stock": the Store's simulated Store System reports
  * no stock for the product until the scenario is cleared, so the next stock Pull opens a
- * Stockout and its Alert (when the Store carries the product). The Kontrol demo caller checks
+ * Stockout and its Alert (when the Store carries the product). The Data source caller checks
  * the `use-control-page` ability.
  */
 class ForceOutOfStock

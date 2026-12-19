@@ -48,7 +48,7 @@
 
         @if (Route::has('control.index'))
             @can('use-control-page')
-                <x-nb.action-tile tone="info" :value="$mode === App\Enums\MonitoringMode::Demo ? 'Demo' : 'Live'" :href="route('control.index')" link="Buka Kontrol demo">
+                <x-nb.action-tile tone="info" :value="$mode === App\Enums\MonitoringMode::Demo ? 'Demo' : 'Live'" :href="route('control.index')" link="Buka Data source">
                     Mode monitoring · jalankan tarikan, cek dan skenario simulator
                 </x-nb.action-tile>
             @endcan

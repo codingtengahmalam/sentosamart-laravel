@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Gate;
 dataset('every role and user ability', function (): array {
     $cases = [];
 
-    foreach (['viewAny', 'create', 'changeRole', 'disable', 'enable'] as $ability) {
+    foreach (['viewAny', 'create', 'changeRole', 'disable', 'enable', 'setPassword'] as $ability) {
         foreach (Role::cases() as $role) {
             $allowed = $role === Role::Admin;
             $cases["{$role->name} ".($allowed ? 'may' : 'may not')." {$ability}"] = [$role, $ability, $allowed];
@@ -26,8 +26,8 @@ test('only an admin manages other users', function (Role $role, string $ability,
     expect(Gate::forUser($actor)->allows($ability, $arguments))->toBe($allowed);
 })->with('every role and user ability');
 
-test('an admin may not change their own role or disable themselves', function (string $ability) {
+test('an admin may not change their own role, disable themselves or set their own password here', function (string $ability) {
     $admin = User::factory()->admin()->create();
 
     expect(Gate::forUser($admin)->allows($ability, $admin))->toBeFalse();
-})->with(['changeRole', 'disable']);
+})->with(['changeRole', 'disable', 'setPassword']);

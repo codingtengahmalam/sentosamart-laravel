@@ -84,10 +84,12 @@
 
     <x-nb.pagination :paginator="$this->userPage" label="Halaman daftar pengguna" noun="pengguna" />
 
+    @php($setsPassword = $newUser['access'] === 'password')
+
     <x-nb.modal
         name="create-user"
         title="Tambah pengguna"
-        description="Pengguna menerima email berisi tautan untuk mengatur kata sandinya sendiri."
+        :description="$setsPassword ? 'Pengguna masuk dengan kata sandi yang Anda atur. Tidak ada email yang dikirim.' : 'Pengguna menerima email berisi tautan untuk mengatur kata sandinya sendiri.'"
     >
         <form id="create-user-form" wire:submit="createUser" class="flex flex-col gap-4">
             <x-nb.field label="Nama" for="new-user-name" name="newUser.name" required>
@@ -125,13 +127,29 @@
                     </x-nb.select>
                 </x-nb.field>
             @endif
+
+            <fieldset class="flex flex-col gap-2">
+                <legend class="pb-2 text-label text-content-primary">Akses masuk</legend>
+                <x-nb.radio-card name="new-user-access" wire:model.live="newUser.access" value="invite" label="Kirim undangan" description="Pengguna mengatur kata sandinya sendiri lewat email." />
+                <x-nb.radio-card name="new-user-access" wire:model.live="newUser.access" value="password" label="Atur kata sandi sekarang" description="Tanpa email. Sampaikan kata sandinya ke pengguna." data-test="new-user-access-password" />
+            </fieldset>
+
+            @if ($setsPassword)
+                <x-nb.field label="Kata sandi" for="new-user-password" name="newUser.password" required>
+                    <x-nb.input id="new-user-password" type="password" wire:model="newUser.password" autocomplete="new-password" viewable />
+                </x-nb.field>
+
+                <x-nb.field label="Ulangi kata sandi" for="new-user-password-confirmation" name="newUser.password_confirmation" required>
+                    <x-nb.input id="new-user-password-confirmation" type="password" wire:model="newUser.password_confirmation" autocomplete="new-password" viewable />
+                </x-nb.field>
+            @endif
         </form>
 
         <x-slot:footer>
             <flux:modal.close>
                 <x-nb.button variant="secondary">Batal</x-nb.button>
             </flux:modal.close>
-            <x-nb.button type="submit" form="create-user-form" pending="createUser" data-test="confirm-create-user-button">Buat dan kirim undangan</x-nb.button>
+            <x-nb.button type="submit" form="create-user-form" pending="createUser" data-test="confirm-create-user-button">{{ $setsPassword ? 'Buat pengguna' : 'Buat dan kirim undangan' }}</x-nb.button>
         </x-slot:footer>
     </x-nb.modal>
 
@@ -184,8 +202,14 @@
                 <x-nb.alert tone="info">Anda tidak bisa mengubah peran atau mencabut akses akun Anda sendiri.</x-nb.alert>
             @endif
 
-            @if (auth()->user()->can('resendInvitation', $selected) || auth()->user()->can($selected->isDisabled() ? 'enable' : 'disable', $selected))
+            @if (auth()->user()->can('setPassword', $selected) || auth()->user()->can('resendInvitation', $selected) || auth()->user()->can($selected->isDisabled() ? 'enable' : 'disable', $selected))
                 <div class="flex flex-wrap gap-2 border-t border-stroke-primary pt-4">
+                    @can('setPassword', $selected)
+                        <x-nb.button variant="secondary" size="sm" pending="openSetPasswordModal" wire:click="openSetPasswordModal" data-test="set-password-button">
+                            Atur kata sandi
+                        </x-nb.button>
+                    @endcan
+
                     @can('resendInvitation', $selected)
                         <x-nb.button variant="secondary" size="sm" wire:click="resendInvitation" pending="resendInvitation">
                             Kirim ulang undangan
@@ -218,6 +242,29 @@
     </x-nb.modal>
 
     @if ($selected)
+        <x-nb.modal
+            name="set-user-password"
+            title="Atur kata sandi {{ $selected->name }}"
+            description="Sesi yang sedang aktif dikeluarkan dan tautan undangan yang belum dipakai tidak berlaku lagi. Sampaikan kata sandi baru ke pengguna."
+        >
+            <form id="set-user-password-form" wire:submit="setPassword" class="flex flex-col gap-4">
+                <x-nb.field label="Kata sandi baru" for="set-password" name="passwordForm.password" required>
+                    <x-nb.input id="set-password" type="password" wire:model="passwordForm.password" autocomplete="new-password" viewable />
+                </x-nb.field>
+
+                <x-nb.field label="Ulangi kata sandi" for="set-password-confirmation" name="passwordForm.password_confirmation" required>
+                    <x-nb.input id="set-password-confirmation" type="password" wire:model="passwordForm.password_confirmation" autocomplete="new-password" viewable />
+                </x-nb.field>
+            </form>
+
+            <x-slot:footer>
+                <flux:modal.close>
+                    <x-nb.button variant="secondary">Batal</x-nb.button>
+                </flux:modal.close>
+                <x-nb.button type="submit" form="set-user-password-form" pending="setPassword" data-test="confirm-set-password-button">Simpan kata sandi</x-nb.button>
+            </x-slot:footer>
+        </x-nb.modal>
+
         <x-nb.modal
             name="confirm-disable-user"
             title="Cabut akses {{ $selected->name }}?"

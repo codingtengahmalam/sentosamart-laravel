@@ -39,7 +39,7 @@ beforeEach(function () {
     };
 });
 
-it('records the same results for one Store from Kontrol demo as from monitoring:run', function (string $action) {
+it('records the same results for one Store from Data source as from monitoring:run', function (string $action) {
     $viaCommand = ($this->recordedBy)(fn () => $this->artisan('monitoring:run', ['action' => $action, '--store' => 'JKT-01', '--at' => '2026-12-15 10:00'])->assertSuccessful()->run());
     $viaPage = ($this->recordedBy)(fn () => app(MonitoringRunner::class)->run($action, wib('2026-12-15 10:00'), demoStore('JKT-01')));
 
@@ -47,7 +47,7 @@ it('records the same results for one Store from Kontrol demo as from monitoring:
         ->and($viaPage)->toEqual($viaCommand);
 })->with(['pull-sales', 'pull-stock', 'pull-members']);
 
-it('records the same results for every Store from a Kontrol demo job batch as from monitoring:run', function () {
+it('records the same results for every Store from a Data source job batch as from monitoring:run', function () {
     demoStore('JBR-02')->update(['access_token' => 'salah']);
 
     $viaCommand = ($this->recordedBy)(fn () => $this->artisan('monitoring:run', ['action' => 'pull-sales', '--at' => '2026-12-15 10:00'])->assertFailed()->run());
@@ -58,7 +58,7 @@ it('records the same results for every Store from a Kontrol demo job batch as fr
         ->and($viaPage)->toEqual($viaCommand);
 });
 
-it('records the same Late Periods from a Kontrol demo late-store check as from monitoring:run', function () {
+it('records the same Late Periods from a Data source late-store check as from monitoring:run', function () {
     app(MonitoringRunner::class)->run('pull-sales', wib('2026-12-15 10:00'), demoStore('JKT-01'));
 
     $viaCommand = ($this->recordedBy)(fn () => $this->artisan('monitoring:run', ['action' => 'check-late', '--at' => '2026-12-15 12:01'])->assertSuccessful()->run());

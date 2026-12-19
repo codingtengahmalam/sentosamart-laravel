@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * The progress of a Pull job batch (DispatchPullBatch), for Kontrol demo while it polls: the
+ * The progress of a Pull job batch (DispatchPullBatch), for Data source while it polls: the
  * batch's counts and each Store's result so far. A Store's result is the Pull its job recorded,
  * tagged with the batch id; a Skipped or Locked outcome records no Pull, so the job remembers
  * it in the cache for a day instead. A Store with neither is still waiting; once the batch is

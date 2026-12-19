@@ -6,13 +6,13 @@ use App\Services\MonitoringRunner;
 use App\Services\Simulator\Simulator;
 
 /*
-| Kontrol demo is the Admin's alone (ADR 0005): every other Role gets the Akses ditolak page.
+| Data source is the Admin's alone (ADR 0005): every other Role gets the Akses ditolak page.
 */
 beforeEach(function () {
     givenBackOfficeData();
 });
 
-test('an admin can open Kontrol demo, with the simulator on or off, in demo or live mode', function (bool $simulatorEnabled, string $mode) {
+test('an admin can open Data source, with the simulator on or off, in demo or live mode', function (bool $simulatorEnabled, string $mode) {
     app(MonitoringRunner::class)->run('pull-stock', wib('2026-12-15 10:00'), demoStore('JKT-01'));
     app(Simulator::class)->scenarios()->stopResponding('JKT-02');
     app(Simulator::class)->scenarios()->dropSales('JKT-03', '2026-12-15', 0.6);

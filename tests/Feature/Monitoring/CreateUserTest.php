@@ -142,3 +142,23 @@ test('only an admin may create a user', function (Role $role) {
     'regional manager' => [Role::RegionalManager],
     'store manager' => [Role::StoreManager],
 ]);
+
+test('a user created with a password signs in with it and gets no invite', function () {
+    Mail::fake();
+    $admin = User::factory()->admin()->create();
+
+    $user = app(CreateUser::class)->handle($admin, 'Rina Anggraini', 'delivered+rina@resend.dev', Role::BiAnalyst, password: 'kata-sandi-rina', passwordConfirmation: 'kata-sandi-rina');
+
+    expect(Hash::check('kata-sandi-rina', $user->fresh()->password))->toBeTrue();
+    Mail::assertNothingSent();
+});
+
+test('no user is created when the password does not match its confirmation', function () {
+    Mail::fake();
+    $admin = User::factory()->admin()->create();
+
+    expect(fn () => app(CreateUser::class)->handle($admin, 'Rina Anggraini', 'delivered+rina@resend.dev', Role::BiAnalyst, password: 'kata-sandi-rina', passwordConfirmation: 'kata-sandi-lain'))
+        ->toThrow(ValidationException::class, 'Konfirmasi kata sandi tidak cocok.');
+
+    $this->assertDatabaseMissing('users', ['email' => 'delivered+rina@resend.dev']);
+});

@@ -17,7 +17,7 @@ use Illuminate\Validation\ValidationException;
 use Throwable;
 
 /**
- * A thin caller of MonitoringRunner, the same path Kontrol demo takes: an Action for one Store
+ * A thin caller of MonitoringRunner, the same path Data source takes: an Action for one Store
  * or every active Store, at the current time or, in demo mode only, at a chosen Reference
  * Time (ADR 0005). The scheduler runs it in live mode. New Actions register in
  * MonitoringRunner::actions().

@@ -7,7 +7,7 @@ use App\Services\Simulator\Simulator;
 
 /**
  * Resets the simulator scenario "a product goes out of stock": the product is restocked to its
- * usual level, so the next stock Pull closes its Stockout. The Kontrol demo caller checks the
+ * usual level, so the next stock Pull closes its Stockout. The Data source caller checks the
  * `use-control-page` ability.
  */
 class ClearOutOfStock
