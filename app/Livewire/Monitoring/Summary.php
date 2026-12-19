@@ -3,55 +3,69 @@
 namespace App\Livewire\Monitoring;
 
 use App\Livewire\Concerns\FiltersByLocation;
-use App\Livewire\Concerns\PaginatesRows;
-use App\Services\Reads\AlertHistory;
-use App\Services\Reads\AlertHistoryRow;
-use App\Services\Reads\HourlySalesRow;
-use App\Services\Reads\ProductSalesRow;
-use App\Services\Reads\RegionSalesRow;
-use App\Services\Reads\SalesByHour;
-use App\Services\Reads\SalesByProduct;
-use App\Services\Reads\SalesByRegion;
-use App\Services\Reads\SalesByStore;
 use App\Services\Reads\SalesFigures;
 use App\Services\Reads\SalesPeriod;
 use App\Services\Reads\SalesSummary;
 use App\Services\Reads\SalesSummaryData;
-use App\Services\Reads\StoreSalesRow;
 use App\Services\Rules\BusinessDay;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\QueryException;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 
 /**
- * Ringkasan (design screen 00), the post-login home: today's KPI tiles with the last 7 days,
- * Net Sales per hour against the weekday average, the comparison by Region (or by Store once
- * a Region is chosen) with the Late markers, the best-selling products and the latest Alerts
- * of every Store (AlertHistory). Every figure comes from the #24 sales reads at the current
- * time; this page only formats them.
+ * Ringkasan (design screen 00), the post-login home: today's KPI tiles with the last 7 days and the
+ * late-data alert, then the details in tabs, one context each (TABS): Net Sales per hour, the
+ * comparison by Region or Store with the Stores table, the best-selling products, and the latest
+ * Alerts. Each tab is its own component (Summary\*Tab) and reads only its own figures, so only the
+ * open tab's reads run. The tab is kept in the URL (`tab`), beside the location.
  */
 class Summary extends Component
 {
-    use FiltersByLocation, PaginatesRows;
+    use FiltersByLocation;
+
+    /** The tabs, by their name in the URL, each rendered by the component of the same name in Summary\. */
+    public const array TABS = [
+        'hourly' => 'Per jam',
+        'locations' => 'Wilayah & toko',
+        'products' => 'Produk terlaris',
+        'alerts' => 'Alert terbaru',
+    ];
+
+    /** The tab Ringkasan opens on, left out of the URL. */
+    public const string DEFAULT_TAB = 'hourly';
 
     /** Days before today in the KPI tiles' sparklines. */
     private const int SPARKLINE_PAST_DAYS = 6;
 
-    /** Alerts in the "Alert terbaru" card. */
-    private const int LATEST_ALERTS = 5;
-
-    /** Business Days, today included, the "Alert terbaru" card looks back over. */
-    public const int LATEST_ALERT_DAYS = 7;
+    #[Url(history: true, except: self::DEFAULT_TAB)]
+    public string $tab = self::DEFAULT_TAB;
 
     public function mount(): void
     {
         $this->applyDefaultLocation();
+        $this->keepValidTab();
+    }
+
+    public function updatedTab(): void
+    {
+        $this->keepValidTab();
     }
 
     protected function pageRoute(): string
     {
         return 'dashboard';
+    }
+
+    /**
+     * The drill-down links keep the open tab.
+     *
+     * @return array<string, string>
+     */
+    protected function otherFilters(): array
+    {
+        return $this->tab === self::DEFAULT_TAB ? [] : ['tab' => $this->tab];
     }
 
     public function render(): View
@@ -78,18 +92,17 @@ class Summary extends Component
             ]);
     }
 
+    private function keepValidTab(): void
+    {
+        if (! array_key_exists($this->tab, self::TABS)) {
+            $this->tab = self::DEFAULT_TAB;
+        }
+    }
+
     /**
-     * The reads behind the page, for today at the Reference Time.
+     * The reads above the tabs, for today at the Reference Time.
      *
-     * @return array{
-     *     summary: SalesSummaryData,
-     *     days: array<string, SalesFigures>,
-     *     hours: list<HourlySalesRow>,
-     *     regions: list<RegionSalesRow>,
-     *     stores: list<StoreSalesRow>,
-     *     products: list<ProductSalesRow>,
-     *     alerts: list<AlertHistoryRow>,
-     * }|array{summary: SalesSummaryData}
+     * @return array{summary: SalesSummaryData, days: array<string, SalesFigures>}|array{summary: SalesSummaryData}
      */
     private function figures(CarbonImmutable $referenceTime): array
     {
@@ -112,13 +125,6 @@ class Summary extends Component
         return [
             'summary' => $summary,
             'days' => $days,
-            'hours' => app(SalesByHour::class)->handle($referenceTime, $this->regionId(), $this->storeId()),
-            'regions' => $this->regionId() === null ? app(SalesByRegion::class)->handle($today) : [],
-            'stores' => app(SalesByStore::class)->handle($today, $this->regionId()),
-            'products' => app(SalesByProduct::class)->handle($today, $this->regionId(), $this->storeId(), limit: 5),
-            'alerts' => app(AlertHistory::class)
-                ->paginate(BusinessDay::addDays($today->today, 1 - self::LATEST_ALERT_DAYS), $today->today, perPage: self::LATEST_ALERTS)
-                ->items(),
         ];
     }
 }

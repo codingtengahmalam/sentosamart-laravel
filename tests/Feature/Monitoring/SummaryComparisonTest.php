@@ -61,7 +61,7 @@ test('the comparison legend lists the weekday average only when a row has one', 
         new RegionSalesRow(2, 'Jawa Barat', 1, 1, 0, new SalesFigures(40_000, 1, 0, 0), null),
     ]);
 
-    $response = $this->get(route('dashboard', ['region' => '']));
+    $response = $this->get(route('dashboard', ['region' => '', 'tab' => 'locations']));
 
     $response->assertOk();
 
@@ -81,7 +81,7 @@ test('region rows show their Store count and Net Sales per connected Store', fun
         new RegionSalesRow(2, 'Wilayah Baru', 3, 0, 0, SalesFigures::zero(), null),
     ]);
 
-    $response = $this->get(route('dashboard', ['region' => '']));
+    $response = $this->get(route('dashboard', ['region' => '', 'tab' => 'locations']));
 
     $response->assertOk()
         ->assertSee('Jabodetabek, 50 toko · Rp40,4 jt per toko')
@@ -96,7 +96,7 @@ test('a Late Store shows no change in the store comparison, as in the store tabl
         new StoreSalesRow(102, 'JKT-92', 'SM Tepat', $store->region_id, 'Jabodetabek', StoreStatus::Connected, new SalesFigures(110_000, 1, 0, 0), comparedWith(110_000, 100_000), now()->toImmutable(), false),
     ]);
 
-    $response = $this->get(route('dashboard', ['region' => $store->region_id]));
+    $response = $this->get(route('dashboard', ['region' => $store->region_id, 'tab' => 'locations']));
 
     $response->assertOk()
         ->assertSee('belum lengkap')

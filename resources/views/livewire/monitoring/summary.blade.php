@@ -1,5 +1,4 @@
 @php
-    use App\Enums\ExportTable;
     use App\Support\Format;
     use Illuminate\Support\Facades\Route;
 
@@ -60,18 +59,6 @@
             $comparison = $summary->comparison;
             $days = collect($figures['days']);
             $dayLabels = $days->keys()->map(fn (string $day): string => Format::date(App\Services\Rules\BusinessDay::start($day)))->all();
-
-            $hours = collect($figures['hours']);
-            $firstHour = $hours->first(fn ($row) => $row->netSales !== 0 || ($row->weekdayAverage ?? 0) !== 0)?->hour ?? 0;
-            $currentHour = intdiv(App\Services\Rules\BusinessDay::secondsIntoDay($referenceTime), 3600);
-            $shownHours = $hours->filter(fn ($row) => $row->hour >= min($firstHour, $currentHour) && $row->hour <= $currentHour)->values();
-            $shownHours = $shownHours->contains(fn ($row) => $row->netSales !== 0 || ($row->weekdayAverage ?? 0) !== 0) ? $shownHours : collect();
-            $hasAverage = $shownHours->contains(fn ($row) => $row->weekdayAverage !== null);
-
-            $comparisonRows = $this->regionId() === null ? $figures['regions'] : $figures['stores'];
-            $hasComparisonMarker = collect($comparisonRows)->contains(fn ($row) => $row->comparison !== null);
-            $alertsTo = $summary->period->today;
-            $alertsFrom = App\Services\Rules\BusinessDay::addDays($alertsTo, 1 - App\Livewire\Monitoring\Summary::LATEST_ALERT_DAYS);
         @endphp
 
         @if ($summary->lateStoreCount > 0)
@@ -117,161 +104,28 @@
             </x-nb.kpi-tile>
         </div>
 
-        <x-nb.card title="Penjualan per jam">
-            <x-slot:actions>
-                <x-nb.legend :items="array_values(array_filter([
-                    ['label' => 'Hari ini', 'swatch' => 'brand'],
-                    ['label' => 'Jam berjalan', 'swatch' => 'striped'],
-                    $hasAverage ? ['label' => 'Rata-rata '.$weekday, 'swatch' => 'average'] : null,
-                ]))" />
-            </x-slot:actions>
+        <x-nb.card>
+            <x-nb.tabs wire:model.live="tab" :value="$tab" aria-label="Rincian ringkasan">
+                @foreach (App\Livewire\Monitoring\Summary::TABS as $name => $label)
+                    <x-nb.tabs.tab :name="$name" :id="'tab-'.$name" aria-controls="panel-summary">{{ $label }}</x-nb.tabs.tab>
+                @endforeach
+            </x-nb.tabs>
 
-            <x-nb.bar-chart
-                label="Penjualan per jam hari ini"
-                :values="$shownHours->pluck('netSales')->all()"
-                :labels="$shownHours->map(fn ($row) => sprintf('%02d', $row->hour))->all()"
-                :average="$hasAverage ? $shownHours->map(fn ($row) => $row->weekdayAverage ?? 0)->all() : null"
-                :average-label="'Rata-rata '.$weekday"
-                category-label="Jam"
-                value-label="Penjualan"
-                format="rupiahShort"
-                current
-                empty="Belum ada penjualan hari ini"
-            />
-        </x-nb.card>
-
-        <div class="grid items-start gap-3 xl:grid-cols-[3fr_2fr]">
-            <x-nb.card :title="$this->regionId() === null ? 'Penjualan per wilayah' : 'Penjualan per toko di '.$this->selectedRegion->name">
-                <x-slot:actions>
-                    <x-nb.legend :items="array_values(array_filter([
-                        ['label' => 'Hari ini', 'swatch' => 'brand'],
-                        $hasComparisonMarker ? ['label' => 'Rata-rata '.$weekday, 'swatch' => 'average'] : null,
-                    ]))" />
-                </x-slot:actions>
-
-                <x-nb.bar-list
-                    :label="$this->regionId() === null ? 'Penjualan per wilayah hari ini' : 'Penjualan per toko hari ini'"
-                    :items="collect($comparisonRows)->map(fn ($row) => $this->regionId() === null
-                        ? [
-                            'label' => $row->name,
-                            'meta' => Format::integer($row->storeCount).' toko'.($row->netSalesPerStore() === null ? '' : ' · '.Format::rupiahShort($row->netSalesPerStore()).' per toko'),
-                            'value' => $row->figures->netSales,
-                            'display' => Format::rupiahShort($row->figures->netSales),
-                            'marker' => $row->comparison?->baselineNetSales(),
-                            'delta' => $row->comparison?->netSalesChangePercent(),
-                        ]
-                        : [
-                            'label' => $row->name,
-                            'value' => $row->figures->netSales,
-                            'display' => Format::rupiahShort($row->figures->netSales),
-                            'marker' => $row->comparison?->baselineNetSales(),
-                            'delta' => $row->isLate ? null : $row->comparison?->netSalesChangePercent(),
-                        ])->all()"
-                    :category-label="$this->regionId() === null ? 'Wilayah' : 'Toko'"
-                    value-label="Penjualan"
-                    :marker-label="'Rata-rata '.$weekday"
-                    format="rupiahShort"
-                />
-
-                <div class="flex justify-end">
-                    <a href="{{ $salesHref }}" wire:navigate class="rounded-sm text-body font-semibold text-content-brand hover:text-surface-brand-hover focus-ring">
-                        {{ $this->regionId() === null ? 'Bandingkan wilayah' : 'Bandingkan toko' }}
-                    </a>
-                </div>
-            </x-nb.card>
-
-            <div class="flex min-w-0 flex-col gap-3">
-                <x-nb.card title="Produk terlaris hari ini" :meta="$place">
-                    <x-nb.bar-list
-                        label="Produk terlaris hari ini"
-                        :items="collect($figures['products'])->map(fn ($row) => [
-                            'label' => $row->name,
-                            'value' => $row->figures->netSales,
-                            'display' => Format::rupiahShort($row->figures->netSales),
-                        ])->all()"
-                        category-label="Produk"
-                        value-label="Penjualan"
-                        format="rupiahShort"
-                        empty="Belum ada penjualan hari ini"
-                    />
-                </x-nb.card>
-
-                <x-nb.card title="Alert terbaru" :meta="Format::integer(App\Livewire\Monitoring\Summary::LATEST_ALERT_DAYS).' hari terakhir, semua toko'">
-                    @if (Route::has('alerts.index'))
-                        <x-slot:actions>
-                            <a href="{{ route('alerts.index', ['from' => $alertsFrom, 'to' => $alertsTo]) }}" wire:navigate class="rounded-sm text-body font-semibold text-content-brand hover:text-surface-brand-hover focus-ring">Semua alert</a>
-                        </x-slot:actions>
-                    @endif
-
-                    @if ($figures['alerts'] === [])
-                        <x-nb.empty-state icon="bell" title="Belum ada alert" description="Stok habis, penjualan turun dan data telat muncul di sini." />
-                    @else
-                        <ul class="-mt-2 flex flex-col">
-                            @foreach ($figures['alerts'] as $alert)
-                                <li wire:key="latest-alert-{{ $alert->alertId }}" @class(['flex flex-col gap-1.5 py-2.5', 'border-b border-stroke-primary' => ! $loop->last])>
-                                    <div class="flex items-center justify-between gap-2">
-                                        <x-nb.badge :tone="$alert->kind->tone()">{{ $alert->kind->label() }}</x-nb.badge>
-                                        <x-nb.meta>
-                                            <time datetime="{{ $alert->occurredAt->format(DATE_ATOM) }}">{{ App\Services\Rules\BusinessDay::of($alert->occurredAt) === $alertsTo ? Format::time($alert->occurredAt) : Format::date($alert->occurredAt).', '.Format::time($alert->occurredAt) }}</time>
-                                        </x-nb.meta>
-                                    </div>
-                                    <span class="font-medium text-content-primary">{{ $alert->headline() }}, {{ $alert->storeName }}</span>
-                                    <x-nb.meta>{{ $alert->recipients === '' ? 'Tidak ada penerima' : 'Email ke '.$alert->recipients }}</x-nb.meta>
-                                </li>
-                            @endforeach
-                        </ul>
-                    @endif
-                </x-nb.card>
+            <div id="panel-summary" role="tabpanel" aria-labelledby="tab-{{ $tab }}">
+                @switch ($tab)
+                    @case ('locations')
+                        <livewire:monitoring.summary.locations-tab :region-id="$this->regionId()" :store-id="$this->storeId()" :key="'summary-locations-'.$this->regionId().'-'.$this->storeId()" />
+                        @break
+                    @case ('products')
+                        <livewire:monitoring.summary.products-tab :region-id="$this->regionId()" :store-id="$this->storeId()" :key="'summary-products-'.$this->regionId().'-'.$this->storeId()" />
+                        @break
+                    @case ('alerts')
+                        <livewire:monitoring.summary.alerts-tab :region-id="$this->regionId()" :store-id="$this->storeId()" :key="'summary-alerts-'.$this->regionId().'-'.$this->storeId()" />
+                        @break
+                    @default
+                        <livewire:monitoring.summary.hourly-tab :region-id="$this->regionId()" :store-id="$this->storeId()" :key="'summary-hourly-'.$this->regionId().'-'.$this->storeId()" />
+                @endswitch
             </div>
-        </div>
-
-        <x-nb.card :title="$this->regionId() === null ? 'Toko hari ini' : 'Toko di '.$this->selectedRegion->name">
-            <x-slot:actions>
-                <x-monitoring.export-buttons :links="$this->exportLinks(ExportTable::SalesByStore, ['region' => $this->regionId()])" />
-            </x-slot:actions>
-
-            @if ($figures['stores'] === [])
-                <x-nb.empty-state icon="building-store" title="Belum ada toko" />
-            @else
-                <flux:table :min-width="640" :caption="'Penjualan toko hari ini'">
-                    <flux:table.columns>
-                        <flux:table.column>Toko</flux:table.column>
-                        <flux:table.column align="end">Penjualan hari ini</flux:table.column>
-                        <flux:table.column align="end">{{ $versus }}</flux:table.column>
-                        <flux:table.column align="end">Porsi member</flux:table.column>
-                        <flux:table.column>Data</flux:table.column>
-                    </flux:table.columns>
-
-                    <flux:table.rows>
-                        @foreach ($storePage = $this->paginateRows($figures['stores'], 'storesPage') as $row)
-                            <flux:table.row wire:key="store-{{ $row->storeId }}" :selected="$row->storeId === $this->storeId()">
-                                <flux:table.cell header>
-                                    <a href="{{ $this->locationUrl($row->regionId, $row->storeId) }}" wire:navigate class="rounded-sm text-content-brand hover:text-surface-brand-hover focus-ring">{{ $row->name }}</a>
-                                    <x-nb.meta class="font-normal">
-                                        @if ($this->regionId() === null)
-                                            <a href="{{ $this->locationUrl($row->regionId) }}" wire:navigate class="rounded-sm hover:text-content-brand focus-ring">{{ $row->regionName }}</a>
-                                        @else
-                                            {{ $row->code }}
-                                        @endif
-                                    </x-nb.meta>
-                                </flux:table.cell>
-                                <flux:table.cell align="end">{{ Format::rupiah($row->figures->netSales) }}</flux:table.cell>
-                                <flux:table.cell align="end">
-                                    @if ($row->isLate)
-                                        <span class="text-content-tertiary">belum lengkap</span>
-                                    @else
-                                        <x-nb.delta :value="$row->comparison?->netSalesChangePercent()" />
-                                    @endif
-                                </flux:table.cell>
-                                <flux:table.cell align="end">{{ $row->figures->memberShare() === null ? '–' : Format::percent($row->figures->memberShare() * 100) }}</flux:table.cell>
-                                <flux:table.cell><x-monitoring.data-badge :row="$row" /></flux:table.cell>
-                            </flux:table.row>
-                        @endforeach
-                    </flux:table.rows>
-                </flux:table>
-
-                <x-nb.pagination :paginator="$storePage" label="Halaman penjualan toko hari ini" noun="toko" />
-            @endif
         </x-nb.card>
     @endif
 </div>
